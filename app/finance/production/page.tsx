@@ -9,7 +9,8 @@ import {
     ChevronDown, ChevronUp, Search, Filter, Warehouse as WarehouseIcon, 
     Tag, Coins, Check, ArrowUpRight, Scissors, Sparkles, AlertTriangle,
     X, Eye, ArrowRightCircle, LayoutGrid, List,
-    History, Edit2, Trash2, Package, Receipt
+    History, Edit2, Trash2, Package, Receipt,
+    Boxes, Palette, Hash, Scale, Wallet
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useRouter } from "next/navigation";
@@ -35,6 +36,7 @@ export default function ProductionDashboard() {
 
     // Filters for Tab 2 (Unsettled Accruals)
     const [accrualSearch, setAccrualSearch] = useState("");
+    const [hsCodeFilter, setHsCodeFilter] = useState<string>("ALL");
     const [stageFilter, setStageFilter] = useState<"ALL" | "PENDING" | "YARN" | "WEAVING" | "DYEING" | "SETTLED">("ALL");
     const [viewMode, setViewMode] = useState<"TABLE" | "CARDS">("TABLE");
 
@@ -195,6 +197,16 @@ export default function ProductionDashboard() {
         });
     }, [activeCategory, stockSearch]);
 
+    // Unique HS Codes across batches for dropdown filter
+    const uniqueBatchHsCodes = useMemo(() => {
+        const set = new Set<string>();
+        unsettledBatches.forEach((b: any) => {
+            const hs = b.outputHsCode?.trim();
+            if (hs) set.add(hs);
+        });
+        return Array.from(set).sort();
+    }, [unsettledBatches]);
+
     // Requirement 2: Filter production batches & accruals
     const filteredBatches = useMemo(() => {
         return unsettledBatches.filter((batch: any) => {
@@ -204,12 +216,23 @@ export default function ProductionDashboard() {
             if (stageFilter === "WEAVING" && batch.stages?.weaving?.status !== "PENDING" && batch.stages?.weaving?.status !== "PARTIALLY_SETTLED") return false;
             if (stageFilter === "DYEING" && batch.stages?.dyeingFinish?.status !== "PENDING" && batch.stages?.dyeingFinish?.status !== "PARTIALLY_SETTLED") return false;
 
-            if (!accrualSearch) return true;
-            const q = accrualSearch.toLowerCase();
+            if (hsCodeFilter !== "ALL") {
+                const hs = batch.outputHsCode?.trim() || "";
+                if (hsCodeFilter === "MISSING") {
+                    if (hs) return false;
+                } else if (hs !== hsCodeFilter) {
+                    return false;
+                }
+            }
+
+            if (!accrualSearch.trim()) return true;
+            const q = accrualSearch.trim().toLowerCase();
             const matchesBatch = 
                 batch.batchNo?.toLowerCase().includes(q) ||
+                batch.lotNumber?.toLowerCase().includes(q) ||
                 batch.outputProductName?.toLowerCase().includes(q) ||
                 batch.outputProductCode?.toLowerCase().includes(q) ||
+                batch.outputHsCode?.toLowerCase().includes(q) ||
                 batch.warehouseName?.toLowerCase().includes(q) ||
                 batch.specNotes?.toLowerCase().includes(q);
 
@@ -224,11 +247,49 @@ export default function ProductionDashboard() {
             return allAccs.some((a: any) => 
                 a.accrualNo?.toLowerCase().includes(q) ||
                 a.productName?.toLowerCase().includes(q) ||
+                a.hsCode?.toLowerCase().includes(q) ||
                 a.supplierName?.toLowerCase().includes(q) ||
                 a.remarks?.toLowerCase().includes(q)
             );
         });
-    }, [unsettledBatches, stageFilter, accrualSearch]);
+    }, [unsettledBatches, stageFilter, hsCodeFilter, accrualSearch]);
+
+    // Live Totals for Filtered Search Results
+    const filteredTotals = useMemo(() => {
+        let totalOutputNetKg = 0;
+        let totalOutputPcs = 0;
+        let totalYarnKg = 0;
+        let totalWeavingQty = 0;
+        let totalDyeingKg = 0;
+        let totalRemainingLiability = 0;
+        let totalBatchCost = 0;
+
+        filteredBatches.forEach((b: any) => {
+            const netKg = b.outputNetWeightKg && b.outputNetWeightKg > 0
+                ? Number(b.outputNetWeightKg)
+                : (b.outputUnit === "KG" ? Number(b.outputQuantity || 0) : 0);
+            totalOutputNetKg += netKg;
+            if (b.outputUnit === "PCS") {
+                totalOutputPcs += Number(b.outputQuantity || 0);
+            }
+            totalYarnKg += Number(b.stages?.yarn?.totalDemanded || 0);
+            totalWeavingQty += Number(b.stages?.weaving?.totalDemanded || 0);
+            totalDyeingKg += Number(b.stages?.dyeingFinish?.totalDemanded || 0);
+            totalRemainingLiability += Number(b.remainingLiability || 0);
+            totalBatchCost += Number(b.totalCost || 0);
+        });
+
+        return {
+            count: filteredBatches.length,
+            totalOutputNetKg,
+            totalOutputPcs,
+            totalYarnKg,
+            totalWeavingQty,
+            totalDyeingKg,
+            totalRemainingLiability,
+            totalBatchCost
+        };
+    }, [filteredBatches]);
 
     const filteredSettledHistory = useMemo(() => {
         if (!settledSearch) return settledHistory;
@@ -269,7 +330,7 @@ export default function ProductionDashboard() {
 
     return (
         <MainLayout>
-            <div className="max-w-[92rem] mx-auto space-y-8 animate-in fade-in duration-700 pb-32">
+            <div className="w-full max-w-none space-y-6 animate-in fade-in duration-500 pb-24">
                 
                 {/* Premium Hero Header */}
                 <div className="bg-slate-950 rounded-[2rem] p-8 shadow-2xl relative overflow-hidden border border-slate-800 flex flex-col md:flex-row justify-between md:items-center gap-6">
@@ -693,74 +754,182 @@ export default function ProductionDashboard() {
                         </div>
 
                         {/* Search and Filters Toolbar */}
-                        <div className="flex flex-col md:flex-row justify-between items-stretch md:items-center gap-4 bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
-                            <div className="relative flex-1 max-w-md">
-                                <Search size={18} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
-                                <input 
-                                    type="text"
-                                    placeholder="Search Batch #, Output Product, PAC No, Material, Vendor..."
-                                    value={accrualSearch}
-                                    onChange={(e) => setAccrualSearch(e.target.value)}
-                                    className="w-full pl-10 pr-4 py-2 text-xs font-medium rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-amber-500"
-                                />
+                        <div className="bg-white dark:bg-slate-900 p-4 sm:p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-3.5">
+                            <div className="flex flex-col lg:flex-row justify-between items-stretch lg:items-center gap-3">
+                                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 flex-1">
+                                    {/* Search Input */}
+                                    <div className="relative flex-1 max-w-md">
+                                        <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
+                                        <input 
+                                            type="text"
+                                            placeholder="Search Batch #, File #, HS Code, Product, PAC No, Vendor..."
+                                            value={accrualSearch}
+                                            onChange={(e) => setAccrualSearch(e.target.value)}
+                                            className="w-full pl-10 pr-9 py-2.5 text-xs font-medium rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 text-slate-800 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500 transition-all"
+                                        />
+                                        {accrualSearch && (
+                                            <button
+                                                type="button"
+                                                onClick={() => setAccrualSearch("")}
+                                                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+                                                title="Clear search"
+                                            >
+                                                <X size={14} />
+                                            </button>
+                                        )}
+                                    </div>
+
+                                    {/* HS Code Filter Dropdown */}
+                                    <div className="relative sm:w-48">
+                                        <Hash size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
+                                        <select
+                                            value={hsCodeFilter}
+                                            onChange={(e) => setHsCodeFilter(e.target.value)}
+                                            className="w-full pl-8 pr-3 py-2.5 text-xs font-bold rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500"
+                                        >
+                                            <option value="ALL">All HS Codes</option>
+                                            {uniqueBatchHsCodes.map((hs) => (
+                                                <option key={hs} value={hs}>HS: {hs}</option>
+                                            ))}
+                                            <option value="MISSING">No HS Code</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                {/* Stage Filter Pills (Crisp Lucide Icons) */}
+                                <div className="flex flex-wrap items-center gap-2">
+                                    <button
+                                        onClick={() => setStageFilter("ALL")}
+                                        className={cn(
+                                            "inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold transition-all border",
+                                            stageFilter === "ALL"
+                                                ? "bg-slate-900 dark:bg-white text-white dark:text-slate-900 border-slate-900 dark:border-white shadow-sm"
+                                                : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-200 dark:hover:bg-slate-700"
+                                        )}
+                                    >
+                                        <Layers size={13} />
+                                        <span>All ({unsettledBatches.length})</span>
+                                    </button>
+                                    <button
+                                        onClick={() => setStageFilter("PENDING")}
+                                        className={cn(
+                                            "inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold transition-all border",
+                                            stageFilter === "PENDING"
+                                                ? "bg-amber-600 text-white border-amber-600 shadow-sm"
+                                                : "bg-amber-50 dark:bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-500/25 hover:bg-amber-100 dark:hover:bg-amber-500/20"
+                                        )}
+                                    >
+                                        <Clock size={13} />
+                                        <span>Pending ({accrualsSummary.unsettledBatchesCount || 0})</span>
+                                    </button>
+                                    <button
+                                        onClick={() => setStageFilter("YARN")}
+                                        className={cn(
+                                            "inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold transition-all border",
+                                            stageFilter === "YARN"
+                                                ? "bg-indigo-600 text-white border-indigo-600 shadow-sm"
+                                                : "bg-indigo-50 dark:bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border-indigo-200 dark:border-indigo-500/25 hover:bg-indigo-100 dark:hover:bg-indigo-500/20"
+                                        )}
+                                    >
+                                        <Boxes size={13} />
+                                        <span>Yarn ({accrualsSummary.yarnPendingCount || 0})</span>
+                                    </button>
+                                    <button
+                                        onClick={() => setStageFilter("DYEING")}
+                                        className={cn(
+                                            "inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold transition-all border",
+                                            stageFilter === "DYEING"
+                                                ? "bg-violet-600 text-white border-violet-600 shadow-sm"
+                                                : "bg-violet-50 dark:bg-violet-500/10 text-violet-700 dark:text-violet-300 border-violet-200 dark:border-violet-500/25 hover:bg-violet-100 dark:hover:bg-violet-500/20"
+                                        )}
+                                    >
+                                        <Palette size={13} />
+                                        <span>Dyeing ({accrualsSummary.dyeingPendingCount || 0})</span>
+                                    </button>
+                                    <button
+                                        onClick={() => setStageFilter("SETTLED")}
+                                        className={cn(
+                                            "inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold transition-all border",
+                                            stageFilter === "SETTLED"
+                                                ? "bg-emerald-600 text-white border-emerald-600 shadow-sm"
+                                                : "bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-500/25 hover:bg-emerald-100 dark:hover:bg-emerald-500/20"
+                                        )}
+                                    >
+                                        <CheckCircle2 size={13} />
+                                        <span>Cleared ({accrualsSummary.fullySettledBatchesCount || 0})</span>
+                                    </button>
+                                </div>
                             </div>
 
-                            <div className="flex flex-wrap items-center gap-2">
-                                <button
-                                    onClick={() => setStageFilter("ALL")}
-                                    className={cn(
-                                        "px-3 py-1.5 rounded-lg text-xs font-bold transition-all",
-                                        stageFilter === "ALL"
-                                            ? "bg-slate-900 dark:bg-white text-white dark:text-slate-900 shadow-sm"
-                                            : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-200"
+                            {/* Live Filtered Search Results Totals Bar */}
+                            <div className="pt-3 border-t border-slate-100 dark:border-slate-800/80">
+                                <div className="flex items-center justify-between gap-2 mb-2.5">
+                                    <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                                        <Filter size={12} className="text-indigo-500" />
+                                        <span>
+                                            Search Results Totals ({filteredTotals.count} of {unsettledBatches.length} Batches)
+                                        </span>
+                                    </div>
+                                    {(accrualSearch.trim() !== "" || hsCodeFilter !== "ALL" || stageFilter !== "ALL") && (
+                                        <button
+                                            type="button"
+                                            onClick={() => {
+                                                setAccrualSearch("");
+                                                setHsCodeFilter("ALL");
+                                                setStageFilter("ALL");
+                                            }}
+                                            className="inline-flex items-center gap-1 text-xs font-bold text-indigo-600 dark:text-indigo-400 hover:underline"
+                                        >
+                                            <X size={13} /> Clear Filters
+                                        </button>
                                     )}
-                                >
-                                    All Batches ({unsettledBatches.length})
-                                </button>
-                                <button
-                                    onClick={() => setStageFilter("PENDING")}
-                                    className={cn(
-                                        "px-3 py-1.5 rounded-lg text-xs font-bold transition-all",
-                                        stageFilter === "PENDING"
-                                            ? "bg-amber-600 text-white shadow-sm"
-                                            : "bg-amber-50 dark:bg-amber-500/10 text-amber-700 dark:text-amber-400 hover:bg-amber-100"
-                                    )}
-                                >
-                                    ⏳ Pending Settle ({accrualsSummary.unsettledBatchesCount || 0})
-                                </button>
-                                <button
-                                    onClick={() => setStageFilter("YARN")}
-                                    className={cn(
-                                        "px-3 py-1.5 rounded-lg text-xs font-bold transition-all",
-                                        stageFilter === "YARN"
-                                            ? "bg-indigo-600 text-white shadow-sm"
-                                            : "bg-indigo-50 dark:bg-indigo-500/10 text-indigo-700 dark:text-indigo-400 hover:bg-indigo-100"
-                                    )}
-                                >
-                                    🧶 Yarn Pending ({accrualsSummary.yarnPendingCount || 0})
-                                </button>
-                                <button
-                                    onClick={() => setStageFilter("DYEING")}
-                                    className={cn(
-                                        "px-3 py-1.5 rounded-lg text-xs font-bold transition-all",
-                                        stageFilter === "DYEING"
-                                            ? "bg-emerald-600 text-white shadow-sm"
-                                            : "bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-100"
-                                    )}
-                                >
-                                    🎨 Dyeing Pending ({accrualsSummary.dyeingPendingCount || 0})
-                                </button>
-                                <button
-                                    onClick={() => setStageFilter("SETTLED")}
-                                    className={cn(
-                                        "px-3 py-1.5 rounded-lg text-xs font-bold transition-all",
-                                        stageFilter === "SETTLED"
-                                            ? "bg-teal-600 text-white shadow-sm"
-                                            : "bg-teal-50 dark:bg-teal-500/10 text-teal-700 dark:text-teal-400 hover:bg-teal-100"
-                                    )}
-                                >
-                                    ✅ Fully Cleared ({accrualsSummary.fullySettledBatchesCount || 0})
-                                </button>
+                                </div>
+                                <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                                    <div className="px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/70 dark:border-slate-700/60">
+                                        <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                                            <Scale size={12} className="text-indigo-500" />
+                                            Total Output Weight
+                                        </div>
+                                        <div className="mt-1 text-sm sm:text-base font-black font-mono text-slate-900 dark:text-white">
+                                            {filteredTotals.totalOutputNetKg.toLocaleString(undefined, { maximumFractionDigits: 2 })} <span className="text-xs font-semibold text-slate-400">KG</span>
+                                        </div>
+                                        {filteredTotals.totalOutputPcs > 0 && (
+                                            <div className="text-[11px] font-mono text-emerald-600 dark:text-emerald-400 font-semibold">
+                                                + {filteredTotals.totalOutputPcs.toLocaleString()} PCS
+                                            </div>
+                                        )}
+                                    </div>
+
+                                    <div className="px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/70 dark:border-slate-700/60">
+                                        <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                                            <Boxes size={12} className="text-emerald-500" />
+                                            Total Yarn Demand
+                                        </div>
+                                        <div className="mt-1 text-sm sm:text-base font-black font-mono text-emerald-600 dark:text-emerald-400">
+                                            {filteredTotals.totalYarnKg.toLocaleString(undefined, { maximumFractionDigits: 2 })} <span className="text-xs font-semibold text-slate-400">KG</span>
+                                        </div>
+                                    </div>
+
+                                    <div className="px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/70 dark:border-slate-700/60">
+                                        <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                                            <Palette size={12} className="text-violet-500" />
+                                            Total Dyeing / Finish
+                                        </div>
+                                        <div className="mt-1 text-sm sm:text-base font-black font-mono text-violet-600 dark:text-violet-400">
+                                            {filteredTotals.totalDyeingKg.toLocaleString(undefined, { maximumFractionDigits: 2 })} <span className="text-xs font-semibold text-slate-400">KG</span>
+                                        </div>
+                                    </div>
+
+                                    <div className="px-3.5 py-2.5 rounded-xl bg-rose-500/5 dark:bg-rose-500/10 border border-rose-500/20">
+                                        <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-rose-600 dark:text-rose-400">
+                                            <Wallet size={12} />
+                                            Total Remaining Liability
+                                        </div>
+                                        <div className="mt-1 text-sm sm:text-base font-black font-mono text-rose-600 dark:text-rose-400">
+                                            Rs. {filteredTotals.totalRemainingLiability.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
                         </div>
 
@@ -833,17 +1002,23 @@ export default function ProductionDashboard() {
                             ) : viewMode === "TABLE" ? (
                                 /* Airy, Spacious ERP Table View (No Congestion) */
                                 <div className="overflow-x-auto">
-                                    <table className="w-full text-left text-xs min-w-[1300px]">
+                                    <table className="w-full text-left text-xs">
                                         <thead className="bg-slate-50 dark:bg-slate-800/60 text-slate-700 dark:text-slate-300 uppercase tracking-wider font-bold border-b border-slate-200 dark:border-slate-800 text-[11px]">
                                             <tr>
-                                                <th className="px-6 py-4 w-[16%]">Batch / Lot #</th>
-                                                <th className="px-6 py-4 w-[17%]">Output Product</th>
-                                                <th className="px-6 py-4 w-[19%]">🧶 Stage 1: Yarn</th>
-                                                <th className="px-6 py-4 w-[12%]">🧵 Stage 2: Weaving</th>
-                                                <th className="px-6 py-4 w-[19%]">🎨 Stage 3: Dyeing / Finish</th>
-                                                <th className="px-6 py-4 w-[15%] text-right">Remaining Liability</th>
-                                                <th className="px-6 py-4 w-[10%] text-center">Batch Status</th>
-                                                <th className="px-6 py-4 w-[8%] text-right">Drill Down</th>
+                                                <th className="px-4 py-3.5 whitespace-nowrap">File / Batch #</th>
+                                                <th className="px-4 py-3.5 min-w-[210px]">Output Product &amp; HS</th>
+                                                <th className="px-4 py-3.5 whitespace-nowrap">
+                                                    <span className="inline-flex items-center gap-1.5"><Boxes size={13} className="text-emerald-500" /> Stage 1: Yarn</span>
+                                                </th>
+                                                <th className="px-4 py-3.5 whitespace-nowrap">
+                                                    <span className="inline-flex items-center gap-1.5"><Layers size={13} className="text-sky-500" /> Weaving</span>
+                                                </th>
+                                                <th className="px-4 py-3.5 whitespace-nowrap">
+                                                    <span className="inline-flex items-center gap-1.5"><Palette size={13} className="text-violet-500" /> Stage 3: Dyeing</span>
+                                                </th>
+                                                <th className="px-4 py-3.5 text-right whitespace-nowrap">Remaining Liability</th>
+                                                <th className="px-4 py-3.5 text-center whitespace-nowrap">Status</th>
+                                                <th className="px-4 py-3.5 text-right whitespace-nowrap">Action</th>
                                             </tr>
                                         </thead>
                                         <tbody className="divide-y divide-slate-100 dark:divide-slate-800/80">
@@ -865,11 +1040,19 @@ export default function ProductionDashboard() {
                                                         className="hover:bg-indigo-50/40 dark:hover:bg-slate-800/50 cursor-pointer transition-colors group"
                                                     >
                                                         {/* Batch # */}
-                                                        <td className="px-6 py-4.5 whitespace-nowrap">
-                                                            <div className="font-mono font-black text-sm text-indigo-600 dark:text-indigo-400 group-hover:text-indigo-500 transition-colors">
-                                                                {batch.batchNo}
+                                                        <td className="px-4 py-3.5 whitespace-nowrap">
+                                                            <div className="flex items-center gap-1.5">
+                                                                {batch.lotNumber && (
+                                                                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-cyan-500/15 border border-cyan-500/30 text-cyan-700 dark:text-cyan-300 font-bold text-[11px]">
+                                                                        <Tag size={10} />
+                                                                        {batch.lotNumber}
+                                                                    </span>
+                                                                )}
+                                                                <span className="font-mono font-black text-xs text-indigo-600 dark:text-indigo-400 group-hover:text-indigo-500 transition-colors">
+                                                                    {batch.batchNo}
+                                                                </span>
                                                             </div>
-                                                            <div className="text-xs text-slate-400 flex items-center gap-1.5 mt-1 font-medium">
+                                                            <div className="text-[11px] text-slate-400 flex items-center gap-1.5 mt-1 font-medium">
                                                                 <span>{new Date(batch.date).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}</span>
                                                                 <span>•</span>
                                                                 <span>{batch.warehouseName}</span>
@@ -877,17 +1060,22 @@ export default function ProductionDashboard() {
                                                         </td>
 
                                                         {/* Output Product */}
-                                                        <td className="px-6 py-4.5">
-                                                            <div className="font-black text-slate-900 dark:text-white text-sm">
+                                                        <td className="px-4 py-3.5 min-w-[210px]">
+                                                            <div className="font-black text-slate-900 dark:text-white text-[13px] leading-snug">
                                                                 {batch.outputProductName}
                                                             </div>
                                                             <div className="text-xs font-semibold text-slate-500 mt-1 flex items-center gap-1.5 flex-wrap">
-                                                                <span className="font-mono font-bold text-slate-700 dark:text-slate-300">
+                                                                {batch.outputHsCode && (
+                                                                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono text-[10px] font-bold text-slate-600 dark:text-slate-300">
+                                                                        <Hash size={9} className="text-slate-400" />
+                                                                        {batch.outputHsCode}
+                                                                    </span>
+                                                                )}
+                                                                <span className="font-mono font-bold text-slate-700 dark:text-slate-300 whitespace-nowrap">
                                                                     {batch.outputQuantity.toLocaleString()} {batch.outputUnit}
                                                                 </span>
-                                                                <span className="text-slate-400 font-normal">Produced</span>
                                                                 {batch.outputNetWeightKg && batch.outputUnit !== "KG" && (
-                                                                    <span className="text-[11px] font-mono font-semibold text-emerald-600 dark:text-emerald-400">
+                                                                    <span className="text-[11px] font-mono font-semibold text-emerald-600 dark:text-emerald-400 whitespace-nowrap">
                                                                         • {batch.outputNetWeightKg.toLocaleString()} KG Net
                                                                     </span>
                                                                 )}
@@ -895,77 +1083,63 @@ export default function ProductionDashboard() {
                                                         </td>
 
                                                         {/* Stage 1: Yarn */}
-                                                        <td className="px-6 py-4.5">
+                                                        <td className="px-4 py-3.5 whitespace-nowrap">
                                                             {yarnStage?.status === "SETTLED" ? (
                                                                 <div className="space-y-1">
                                                                     <div className="flex items-center gap-2">
-                                                                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-black bg-emerald-100 text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-300">
+                                                                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-300 whitespace-nowrap">
                                                                             <CheckCircle2 size={11} />
                                                                             Settled
                                                                         </span>
-                                                                        <span className="text-xs font-mono font-bold text-emerald-700 dark:text-emerald-400">
+                                                                        <span className="text-xs font-mono font-bold text-emerald-700 dark:text-emerald-400 whitespace-nowrap">
                                                                             {yarnStage.totalSettled.toLocaleString()} KG
                                                                         </span>
                                                                     </div>
-                                                                    <div className="font-semibold text-slate-700 dark:text-slate-300 text-xs truncate max-w-[220px]" title={firstYarnAcc?.productName}>
+                                                                    <div className="font-medium text-slate-500 dark:text-slate-400 text-[11px] truncate max-w-[200px]" title={firstYarnAcc?.productName}>
                                                                         {firstYarnAcc?.productName || "Physical Yarn"}
                                                                     </div>
                                                                 </div>
                                                             ) : yarnStage?.status === "STOCK_ALLOCATED" ? (
                                                                 <div className="space-y-1">
                                                                     <div className="flex items-center gap-2">
-                                                                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-black bg-slate-200 text-slate-800 dark:bg-slate-700 dark:text-slate-300">
+                                                                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-200 text-slate-800 dark:bg-slate-700 dark:text-slate-300 whitespace-nowrap">
                                                                             <Check size={11} />
                                                                             Stock Lot
                                                                         </span>
-                                                                        <span className="text-xs font-mono font-bold text-slate-700 dark:text-slate-300">
+                                                                        <span className="text-xs font-mono font-bold text-slate-700 dark:text-slate-300 whitespace-nowrap">
                                                                             {yarnStage.totalSettled.toLocaleString()} KG
                                                                         </span>
                                                                     </div>
-                                                                    <div className="text-xs text-slate-400 font-medium">Warehouse Direct</div>
+                                                                    <div className="text-[11px] text-slate-400 font-medium">Warehouse Direct</div>
                                                                 </div>
                                                             ) : yarnStage?.status === "PARTIALLY_SETTLED" ? (
                                                                 <div className="space-y-1">
                                                                     <div className="flex items-center gap-2">
-                                                                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-black bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300">
+                                                                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300 whitespace-nowrap">
                                                                             <AlertTriangle size={11} />
                                                                             Partial
                                                                         </span>
-                                                                        <span className="text-xs font-mono font-bold text-amber-700 dark:text-amber-400">
+                                                                        <span className="text-xs font-mono font-bold text-amber-700 dark:text-amber-400 whitespace-nowrap">
                                                                             Rem: {yarnStage.remainingQty.toLocaleString()} KG
                                                                         </span>
                                                                     </div>
-                                                                    <div className="flex items-center gap-1.5 flex-wrap">
-                                                                        <span className="font-semibold text-slate-600 dark:text-slate-400 text-xs truncate max-w-[180px]" title={firstYarnAcc?.productName}>
-                                                                            {firstYarnAcc?.productName || "Physical Yarn"}
-                                                                        </span>
-                                                                        {firstYarnAcc?.isUnspecifiedLot && (
-                                                                            <span className="px-1.5 py-0.2 rounded text-[9px] font-bold bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300">
-                                                                                Lot Unassigned
-                                                                            </span>
-                                                                        )}
+                                                                    <div className="font-medium text-slate-500 dark:text-slate-400 text-[11px] truncate max-w-[200px]" title={firstYarnAcc?.productName}>
+                                                                        {firstYarnAcc?.productName || "Physical Yarn"}
                                                                     </div>
                                                                 </div>
                                                             ) : yarnStage?.status === "PENDING" ? (
                                                                 <div className="space-y-1">
                                                                     <div className="flex items-center gap-2">
-                                                                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-black bg-rose-100 text-rose-800 dark:bg-rose-500/20 dark:text-rose-300">
+                                                                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-800 dark:bg-rose-500/20 dark:text-rose-300 whitespace-nowrap">
                                                                             <Clock size={11} />
-                                                                            Pending Settle
+                                                                            Pending
                                                                         </span>
-                                                                        <span className="text-xs font-mono font-bold text-rose-700 dark:text-rose-400">
+                                                                        <span className="text-xs font-mono font-bold text-rose-700 dark:text-rose-400 whitespace-nowrap">
                                                                             {yarnStage.totalDemanded.toLocaleString()} KG
                                                                         </span>
                                                                     </div>
-                                                                    <div className="flex items-center gap-1.5 flex-wrap">
-                                                                        <span className="font-semibold text-slate-600 dark:text-slate-400 text-xs truncate max-w-[180px]" title={firstYarnAcc?.productName}>
-                                                                            {firstYarnAcc?.productName || "Physical Yarn"}
-                                                                        </span>
-                                                                        {firstYarnAcc?.isUnspecifiedLot && (
-                                                                            <span className="px-1.5 py-0.2 rounded text-[9px] font-bold bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300">
-                                                                                Lot Unassigned
-                                                                            </span>
-                                                                        )}
+                                                                    <div className="font-medium text-slate-500 dark:text-slate-400 text-[11px] truncate max-w-[200px]" title={firstYarnAcc?.productName}>
+                                                                        {firstYarnAcc?.productName || "Accrued Raw Yarn"}
                                                                     </div>
                                                                 </div>
                                                             ) : (
@@ -974,26 +1148,27 @@ export default function ProductionDashboard() {
                                                         </td>
 
                                                         {/* Stage 2: Weaving */}
-                                                        <td className="px-6 py-4.5 whitespace-nowrap">
+                                                        <td className="px-4 py-3.5 whitespace-nowrap">
                                                             {weavingStage?.status === "SETTLED" ? (
                                                                 <div className="flex items-center gap-2">
-                                                                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-black bg-emerald-100 text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-300">
+                                                                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-300">
                                                                         <CheckCircle2 size={11} />
                                                                         Settled
                                                                     </span>
-                                                                    <span className="text-xs font-mono font-bold text-slate-600 dark:text-slate-300">{weavingStage.totalSettled.toLocaleString()} Units</span>
+                                                                    <span className="text-xs font-mono font-bold text-slate-600 dark:text-slate-300">{weavingStage.totalSettled.toLocaleString()}</span>
                                                                 </div>
                                                             ) : weavingStage?.status === "IN_HOUSE" ? (
-                                                                <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700">
-                                                                    🏢 In-House
+                                                                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700">
+                                                                    <Factory size={11} className="text-slate-400" />
+                                                                    In-House
                                                                 </span>
                                                             ) : weavingStage?.status === "PENDING" ? (
                                                                 <div className="flex items-center gap-2">
-                                                                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-black bg-rose-100 text-rose-800 dark:bg-rose-500/20 dark:text-rose-300">
+                                                                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-800 dark:bg-rose-500/20 dark:text-rose-300">
                                                                         <Clock size={11} />
                                                                         Pending
                                                                     </span>
-                                                                    <span className="text-xs font-mono font-bold text-rose-700 dark:text-rose-400">{weavingStage.totalDemanded.toLocaleString()} Units</span>
+                                                                    <span className="text-xs font-mono font-bold text-rose-700 dark:text-rose-400">{weavingStage.totalDemanded.toLocaleString()}</span>
                                                                 </div>
                                                             ) : (
                                                                 <span className="text-xs text-slate-400 font-medium">-</span>
@@ -1001,38 +1176,39 @@ export default function ProductionDashboard() {
                                                         </td>
 
                                                         {/* Stage 3: Dyeing / Finish */}
-                                                        <td className="px-6 py-4.5">
+                                                        <td className="px-4 py-3.5 whitespace-nowrap">
                                                             {dyeingStage?.status === "SETTLED" ? (
                                                                 <div className="space-y-1">
                                                                     <div className="flex items-center gap-2">
-                                                                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-black bg-emerald-100 text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-300">
+                                                                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-300 whitespace-nowrap">
                                                                             <CheckCircle2 size={11} />
                                                                             Settled
                                                                         </span>
-                                                                        <span className="text-xs font-mono font-bold text-emerald-700 dark:text-emerald-400">
+                                                                        <span className="text-xs font-mono font-bold text-emerald-700 dark:text-emerald-400 whitespace-nowrap">
                                                                             {dyeingStage.totalSettled.toLocaleString()} KG
                                                                         </span>
                                                                     </div>
-                                                                    <div className="font-semibold text-slate-600 dark:text-slate-400 text-xs truncate max-w-[220px]">
+                                                                    <div className="font-medium text-slate-500 dark:text-slate-400 text-[11px] truncate max-w-[180px]">
                                                                         {firstDyeingAcc?.productName || "Wet Processing"}
                                                                     </div>
                                                                 </div>
                                                             ) : dyeingStage?.status === "IN_HOUSE" ? (
-                                                                <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700">
-                                                                    🏢 In-House
+                                                                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700">
+                                                                    <Factory size={11} className="text-slate-400" />
+                                                                    In-House
                                                                 </span>
                                                             ) : dyeingStage?.status === "PENDING" ? (
                                                                 <div className="space-y-1">
                                                                     <div className="flex items-center gap-2">
-                                                                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-black bg-rose-100 text-rose-800 dark:bg-rose-500/20 dark:text-rose-300">
+                                                                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-800 dark:bg-rose-500/20 dark:text-rose-300 whitespace-nowrap">
                                                                             <Clock size={11} />
-                                                                            Pending Settle
+                                                                            Pending
                                                                         </span>
-                                                                        <span className="text-xs font-mono font-bold text-rose-700 dark:text-rose-400">
+                                                                        <span className="text-xs font-mono font-bold text-rose-700 dark:text-rose-400 whitespace-nowrap">
                                                                             {dyeingStage.totalDemanded.toLocaleString()} KG
                                                                         </span>
                                                                     </div>
-                                                                    <div className="font-semibold text-slate-600 dark:text-slate-400 text-xs truncate max-w-[220px]" title={firstDyeingAcc?.supplierName}>
+                                                                    <div className="font-medium text-slate-500 dark:text-slate-400 text-[11px] truncate max-w-[180px]" title={firstDyeingAcc?.supplierName}>
                                                                         {firstDyeingAcc?.supplierName || "Processing Vendor"}
                                                                     </div>
                                                                 </div>
@@ -1042,49 +1218,49 @@ export default function ProductionDashboard() {
                                                         </td>
 
                                                         {/* Remaining Liability */}
-                                                        <td className="px-6 py-4.5 text-right whitespace-nowrap">
+                                                        <td className="px-4 py-3.5 text-right whitespace-nowrap">
                                                             <div className={cn(
-                                                                "text-sm font-mono font-black",
+                                                                "text-[13px] font-mono font-black",
                                                                 batch.remainingLiability > 0 
                                                                     ? "text-rose-600 dark:text-rose-400" 
                                                                     : "text-emerald-600 dark:text-emerald-400"
                                                             )}>
                                                                 Rs. {batch.remainingLiability.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                                                             </div>
-                                                            <div className="text-xs text-slate-400 font-medium mt-1">
+                                                            <div className="text-[11px] text-slate-400 font-medium mt-0.5">
                                                                 Booked: Rs. {batch.totalAccrualValue.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                                                             </div>
                                                         </td>
 
                                                         {/* Batch Status */}
-                                                        <td className="px-6 py-4.5 text-center whitespace-nowrap">
+                                                        <td className="px-4 py-3.5 text-center whitespace-nowrap">
                                                             {isFullySettled ? (
-                                                                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black bg-emerald-100 text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
-                                                                    <CheckCircle2 size={12} />
-                                                                    All Cleared
+                                                                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+                                                                    <CheckCircle2 size={11} />
+                                                                    Cleared
                                                                 </span>
                                                             ) : isPartiallySettled ? (
-                                                                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300 border border-amber-200 dark:border-amber-800">
-                                                                    <AlertTriangle size={12} />
-                                                                    Partial Settle
+                                                                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300 border border-amber-200 dark:border-amber-800">
+                                                                    <AlertTriangle size={11} />
+                                                                    Partial
                                                                 </span>
                                                             ) : (
-                                                                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black bg-rose-100 text-rose-800 dark:bg-rose-500/20 dark:text-rose-300 border border-rose-200 dark:border-rose-800">
-                                                                    <Clock size={12} />
-                                                                    Demands Open
+                                                                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-rose-100 text-rose-800 dark:bg-rose-500/20 dark:text-rose-300 border border-rose-200 dark:border-rose-800">
+                                                                    <Clock size={11} />
+                                                                    Open
                                                                 </span>
                                                             )}
                                                         </td>
 
                                                         {/* Action Drill Down Button */}
-                                                        <td className="px-6 py-4.5 text-right whitespace-nowrap">
+                                                        <td className="px-4 py-3.5 text-right whitespace-nowrap">
                                                             <button
                                                                 type="button"
                                                                 onClick={(e) => {
                                                                     e.stopPropagation();
                                                                     setSelectedBatchForDrillDown(batch);
                                                                 }}
-                                                                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-indigo-600 hover:text-white transition-all shadow-xs group-hover:bg-indigo-600 group-hover:text-white"
+                                                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-indigo-600 hover:text-white transition-all shadow-xs group-hover:bg-indigo-600 group-hover:text-white"
                                                             >
                                                                 <Eye size={13} />
                                                                 <span>Drill Down</span>
@@ -1094,6 +1270,36 @@ export default function ProductionDashboard() {
                                                 );
                                             })}
                                         </tbody>
+                                        <tfoot className="bg-slate-100/90 dark:bg-slate-800/80 border-t-2 border-slate-200 dark:border-slate-700 font-bold text-slate-800 dark:text-slate-100">
+                                            <tr>
+                                                <td className="px-4 py-3.5 whitespace-nowrap text-xs uppercase tracking-wider">
+                                                    Total ({filteredTotals.count} Batch{filteredTotals.count === 1 ? "" : "es"})
+                                                </td>
+                                                <td className="px-4 py-3.5 whitespace-nowrap font-mono">
+                                                    <div>{filteredTotals.totalOutputNetKg.toLocaleString(undefined, { maximumFractionDigits: 2 })} KG Net</div>
+                                                    {filteredTotals.totalOutputPcs > 0 && (
+                                                        <div className="text-[11px] text-emerald-600 dark:text-emerald-400">
+                                                            {filteredTotals.totalOutputPcs.toLocaleString()} PCS
+                                                        </div>
+                                                    )}
+                                                </td>
+                                                <td className="px-4 py-3.5 whitespace-nowrap font-mono text-emerald-700 dark:text-emerald-400">
+                                                    {filteredTotals.totalYarnKg.toLocaleString(undefined, { maximumFractionDigits: 2 })} KG
+                                                </td>
+                                                <td className="px-4 py-3.5 whitespace-nowrap font-mono text-slate-500 dark:text-slate-400">
+                                                    {filteredTotals.totalWeavingQty > 0 ? `${filteredTotals.totalWeavingQty.toLocaleString(undefined, { maximumFractionDigits: 2 })}` : "—"}
+                                                </td>
+                                                <td className="px-4 py-3.5 whitespace-nowrap font-mono text-violet-700 dark:text-violet-400">
+                                                    {filteredTotals.totalDyeingKg.toLocaleString(undefined, { maximumFractionDigits: 2 })} KG
+                                                </td>
+                                                <td className="px-4 py-3.5 text-right whitespace-nowrap font-mono font-black text-rose-600 dark:text-rose-400">
+                                                    Rs. {filteredTotals.totalRemainingLiability.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                                                </td>
+                                                <td colSpan={2} className="px-4 py-3.5 text-right text-[11px] text-slate-400 font-medium">
+                                                    Filtered Totals
+                                                </td>
+                                            </tr>
+                                        </tfoot>
                                     </table>
                                 </div>
                             ) : (
@@ -1116,10 +1322,22 @@ export default function ProductionDashboard() {
                                             >
                                                 {/* Card Header Bar */}
                                                 <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 pb-3 border-b border-slate-100 dark:border-slate-800">
-                                                    <div className="flex items-center gap-3 flex-wrap">
-                                                        <span className="font-mono text-sm font-black px-3 py-1 rounded-xl bg-indigo-50 dark:bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800">
+                                                    <div className="flex items-center gap-2.5 flex-wrap">
+                                                        {batch.lotNumber && (
+                                                            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-cyan-500/15 border border-cyan-500/30 text-cyan-700 dark:text-cyan-300 font-bold text-xs">
+                                                                <Tag size={12} />
+                                                                {batch.lotNumber}
+                                                            </span>
+                                                        )}
+                                                        <span className="font-mono text-xs sm:text-sm font-black px-3 py-1 rounded-xl bg-indigo-50 dark:bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800">
                                                             {batch.batchNo}
                                                         </span>
+                                                        {batch.outputHsCode && (
+                                                            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono text-xs font-bold text-slate-700 dark:text-slate-200">
+                                                                <Hash size={11} className="text-slate-400" />
+                                                                {batch.outputHsCode}
+                                                            </span>
+                                                        )}
                                                         <span className="text-xs text-slate-400 font-medium">
                                                             {new Date(batch.date).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })} • {batch.warehouseName}
                                                         </span>
@@ -1162,12 +1380,15 @@ export default function ProductionDashboard() {
                                                 </div>
 
                                                 {/* Output & Stages 4-Column Grid */}
-                                                <div className="grid grid-cols-1 md:grid-cols-4 gap-4 items-center">
+                                                <div className="grid grid-cols-1 md:grid-cols-4 gap-3.5 items-stretch">
                                                     {/* Output Product */}
-                                                    <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-100 dark:border-slate-800">
-                                                        <span className="text-[10px] uppercase font-bold text-slate-400 block">Output Product</span>
-                                                        <div className="font-black text-slate-900 dark:text-white text-sm mt-0.5">{batch.outputProductName}</div>
-                                                        <div className="text-xs font-bold text-slate-600 dark:text-slate-400 mt-1 font-mono">
+                                                    <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-100 dark:border-slate-800 flex flex-col justify-between">
+                                                        <span className="inline-flex items-center gap-1.5 text-[10px] uppercase font-bold text-slate-400">
+                                                            <Package size={12} className="text-indigo-500" />
+                                                            Output Product
+                                                        </span>
+                                                        <div className="font-black text-slate-900 dark:text-white text-sm mt-1">{batch.outputProductName}</div>
+                                                        <div className="text-xs font-bold text-slate-600 dark:text-slate-400 mt-1.5 font-mono">
                                                             {batch.outputQuantity.toLocaleString()} {batch.outputUnit} Produced
                                                             {batch.outputNetWeightKg && batch.outputUnit !== "KG" && (
                                                                 <span className="text-emerald-600 dark:text-emerald-400 ml-1">
@@ -1178,51 +1399,70 @@ export default function ProductionDashboard() {
                                                     </div>
 
                                                     {/* Stage 1: Yarn */}
-                                                    <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-100 dark:border-slate-800">
+                                                    <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-100 dark:border-slate-800 flex flex-col justify-between">
                                                         <div className="flex justify-between items-center mb-1">
-                                                            <span className="text-[10px] uppercase font-bold text-slate-400">🧶 Stage 1: Yarn</span>
+                                                            <span className="inline-flex items-center gap-1.5 text-[10px] uppercase font-bold text-slate-400">
+                                                                <Boxes size={12} className="text-emerald-500" />
+                                                                Stage 1: Yarn
+                                                            </span>
                                                             {yarnStage?.status === "SETTLED" ? (
-                                                                <span className="text-[10px] font-black text-emerald-600">✓ Settled</span>
+                                                                <span className="inline-flex items-center gap-1 text-[10px] font-black text-emerald-600 dark:text-emerald-400">
+                                                                    <CheckCircle2 size={11} /> Settled
+                                                                </span>
                                                             ) : yarnStage?.status === "STOCK_ALLOCATED" ? (
-                                                                <span className="text-[10px] font-black text-slate-600">✓ Stock Lot</span>
+                                                                <span className="inline-flex items-center gap-1 text-[10px] font-black text-slate-500 dark:text-slate-400">
+                                                                    <Check size={11} /> Stock Lot
+                                                                </span>
                                                             ) : (
-                                                                <span className="text-[10px] font-black text-rose-600">⏳ Pending</span>
+                                                                <span className="inline-flex items-center gap-1 text-[10px] font-black text-rose-600 dark:text-rose-400">
+                                                                    <Clock size={11} /> Pending
+                                                                </span>
                                                             )}
                                                         </div>
                                                         <div className="font-bold text-slate-800 dark:text-slate-200 text-xs truncate" title={firstYarnAcc?.productName}>
                                                             {firstYarnAcc?.productName || "Physical Yarn"}
                                                         </div>
-                                                        <div className="text-xs text-slate-500 font-mono mt-1">
+                                                        <div className="text-xs text-slate-500 font-mono mt-1.5 font-semibold">
                                                             {yarnStage?.totalDemanded?.toLocaleString()} KG
                                                         </div>
                                                     </div>
 
                                                     {/* Stage 2: Weaving */}
-                                                    <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-100 dark:border-slate-800">
+                                                    <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-100 dark:border-slate-800 flex flex-col justify-between">
                                                         <div className="flex justify-between items-center mb-1">
-                                                            <span className="text-[10px] uppercase font-bold text-slate-400">🧵 Stage 2: Weaving</span>
+                                                            <span className="inline-flex items-center gap-1.5 text-[10px] uppercase font-bold text-slate-400">
+                                                                <Layers size={12} className="text-sky-500" />
+                                                                Stage 2: Weaving
+                                                            </span>
                                                             <span className="text-[10px] font-bold text-slate-500">In-House</span>
                                                         </div>
                                                         <div className="font-bold text-slate-800 dark:text-slate-200 text-xs">
                                                             In-House / Direct
                                                         </div>
-                                                        <div className="text-xs text-slate-400 mt-1">No vendor accrual</div>
+                                                        <div className="text-xs text-slate-400 mt-1.5">No vendor accrual</div>
                                                     </div>
 
                                                     {/* Stage 3: Dyeing / Finish */}
-                                                    <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-100 dark:border-slate-800">
+                                                    <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-100 dark:border-slate-800 flex flex-col justify-between">
                                                         <div className="flex justify-between items-center mb-1">
-                                                            <span className="text-[10px] uppercase font-bold text-slate-400">🎨 Stage 3: Dyeing</span>
+                                                            <span className="inline-flex items-center gap-1.5 text-[10px] uppercase font-bold text-slate-400">
+                                                                <Palette size={12} className="text-violet-500" />
+                                                                Stage 3: Dyeing
+                                                            </span>
                                                             {dyeingStage?.status === "SETTLED" ? (
-                                                                <span className="text-[10px] font-black text-emerald-600">✓ Settled</span>
+                                                                <span className="inline-flex items-center gap-1 text-[10px] font-black text-emerald-600 dark:text-emerald-400">
+                                                                    <CheckCircle2 size={11} /> Settled
+                                                                </span>
                                                             ) : (
-                                                                <span className="text-[10px] font-black text-rose-600">⏳ Pending</span>
+                                                                <span className="inline-flex items-center gap-1 text-[10px] font-black text-rose-600 dark:text-rose-400">
+                                                                    <Clock size={11} /> Pending
+                                                                </span>
                                                             )}
                                                         </div>
                                                         <div className="font-bold text-slate-800 dark:text-slate-200 text-xs truncate" title={firstDyeingAcc?.supplierName}>
                                                             {firstDyeingAcc?.supplierName || "Processing Vendor"}
                                                         </div>
-                                                        <div className="text-xs text-slate-500 font-mono mt-1">
+                                                        <div className="text-xs text-slate-500 font-mono mt-1.5 font-semibold">
                                                             {dyeingStage?.totalDemanded?.toLocaleString()} KG
                                                         </div>
                                                     </div>

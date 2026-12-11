@@ -481,9 +481,11 @@ export async function GET(request: NextRequest) {
             if (allSettled) overallStatus = 'FULLY_SETTLED';
             else if (!noneSettled) overallStatus = 'PARTIALLY_SETTLED';
 
-            // Parse actual output UOM and net weight from specNotes if available
+            // Parse actual output UOM, net weight, and user File/Batch # from specNotes if available
             let parsedOutputUnit = batch.Product?.Unit?.code || 'Units';
             let parsedNetWeightKg: number | null = null;
+            let parsedLotNumber: string | null = null;
+            let parsedBalesCount: string | null = null;
             if (specNotes) {
                 const uomMatch = specNotes.match(/\[(\d+(?:\.\d+)?)\s*([A-Za-z]+)/i);
                 if (uomMatch && uomMatch[2]) {
@@ -493,16 +495,27 @@ export async function GET(request: NextRequest) {
                 if (netMatch && netMatch[1]) {
                     parsedNetWeightKg = parseFloat(netMatch[1]);
                 }
+                const lotMatch = specNotes.match(/Lot:\s*([^|\]]+)/i);
+                if (lotMatch && lotMatch[1]) {
+                    parsedLotNumber = lotMatch[1].trim();
+                }
+                const balesMatch = specNotes.match(/Bales:\s*([^|\]]+)/i);
+                if (balesMatch && balesMatch[1]) {
+                    parsedBalesCount = balesMatch[1].trim();
+                }
             }
 
             return {
                 batchId: batch.id,
                 batchNo: batchNoClean,
+                lotNumber: parsedLotNumber,
+                balesCount: parsedBalesCount,
                 specNotes,
                 date: batch.date,
                 outputProductId: batch.outputProductId,
                 outputProductName: batch.Product?.name || 'Output Product',
                 outputProductCode: batch.Product?.code || '',
+                outputHsCode: batch.Product?.hsCode || '',
                 outputQuantity: Number(batch.outputQuantity),
                 outputUnit: parsedOutputUnit,
                 outputNetWeightKg: parsedNetWeightKg,
