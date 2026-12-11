@@ -115,6 +115,9 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
         let netWeightKg: number | null = null;
         let lotNumber: string | null = null;
         let balesCount: string | null = null;
+        let yarnWastage: number | null = null;
+        let weavingWastage: number | null = null;
+        let processingWastages: number[] = [];
 
         if (record.batchNo) {
             const bNo = record.batchNo;
@@ -146,6 +149,18 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
             if (balesMatch && balesMatch[1]) {
                 balesCount = balesMatch[1].trim();
             }
+            const ywMatch = bNo.match(/YW:\s*([\d.]+)/i);
+            if (ywMatch) {
+                yarnWastage = parseFloat(ywMatch[1]);
+            }
+            const wwMatch = bNo.match(/WW:\s*([\d.]+)/i);
+            if (wwMatch) {
+                weavingWastage = parseFloat(wwMatch[1]);
+            }
+            const pwMatch = bNo.match(/PW:\s*([\d.,]+)/i);
+            if (pwMatch && pwMatch[1]) {
+                processingWastages = pwMatch[1].split(',').map((s: string) => parseFloat(s) || 0);
+            }
         }
 
         record.cleanBatchNo = cleanBatchNo;
@@ -156,6 +171,9 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
         record.netWeightKg = netWeightKg;
         record.lotNumber = lotNumber;
         record.balesCount = balesCount;
+        record.yarnWastage = yarnWastage;
+        record.weavingWastage = weavingWastage;
+        record.processingWastages = processingWastages;
 
         // Fetch ProductionAccruals created for this batch (Yarn, Weaving, Dyeing)
         let accruals: any[] = [];
@@ -692,7 +710,7 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
             const totalOutputCost = rawMaterialCost + serviceCost;
             const isOutputEFS = (inputs || []).some((input: any) => input.isEFS === true);
 
-            const { cutSize, cutSizeUnit, pieceWeightKg, outputUom, outputNetWeightKg, lotNumber, balesCount } = body;
+            const { cutSize, cutSizeUnit, pieceWeightKg, outputUom, outputNetWeightKg, lotNumber, balesCount, yarnWastage, weavingWastage, processingWastages } = body;
             const cleanMeta = (v: any) => String(v || '').replace(/[|\[\]]/g, '').trim();
             const specNotes: string[] = [];
             if (outputUom) specNotes.push(`${outputQuantity} ${outputUom}`);
@@ -701,6 +719,11 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
             if (outputNetWeightKg) specNotes.push(`Net: ${outputNetWeightKg} KG`);
             if (cleanMeta(lotNumber)) specNotes.push(`Lot: ${cleanMeta(lotNumber)}`);
             if (cleanMeta(balesCount)) specNotes.push(`Bales: ${cleanMeta(balesCount)}`);
+            if (yarnWastage !== undefined && yarnWastage !== null && yarnWastage !== '') specNotes.push(`YW: ${Number(yarnWastage)}`);
+            if (weavingWastage !== undefined && weavingWastage !== null && weavingWastage !== '') specNotes.push(`WW: ${Number(weavingWastage)}`);
+            if (Array.isArray(processingWastages) && processingWastages.some((w: any) => Number(w) > 0)) {
+                specNotes.push(`PW: ${processingWastages.map((w: any) => Number(w) || 0).join(',')}`);
+            }
             const specSummary = specNotes.length > 0 ? ` [${specNotes.join(' | ')}]` : '';
 
             const batchNo = cleanBatchNo;

@@ -305,6 +305,7 @@ export default function ProductionExecutionPage() {
                                         <th scope="col" className="px-5 py-4">Output Product</th>
                                         <th scope="col" className="px-5 py-4">HS Code</th>
                                         <th scope="col" className="px-5 py-4">Quantity</th>
+                                        <th scope="col" className="px-5 py-4">Wastage</th>
                                         <th scope="col" className="px-5 py-4">Total Cost</th>
                                         <th scope="col" className="px-5 py-4 text-center">Status</th>
                                         <th scope="col" className="px-5 py-4 rounded-tr-xl text-center">Action</th>
@@ -371,16 +372,36 @@ export default function ProductionExecutionPage() {
                                                 )}
                                             </td>
                                             <td className="px-5 py-4 font-medium whitespace-nowrap">
-                                                <div className="text-slate-900 dark:text-slate-100 font-semibold">
+                                                <div className="text-slate-900 dark:text-slate-100 font-semibold font-mono">
                                                     {Number(record.outputQuantity).toLocaleString()}
                                                     {record.outputUom && (
-                                                        <span className="text-xs text-slate-400 ml-1">{record.outputUom}</span>
+                                                        <span className="text-xs text-slate-400 ml-1 font-sans">{record.outputUom}</span>
                                                     )}
                                                 </div>
-                                                {record.netWeightKg && (
-                                                    <div className="text-[11px] text-slate-400">
+                                                {record.netWeightKg && record.outputUom !== "KG" && (
+                                                    <div className="text-[11px] text-slate-400 font-mono">
                                                         {Number(record.netWeightKg).toLocaleString()} KG
                                                     </div>
+                                                )}
+                                            </td>
+                                            <td className="px-5 py-4 whitespace-nowrap">
+                                                {record.totalRawInputKg > 0 ? (
+                                                    <div className="flex flex-col gap-0.5">
+                                                        <span className={`inline-flex items-center w-fit px-2 py-0.5 rounded-md font-mono text-xs font-bold border ${
+                                                            record.wastagePct > 0
+                                                                ? "bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/25"
+                                                                : "bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border-slate-200 dark:border-slate-700"
+                                                        }`}>
+                                                            {Number(record.wastagePct || 0).toFixed(2)}%
+                                                        </span>
+                                                        {record.wastageKg > 0 && (
+                                                            <span className="text-[11px] font-mono text-slate-400">
+                                                                {Number(record.wastageKg).toLocaleString(undefined, { maximumFractionDigits: 2 })} KG
+                                                            </span>
+                                                        )}
+                                                    </div>
+                                                ) : (
+                                                    <span className="text-slate-400 text-xs">—</span>
                                                 )}
                                             </td>
                                             <td className="px-5 py-4 font-medium whitespace-nowrap">

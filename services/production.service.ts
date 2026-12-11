@@ -69,6 +69,25 @@ export class ProductionService {
                 }
             }
 
+            const totalRawInputKg = r.ProductionInput.reduce(
+                (sum, i) => sum + Number(i.quantity || 0),
+                0
+            );
+            const effectiveNetKg =
+                netWeightKg && netWeightKg > 0
+                    ? netWeightKg
+                    : outputUom === 'KG'
+                        ? Number(r.outputQuantity || 0)
+                        : 0;
+            const wastageKg =
+                totalRawInputKg > effectiveNetKg && effectiveNetKg > 0
+                    ? Math.round((totalRawInputKg - effectiveNetKg) * 100) / 100
+                    : 0;
+            const wastagePct =
+                totalRawInputKg > 0 && effectiveNetKg > 0 && totalRawInputKg >= effectiveNetKg
+                    ? Math.round(((totalRawInputKg - effectiveNetKg) / totalRawInputKg) * 10000) / 100
+                    : 0;
+
             return {
                 ...r,
                 batchNo: rawBatchNo,
@@ -77,6 +96,9 @@ export class ProductionService {
                 balesCount,
                 outputUom,
                 netWeightKg,
+                totalRawInputKg,
+                wastageKg,
+                wastagePct,
                 outputProduct: r.Product,
                 warehouse: r.Warehouse,
                 inputs: r.ProductionInput.map(i => ({ ...i, product: i.Product })),

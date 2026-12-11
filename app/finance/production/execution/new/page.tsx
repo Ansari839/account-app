@@ -255,6 +255,21 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
                 if (rec.lotNumber) setLotNumber(rec.lotNumber);
                 if (rec.balesCount) setBalesCount(rec.balesCount);
 
+                // Restore saved wastage percentages (with smart derivation fallback for legacy batches)
+                const baseNetKg = Number(rec.netWeightKg) || (rec.outputUom === 'KG' ? Number(rec.outputQuantity) : 0) || 0;
+                const totalRawKg = (rec.inputs || []).reduce((s: number, i: any) => s + (Number(i.quantity) || 0), 0);
+                if (rec.yarnWastage !== null && rec.yarnWastage !== undefined) {
+                    setYarnWastage(Number(rec.yarnWastage));
+                } else if (totalRawKg > 0 && baseNetKg > 0 && totalRawKg >= baseNetKg) {
+                    const derivedYw = Math.round(((totalRawKg - baseNetKg) / totalRawKg) * 10000) / 100;
+                    setYarnWastage(derivedYw);
+                }
+                if (rec.weavingWastage !== null && rec.weavingWastage !== undefined) {
+                    setWeavingWastage(Number(rec.weavingWastage));
+                } else {
+                    setWeavingWastage(0);
+                }
+
                 if (rec.outputStage === "GREY") {
                     setExecutionMode("YARN_TO_GREY");
                 } else {
@@ -355,6 +370,11 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
                                 if (!bRef) bRef = matchingAcc.billRef;
                                 if (!bDate) bDate = matchingAcc.billDate;
                             }
+                            const savedProcW = Array.isArray(rec.processingWastages) && rec.processingWastages[idx] !== undefined
+                                ? Number(rec.processingWastages[idx])
+                                : (baseNetKg > 0 && qty > baseNetKg && (ov.unit?.code || "KG").toUpperCase() === "KG"
+                                    ? Math.round(((qty - baseNetKg) / qty) * 10000) / 100
+                                    : 0);
                             return {
                                 id: ov.id || String(Date.now() + idx),
                                 serviceId: ov.purchaseInvoiceItemId || "",
@@ -364,7 +384,7 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
                                 supplierId: ov.supplierId || matchingAcc?.supplierId || "",
                                 billRef: bRef || undefined,
                                 billDate: bDate || undefined,
-                                wastage: 0,
+                                wastage: savedProcW,
                                 qty: qty > 0 ? qty.toString() : "",
                                 rate: rate,
                                 unit: ov.unit?.code || "KG"
@@ -1503,6 +1523,9 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
             mode: (weavingMode === "OUT_HOUSE" || processingServices.some(p => p.mode === "VENDOR_BILL" && p.serviceId)) ? "OUT-HOUSE" : "IN-HOUSE",
             lotNumber: lotNumber || null,
             balesCount: balesCount || null,
+            yarnWastage: Number(yarnWastage) || 0,
+            weavingWastage: Number(weavingWastage) || 0,
+            processingWastages: processingServices.map(ps => Number(ps.wastage) || 0),
             inputs: finalInputs,
             overheads: finalOverheads
         };
@@ -2680,7 +2703,16 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
                                                 type="number"
                                                 step="any"
                                                 value={yarnWastage}
-                                                onChange={(e) => setYarnWastage(parseFloat(e.target.value) || 0)}
+                                                onChange={(e) => {
+                                                    const newW = parseFloat(e.target.value) || 0;
+                                                    setYarnWastage(newW);
+                                                    if (yarnBaseWeight > 0 && yarnInputs.length === 1) {
+                                                        const newTargetQty = newW > 0 && newW < 100
+                                                            ? Math.round((yarnBaseWeight / ((100 - newW) / 100)) * 100) / 100
+                                                            : yarnBaseWeight;
+                                                        setYarnInputs(prev => prev.map((row, i) => i === 0 ? { ...row, quantity: newTargetQty.toString() } : row));
+                                                    }
+                                                }}
                                                 className="w-14 text-right font-mono font-bold text-sm bg-transparent outline-none text-slate-900 dark:text-white"
                                             />
                                             <span className="text-xs font-bold text-slate-400">%</span>

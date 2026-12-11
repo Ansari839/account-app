@@ -495,7 +495,7 @@ export async function POST(req: NextRequest) {
             const isOutputEFS = inputs.some((input: any) => input.isEFS === true);
             
             // Output dimensions & dynamic piece specs
-            const { cutSize, cutSizeUnit, pieceWeightKg, totalFabricMeters, totalFabricYards, outputUom, outputNetWeightKg, lotNumber, balesCount } = body;
+            const { cutSize, cutSizeUnit, pieceWeightKg, totalFabricMeters, totalFabricYards, outputUom, outputNetWeightKg, lotNumber, balesCount, yarnWastage, weavingWastage, processingWastages } = body;
             const cleanMeta = (v: any) => String(v || '').replace(/[|\[\]]/g, '').trim();
             const specNotes: string[] = [];
             if (outputUom) specNotes.push(`${outputQuantity} ${outputUom}`);
@@ -504,6 +504,11 @@ export async function POST(req: NextRequest) {
             if (outputNetWeightKg) specNotes.push(`Net: ${outputNetWeightKg} KG`);
             if (cleanMeta(lotNumber)) specNotes.push(`Lot: ${cleanMeta(lotNumber)}`);
             if (cleanMeta(balesCount)) specNotes.push(`Bales: ${cleanMeta(balesCount)}`);
+            if (yarnWastage !== undefined && yarnWastage !== null && yarnWastage !== '') specNotes.push(`YW: ${Number(yarnWastage)}`);
+            if (weavingWastage !== undefined && weavingWastage !== null && weavingWastage !== '') specNotes.push(`WW: ${Number(weavingWastage)}`);
+            if (Array.isArray(processingWastages) && processingWastages.some((w: any) => Number(w) > 0)) {
+                specNotes.push(`PW: ${processingWastages.map((w: any) => Number(w) || 0).join(',')}`);
+            }
             const specSummary = specNotes.length > 0 ? ` [${specNotes.join(' | ')}]` : '';
 
             // Generate Batch Number (Journal No)
