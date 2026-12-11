@@ -39,6 +39,40 @@ export class ProductionService {
             }
         }
 
+        // Fetch ProductionAccruals in one batched query (with raw SQL fallback) to compute Settlement Status
+        const accrualMap = new Map<string, Array<{ status: string; qty: number; billedQty: number }>>();
+        if (recordIds.length > 0) {
+            try {
+                let accRows: any[] = [];
+                const accModel = (prisma as any).productionAccrual;
+                if (accModel?.findMany) {
+                    accRows = await accModel.findMany({
+                        where: { companyId, productionId: { in: recordIds } },
+                        select: { productionId: true, status: true, qty: true, billedQty: true }
+                    });
+                } else {
+                    accRows = await prisma.$queryRaw<any[]>`
+                        SELECT "productionId", "status", "qty", "billedQty"
+                        FROM "ProductionAccrual"
+                        WHERE "companyId" = ${companyId}
+                          AND "productionId" IS NOT NULL
+                    `;
+                }
+                for (const a of accRows) {
+                    if (!a.productionId) continue;
+                    const list = accrualMap.get(a.productionId) || [];
+                    list.push({
+                        status: a.status,
+                        qty: Number(a.qty || 0),
+                        billedQty: Number(a.billedQty || 0)
+                    });
+                    accrualMap.set(a.productionId, list);
+                }
+            } catch (e) {
+                console.warn("[ProductionService.getAll] Could not load accruals for settlement status:", e);
+            }
+        }
+
         return records.map(r => {
             const rawBatchNo = batchMap.get(r.id) || null;
             let cleanBatchNo = rawBatchNo || '';
@@ -88,6 +122,16 @@ export class ProductionService {
                     ? Math.round(((totalRawInputKg - effectiveNetKg) / totalRawInputKg) * 10000) / 100
                     : 0;
 
+            const recAccruals = accrualMap.get(r.id) || [];
+            const pendingAccrualsCount = recAccruals.filter(
+                a => a.status !== 'BILLED' && Math.max(0, a.qty - a.billedQty) > 0.001
+            ).length;
+            const someSettled = recAccruals.some(a => a.status === 'BILLED' || a.billedQty > 0.001);
+            let settlementStatus: 'SETTLED' | 'PARTIAL' | 'UNSETTLED' = 'SETTLED';
+            if (recAccruals.length > 0 && pendingAccrualsCount > 0) {
+                settlementStatus = someSettled ? 'PARTIAL' : 'UNSETTLED';
+            }
+
             return {
                 ...r,
                 batchNo: rawBatchNo,
@@ -96,9 +140,13 @@ export class ProductionService {
                 balesCount,
                 outputUom,
                 netWeightKg,
+                effectiveNetKg,
                 totalRawInputKg,
                 wastageKg,
                 wastagePct,
+                settlementStatus,
+                pendingAccrualsCount,
+                totalAccrualsCount: recAccruals.length,
                 outputProduct: r.Product,
                 warehouse: r.Warehouse,
                 inputs: r.ProductionInput.map(i => ({ ...i, product: i.Product })),

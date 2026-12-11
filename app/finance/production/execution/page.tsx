@@ -4,7 +4,7 @@ import React, { useState, useEffect, useMemo } from "react";
 import MainLayout from "@/components/MainLayout";
 import { useRouter } from "next/navigation";
 import { authenticatedFetch } from "@/lib/api-client";
-import { Hammer, Plus, Search, Loader2, X, Filter, Tag, Hash, Calendar, ArrowUp, ArrowDown } from "lucide-react";
+import { Hammer, Plus, Search, Loader2, X, Filter, Tag, Hash, Calendar, ArrowUp, ArrowDown, CheckCircle2, Clock, AlertTriangle, Layers } from "lucide-react";
 
 export default function ProductionExecutionPage() {
     const router = useRouter();
@@ -15,6 +15,7 @@ export default function ProductionExecutionPage() {
     const [searchQuery, setSearchQuery] = useState("");
     const [hsCodeFilter, setHsCodeFilter] = useState("ALL");
     const [stageFilter, setStageFilter] = useState("ALL");
+    const [settlementFilter, setSettlementFilter] = useState<"ALL" | "UNSETTLED" | "PARTIAL" | "SETTLED">("ALL");
     const [dateFrom, setDateFrom] = useState("");
     const [dateTo, setDateTo] = useState("");
     const [dateSort, setDateSort] = useState<"desc" | "asc">("desc");
@@ -47,10 +48,30 @@ export default function ProductionExecutionPage() {
         return Array.from(set).sort();
     }, [records]);
 
+    // Settlement status counts for pills
+    const settlementCounts = useMemo(() => {
+        let unsettled = 0;
+        let partial = 0;
+        let settled = 0;
+        records.forEach((r) => {
+            const st = r.settlementStatus || "SETTLED";
+            if (st === "UNSETTLED") unsettled++;
+            else if (st === "PARTIAL") partial++;
+            else settled++;
+        });
+        return { all: records.length, unsettled, partial, settled };
+    }, [records]);
+
     // Filtered & Sorted records
     const filteredRecords = useMemo(() => {
         const q = searchQuery.trim().toLowerCase();
         const filtered = records.filter((r) => {
+            // Settlement filter
+            if (settlementFilter !== "ALL") {
+                const st = r.settlementStatus || "SETTLED";
+                if (st !== settlementFilter) return false;
+            }
+
             // HS Code dropdown filter
             if (hsCodeFilter !== "ALL") {
                 const hs = r.outputProduct?.hsCode?.trim() || "";
@@ -108,12 +129,44 @@ export default function ProductionExecutionPage() {
             const diff = new Date(a.date).getTime() - new Date(b.date).getTime();
             return dateSort === "asc" ? diff : -diff;
         });
-    }, [records, searchQuery, hsCodeFilter, stageFilter, dateFrom, dateTo, dateSort]);
+    }, [records, searchQuery, hsCodeFilter, stageFilter, settlementFilter, dateFrom, dateTo, dateSort]);
+
+    // Live Totals for Filtered Records
+    const filteredTotals = useMemo(() => {
+        let totalNetKg = 0;
+        let totalPcs = 0;
+        let totalRawInputKg = 0;
+        let totalWastageKg = 0;
+        let totalCost = 0;
+
+        filteredRecords.forEach((r) => {
+            const netKg = Number(r.effectiveNetKg || r.netWeightKg || (r.outputUom === "KG" ? r.outputQuantity : 0) || 0);
+            totalNetKg += netKg;
+            if (r.outputUom === "PCS") {
+                totalPcs += Number(r.outputQuantity || 0);
+            }
+            totalRawInputKg += Number(r.totalRawInputKg || 0);
+            totalWastageKg += Number(r.wastageKg || 0);
+            totalCost += Number(r.totalCost || 0);
+        });
+
+        const avgWastagePct = totalRawInputKg > 0 ? (totalWastageKg / totalRawInputKg) * 100 : 0;
+        return {
+            count: filteredRecords.length,
+            totalNetKg,
+            totalPcs,
+            totalRawInputKg,
+            totalWastageKg,
+            avgWastagePct,
+            totalCost
+        };
+    }, [filteredRecords]);
 
     const hasActiveFilters =
         searchQuery.trim() !== "" ||
         hsCodeFilter !== "ALL" ||
         stageFilter !== "ALL" ||
+        settlementFilter !== "ALL" ||
         dateFrom !== "" ||
         dateTo !== "";
 
@@ -121,6 +174,7 @@ export default function ProductionExecutionPage() {
         setSearchQuery("");
         setHsCodeFilter("ALL");
         setStageFilter("ALL");
+        setSettlementFilter("ALL");
         setDateFrom("");
         setDateTo("");
     };
@@ -226,20 +280,71 @@ export default function ProductionExecutionPage() {
                         </div>
                     </div>
 
-                    {/* Active Filter Summary & Date Sort Toggle */}
-                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400 px-1">
-                        <span>
-                            Showing <strong className="text-slate-800 dark:text-slate-200">{filteredRecords.length}</strong> of{" "}
-                            <strong className="text-slate-800 dark:text-slate-200">{records.length}</strong> production records
-                        </span>
-                        <div className="flex items-center gap-3">
+                    {/* Settlement Status Filter Pills + Active Filter Summary & Date Sort Toggle */}
+                    <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100 dark:border-slate-800/80">
+                        <div className="flex flex-wrap items-center gap-2">
+                            <button
+                                type="button"
+                                onClick={() => setSettlementFilter("ALL")}
+                                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all border ${
+                                    settlementFilter === "ALL"
+                                        ? "bg-slate-900 dark:bg-white text-white dark:text-slate-900 border-slate-900 dark:border-white shadow-sm"
+                                        : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-200 dark:hover:bg-slate-700"
+                                }`}
+                            >
+                                <Layers size={12} />
+                                <span>All ({settlementCounts.all})</span>
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => setSettlementFilter("UNSETTLED")}
+                                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all border ${
+                                    settlementFilter === "UNSETTLED"
+                                        ? "bg-rose-600 text-white border-rose-600 shadow-sm"
+                                        : "bg-rose-50 dark:bg-rose-500/10 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-500/25 hover:bg-rose-100 dark:hover:bg-rose-500/20"
+                                }`}
+                            >
+                                <Clock size={12} />
+                                <span>Unsettled ({settlementCounts.unsettled})</span>
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => setSettlementFilter("PARTIAL")}
+                                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all border ${
+                                    settlementFilter === "PARTIAL"
+                                        ? "bg-amber-600 text-white border-amber-600 shadow-sm"
+                                        : "bg-amber-50 dark:bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-500/25 hover:bg-amber-100 dark:hover:bg-amber-500/20"
+                                }`}
+                            >
+                                <AlertTriangle size={12} />
+                                <span>Partial ({settlementCounts.partial})</span>
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => setSettlementFilter("SETTLED")}
+                                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all border ${
+                                    settlementFilter === "SETTLED"
+                                        ? "bg-emerald-600 text-white border-emerald-600 shadow-sm"
+                                        : "bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-500/25 hover:bg-emerald-100 dark:hover:bg-emerald-500/20"
+                                }`}
+                            >
+                                <CheckCircle2 size={12} />
+                                <span>Settled ({settlementCounts.settled})</span>
+                            </button>
+                        </div>
+
+                        <div className="flex flex-wrap items-center gap-3 text-xs text-slate-500 dark:text-slate-400">
+                            <span>
+                                Showing <strong className="text-slate-800 dark:text-slate-200">{filteredRecords.length}</strong> of{" "}
+                                <strong className="text-slate-800 dark:text-slate-200">{records.length}</strong>
+                            </span>
                             <button
                                 onClick={() => setDateSort((prev) => (prev === "desc" ? "asc" : "desc"))}
-                                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-semibold transition-colors"
+                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-semibold transition-colors"
                                 title="Toggle Date Sort Order"
                             >
                                 {dateSort === "desc" ? <ArrowDown size={13} className="text-indigo-500" /> : <ArrowUp size={13} className="text-indigo-500" />}
-                                <span>Date: {dateSort === "desc" ? "Newest First (DESC)" : "Oldest First (ASC)"}</span>
+                                <span>Date: {dateSort === "desc" ? "Newest (DESC)" : "Oldest (ASC)"}</span>
                             </button>
                             {hasActiveFilters && (
                                 <button
@@ -407,10 +512,37 @@ export default function ProductionExecutionPage() {
                                             <td className="px-5 py-4 font-medium whitespace-nowrap">
                                                 {Number(record.totalCost || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}
                                             </td>
-                                            <td className="px-5 py-4 text-center">
-                                                <span className="bg-green-100 text-green-800 text-xs font-medium px-2.5 py-1 rounded dark:bg-green-900 dark:text-green-300">
-                                                    {record.status}
-                                                </span>
+                                            <td className="px-5 py-4 text-center whitespace-nowrap">
+                                                {record.settlementStatus === "UNSETTLED" ? (
+                                                    <div className="inline-flex flex-col items-center gap-0.5">
+                                                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-100 text-rose-800 dark:bg-rose-500/20 dark:text-rose-300 border border-rose-200 dark:border-rose-500/30">
+                                                            <Clock size={11} />
+                                                            UNSETTLED
+                                                        </span>
+                                                        {record.pendingAccrualsCount > 0 && (
+                                                            <span className="text-[10px] text-rose-400 font-medium">
+                                                                {record.pendingAccrualsCount} Pending
+                                                            </span>
+                                                        )}
+                                                    </div>
+                                                ) : record.settlementStatus === "PARTIAL" ? (
+                                                    <div className="inline-flex flex-col items-center gap-0.5">
+                                                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300 border border-amber-200 dark:border-amber-500/30">
+                                                            <AlertTriangle size={11} />
+                                                            PARTIAL
+                                                        </span>
+                                                        {record.pendingAccrualsCount > 0 && (
+                                                            <span className="text-[10px] text-amber-400 font-medium">
+                                                                {record.pendingAccrualsCount} Pending
+                                                            </span>
+                                                        )}
+                                                    </div>
+                                                ) : (
+                                                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30">
+                                                        <CheckCircle2 size={11} />
+                                                        SETTLED
+                                                    </span>
+                                                )}
                                             </td>
                                             <td className="px-5 py-4 text-center">
                                                 <div className="flex items-center justify-center gap-3">
@@ -443,6 +575,38 @@ export default function ProductionExecutionPage() {
                                         </tr>
                                     ))}
                                 </tbody>
+                                <tfoot className="bg-slate-100/90 dark:bg-slate-800/80 border-t-2 border-slate-200 dark:border-slate-700 font-bold text-slate-800 dark:text-slate-100">
+                                    <tr>
+                                        <td colSpan={4} className="px-5 py-4 whitespace-nowrap text-xs uppercase tracking-wider">
+                                            Total ({filteredTotals.count} Record{filteredTotals.count === 1 ? "" : "s"})
+                                        </td>
+                                        <td className="px-5 py-4 whitespace-nowrap font-mono">
+                                            <div className="text-slate-900 dark:text-white font-black">
+                                                {filteredTotals.totalNetKg.toLocaleString(undefined, { maximumFractionDigits: 2 })}{" "}
+                                                <span className="text-xs font-semibold text-slate-400 font-sans">KG Net</span>
+                                            </div>
+                                            {filteredTotals.totalPcs > 0 && (
+                                                <div className="text-[11px] text-emerald-600 dark:text-emerald-400 font-bold">
+                                                    + {filteredTotals.totalPcs.toLocaleString()} PCS
+                                                </div>
+                                            )}
+                                        </td>
+                                        <td className="px-5 py-4 whitespace-nowrap font-mono">
+                                            <span className="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-bold bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/25">
+                                                {filteredTotals.avgWastagePct.toFixed(2)}%
+                                            </span>
+                                            <div className="text-[11px] text-slate-400 mt-0.5">
+                                                {filteredTotals.totalWastageKg.toLocaleString(undefined, { maximumFractionDigits: 2 })} KG
+                                            </div>
+                                        </td>
+                                        <td className="px-5 py-4 whitespace-nowrap font-mono font-black text-emerald-600 dark:text-emerald-400">
+                                            {filteredTotals.totalCost.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                                        </td>
+                                        <td colSpan={2} className="px-5 py-4 text-right text-[11px] text-slate-400 font-medium">
+                                            Filtered Totals
+                                        </td>
+                                    </tr>
+                                </tfoot>
                             </table>
                         </div>
                     )}
