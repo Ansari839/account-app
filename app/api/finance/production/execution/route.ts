@@ -495,12 +495,15 @@ export async function POST(req: NextRequest) {
             const isOutputEFS = inputs.some((input: any) => input.isEFS === true);
             
             // Output dimensions & dynamic piece specs
-            const { cutSize, cutSizeUnit, pieceWeightKg, totalFabricMeters, totalFabricYards, outputUom, outputNetWeightKg } = body;
+            const { cutSize, cutSizeUnit, pieceWeightKg, totalFabricMeters, totalFabricYards, outputUom, outputNetWeightKg, lotNumber, balesCount } = body;
+            const cleanMeta = (v: any) => String(v || '').replace(/[|\[\]]/g, '').trim();
             const specNotes: string[] = [];
             if (outputUom) specNotes.push(`${outputQuantity} ${outputUom}`);
             if (cutSize) specNotes.push(`Cut: ${cutSize} ${cutSizeUnit || 'MTR'}/PC`);
             if (pieceWeightKg) specNotes.push(`Unit: ${pieceWeightKg} KG/PC`);
             if (outputNetWeightKg) specNotes.push(`Net: ${outputNetWeightKg} KG`);
+            if (cleanMeta(lotNumber)) specNotes.push(`Lot: ${cleanMeta(lotNumber)}`);
+            if (cleanMeta(balesCount)) specNotes.push(`Bales: ${cleanMeta(balesCount)}`);
             const specSummary = specNotes.length > 0 ? ` [${specNotes.join(' | ')}]` : '';
 
             // Generate Batch Number (Journal No)

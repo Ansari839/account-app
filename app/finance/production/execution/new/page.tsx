@@ -252,6 +252,8 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
                 if (rec.cutUnit) setCutSizeUnit(rec.cutUnit as any);
                 if (rec.pieceWeightKg) setWeightPerUnit(rec.pieceWeightKg.toString());
                 if (rec.netWeightKg) setOutputNetWeightKg(rec.netWeightKg.toString());
+                if (rec.lotNumber) setLotNumber(rec.lotNumber);
+                if (rec.balesCount) setBalesCount(rec.balesCount);
 
                 if (rec.outputStage === "GREY") {
                     setExecutionMode("YARN_TO_GREY");
@@ -1811,11 +1813,11 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
                             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
                                 <div className="space-y-1.5">
                                     <label className="text-sm font-bold text-slate-700 dark:text-slate-200 block">
-                                        Batch / Lot #
+                                        File / Batch / Lot #
                                     </label>
                                     <input
                                         type="text"
-                                        placeholder="Optional (e.g. LOT-01)"
+                                        placeholder="Optional (e.g. FILE-01, LOT-01)"
                                         value={lotNumber}
                                         onChange={(e) => setLotNumber(e.target.value)}
                                         className="w-full px-3.5 py-2.5 bg-slate-50/70 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-medium text-slate-800 dark:text-slate-200 outline-none focus:ring-1 focus:ring-indigo-500 h-[44px]"

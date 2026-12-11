@@ -3,7 +3,12 @@
 import React, { useEffect, useState, use } from 'react';
 import MainLayout from '@/components/MainLayout';
 import { authenticatedFetch } from '@/lib/api-client';
-import { Hammer, Package, AlertCircle, ArrowLeft, Loader2, DollarSign, Scissors, Layers, FileText, CheckCircle2, Clock, X, Sparkles, Eye, Edit2, Trash2, History } from 'lucide-react';
+import {
+    Hammer, Package, PackageCheck, AlertCircle, ArrowLeft, Loader2,
+    DollarSign, Wrench, Layers, FileText, CheckCircle2, Clock, X,
+    Sparkles, Eye, Edit2, Trash2, History, Tag, Hash, Boxes,
+    Palette, ReceiptText, Wallet, RotateCcw, Calendar
+} from 'lucide-react';
 import { useRouter } from 'next/navigation';
 
 export default function ViewProductionExecutionPage({ params }: { params: Promise<{ id: string }> }) {
@@ -293,15 +298,18 @@ export default function ViewProductionExecutionPage({ params }: { params: Promis
                             <Hammer className="w-8 h-8 text-indigo-500" />
                             Production Batch Details
                         </h1>
-                        <div className="flex items-center gap-4 mt-3 text-sm text-slate-500 font-medium">
-                            <span className="bg-slate-100 dark:bg-slate-800 px-3 py-1 rounded-full text-slate-600 dark:text-slate-300">
-                                Date: {new Date(record.date).toLocaleDateString()}
+                        <div className="flex flex-wrap items-center gap-2.5 mt-3 text-xs sm:text-sm text-slate-500 font-medium">
+                            <span className="inline-flex items-center gap-1.5 bg-slate-100 dark:bg-slate-800 px-3 py-1 rounded-full text-slate-600 dark:text-slate-300">
+                                <Calendar size={13} className="text-slate-400" />
+                                {new Date(record.date).toLocaleDateString()}
                             </span>
-                            <span className={`px-3 py-1 rounded-full ${record.status === 'COMPLETED' ? 'bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-400' : 'bg-amber-100 dark:bg-amber-500/20 text-amber-700 dark:text-amber-400'}`}>
+                            <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full font-bold ${record.status === 'COMPLETED' ? 'bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-400' : 'bg-amber-100 dark:bg-amber-500/20 text-amber-700 dark:text-amber-400'}`}>
+                                <CheckCircle2 size={13} />
                                 {record.status}
                             </span>
                             {record.outputStage && (
-                                <span className="bg-indigo-100 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-400 px-3 py-1 rounded-full">
+                                <span className="inline-flex items-center gap-1.5 bg-indigo-100 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-400 px-3 py-1 rounded-full font-bold">
+                                    <Layers size={13} />
                                     Stage: {record.outputStage}
                                 </span>
                             )}
@@ -333,6 +341,24 @@ export default function ViewProductionExecutionPage({ params }: { params: Promis
                             </div>
                             {parsedSpecs && (
                                 <div className="pt-2 flex flex-wrap items-center gap-2">
+                                    {record.lotNumber && (
+                                        <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-cyan-500/15 border border-cyan-500/30 text-xs font-bold text-cyan-700 dark:text-cyan-300">
+                                            <Tag size={12} className="text-cyan-500" />
+                                            <span>File / Batch: {record.lotNumber}</span>
+                                        </div>
+                                    )}
+                                    {record.outputProduct?.hsCode && (
+                                        <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-mono font-bold text-slate-700 dark:text-slate-200">
+                                            <Hash size={12} className="text-slate-400" />
+                                            <span>HS: {record.outputProduct.hsCode}</span>
+                                        </div>
+                                    )}
+                                    {record.balesCount && (
+                                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white/70 dark:bg-slate-800/80 text-xs font-bold text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 shadow-xs">
+                                            <Boxes size={12} className="text-slate-400" />
+                                            Bales: {record.balesCount}
+                                        </span>
+                                    )}
                                     {parsedSpecs.cleanBatchNo && (
                                         <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-500/15 border border-indigo-500/25 text-xs font-mono font-bold text-indigo-700 dark:text-indigo-300">
                                             <FileText size={13} className="text-indigo-500" />
@@ -384,53 +410,57 @@ export default function ViewProductionExecutionPage({ params }: { params: Promis
                     </div>
                 </div>
 
-                <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
                     {/* Left Column: Material & Services */}
-                    <div className="lg:col-span-2 space-y-8">
+                    <div className="lg:col-span-2 space-y-6">
                         
                         {/* Raw Materials Consumed */}
-                        <div className="bg-white dark:bg-slate-900 rounded-[2rem] border border-slate-200 dark:border-slate-800 p-8 shadow-sm">
-                            <div className="flex justify-between items-center mb-6">
-                                <h3 className="text-xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                                    <Layers className="text-emerald-500" />
+                        <div className="bg-white dark:bg-slate-900 rounded-[2rem] border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm">
+                            <div className="flex flex-wrap justify-between items-center gap-3 mb-5">
+                                <h3 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white flex items-center gap-3">
+                                    <span className="w-9 h-9 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center shrink-0">
+                                        <Layers className="w-5 h-5 text-emerald-500" />
+                                    </span>
                                     Raw Materials Consumed
                                 </h3>
-                                <div className="text-lg font-bold text-emerald-500">
+                                <div className="text-base sm:text-lg font-bold text-emerald-500 font-mono">
                                     Total: {rawMaterialCost.toLocaleString(undefined, {minimumFractionDigits: 2})}
                                 </div>
                             </div>
                             
                             <div className="overflow-x-auto">
                                 <table className="w-full text-left text-sm text-slate-500 dark:text-slate-400">
-                                    <thead className="text-xs text-slate-700 uppercase bg-slate-50 dark:bg-slate-800 dark:text-slate-300">
+                                    <thead className="text-xs text-slate-700 uppercase bg-slate-50 dark:bg-slate-800/80 dark:text-slate-300">
                                         <tr>
                                             <th className="px-4 py-3 rounded-tl-xl">Material</th>
-                                            <th className="px-4 py-3 text-right">Quantity</th>
-                                            <th className="px-4 py-3 text-right">Rate</th>
-                                            <th className="px-4 py-3 text-right">Cost Value</th>
-                                            <th className="px-4 py-3 rounded-tr-xl text-center">Stage</th>
+                                            <th className="px-4 py-3 text-right whitespace-nowrap">Quantity</th>
+                                            <th className="px-4 py-3 text-right whitespace-nowrap">Rate</th>
+                                            <th className="px-4 py-3 text-right whitespace-nowrap">Cost Value</th>
+                                            <th className="px-4 py-3 rounded-tr-xl text-center whitespace-nowrap">Stage</th>
                                         </tr>
                                     </thead>
                                     <tbody>
                                         {record.inputs.map((input: any) => (
                                             <React.Fragment key={input.id}>
-                                                <tr className="border-b dark:border-slate-800 last:border-0 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800/50">
+                                                <tr className="border-b dark:border-slate-800 last:border-0 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
                                                     <td className="px-4 py-4 font-bold text-slate-900 dark:text-slate-100 align-middle">
                                                         {input.product?.name}
-                                                        {input.lotNumber && <div className="text-xs font-normal text-slate-400 mt-1">Lot: {input.lotNumber}</div>}
+                                                        {input.lotNumber && <div className="text-xs font-normal text-slate-400 mt-0.5">Lot: {input.lotNumber}</div>}
                                                     </td>
-                                                    <td className="px-4 py-4 text-right font-medium align-middle">
-                                                        {input.quantity} {input.product?.baseUnit?.code}
+                                                    <td className="px-4 py-4 text-right font-medium align-middle whitespace-nowrap font-mono">
+                                                        {Number(input.quantity).toLocaleString()} {input.product?.baseUnit?.code}
                                                     </td>
-                                                    <td className="px-4 py-4 text-right text-slate-500 font-medium align-middle">
+                                                    <td className="px-4 py-4 text-right text-slate-500 font-medium align-middle whitespace-nowrap font-mono">
                                                         {(Number(input.costValue) / Number(input.quantity || 1)).toLocaleString(undefined, {minimumFractionDigits: 2})}
                                                     </td>
-                                                    <td className="px-4 py-4 text-right text-emerald-600 dark:text-emerald-400 font-bold align-middle">
+                                                    <td className="px-4 py-4 text-right text-emerald-600 dark:text-emerald-400 font-bold align-middle whitespace-nowrap font-mono">
                                                         {Number(input.costValue).toLocaleString(undefined, {minimumFractionDigits: 2})}
                                                     </td>
-                                                    <td className="px-4 py-4 text-center align-middle">
+                                                    <td className="px-4 py-4 text-center align-middle whitespace-nowrap">
                                                         {input.inputStage ? (
-                                                            <span className="bg-slate-100 dark:bg-slate-800 px-2 py-1 rounded text-xs font-bold text-slate-500">{input.inputStage}</span>
+                                                            <span className="inline-flex items-center px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-600 dark:text-slate-300">
+                                                                {input.inputStage}
+                                                            </span>
                                                         ) : '-'}
                                                     </td>
                                                 </tr>
@@ -441,16 +471,16 @@ export default function ViewProductionExecutionPage({ params }: { params: Promis
                                                             <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-indigo-50 text-indigo-500 dark:bg-indigo-500/10 uppercase tracking-wider">Material</span>
                                                             {mat.name}
                                                         </td>
-                                                        <td className="px-4 py-3 text-right text-sm text-slate-600 dark:text-slate-400">
+                                                        <td className="px-4 py-3 text-right text-sm text-slate-600 dark:text-slate-400 whitespace-nowrap font-mono">
                                                             {mat.quantity.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 4})} {mat.unit}
                                                         </td>
-                                                        <td className="px-4 py-3 text-right text-sm text-slate-500">
+                                                        <td className="px-4 py-3 text-right text-sm text-slate-500 whitespace-nowrap font-mono">
                                                             {(mat.cost / (mat.quantity || 1)).toLocaleString(undefined, {minimumFractionDigits: 2})}
                                                         </td>
-                                                        <td className="px-4 py-3 text-right text-sm font-medium text-slate-700 dark:text-slate-300">
+                                                        <td className="px-4 py-3 text-right text-sm font-medium text-slate-700 dark:text-slate-300 whitespace-nowrap font-mono">
                                                             {mat.cost.toLocaleString(undefined, {minimumFractionDigits: 2})}
                                                         </td>
-                                                        <td className="px-4 py-3 text-center text-sm text-slate-500">
+                                                        <td className="px-4 py-3 text-center text-sm text-slate-500 whitespace-nowrap">
                                                             {mat.stage}
                                                         </td>
                                                     </tr>
@@ -462,16 +492,16 @@ export default function ViewProductionExecutionPage({ params }: { params: Promis
                                                             <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-50 text-amber-600 dark:bg-amber-500/10 uppercase tracking-wider">Service</span>
                                                             {svc.name}
                                                         </td>
-                                                        <td className="px-4 py-3 text-right text-sm text-slate-600 dark:text-slate-400">
+                                                        <td className="px-4 py-3 text-right text-sm text-slate-600 dark:text-slate-400 whitespace-nowrap font-mono">
                                                             {svc.quantity ? `${svc.quantity.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 4})} ${svc.unit}` : '-'}
                                                         </td>
-                                                        <td className="px-4 py-3 text-right text-sm text-slate-500">
+                                                        <td className="px-4 py-3 text-right text-sm text-slate-500 whitespace-nowrap font-mono">
                                                             {svc.quantity ? (svc.cost / svc.quantity).toLocaleString(undefined, {minimumFractionDigits: 2}) : '-'}
                                                         </td>
-                                                        <td className="px-4 py-3 text-right text-sm font-medium text-slate-700 dark:text-slate-300">
+                                                        <td className="px-4 py-3 text-right text-sm font-medium text-slate-700 dark:text-slate-300 whitespace-nowrap font-mono">
                                                             {svc.cost.toLocaleString(undefined, {minimumFractionDigits: 2})}
                                                         </td>
-                                                        <td className="px-4 py-3 text-center text-sm text-slate-500">
+                                                        <td className="px-4 py-3 text-center text-sm text-slate-500 whitespace-nowrap">
                                                             -
                                                         </td>
                                                     </tr>
@@ -484,13 +514,15 @@ export default function ViewProductionExecutionPage({ params }: { params: Promis
                         </div>
 
                         {/* Services / Overheads */}
-                        <div className="bg-white dark:bg-slate-900 rounded-[2rem] border border-slate-200 dark:border-slate-800 p-8 shadow-sm">
-                            <div className="flex justify-between items-center mb-6">
-                                <h3 className="text-xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                                    <Scissors className="text-amber-500" />
+                        <div className="bg-white dark:bg-slate-900 rounded-[2rem] border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm">
+                            <div className="flex flex-wrap justify-between items-center gap-3 mb-5">
+                                <h3 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white flex items-center gap-3">
+                                    <span className="w-9 h-9 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center shrink-0">
+                                        <Wrench className="w-5 h-5 text-amber-500" />
+                                    </span>
                                     Services & Overheads
                                 </h3>
-                                <div className="text-lg font-bold text-amber-500">
+                                <div className="text-base sm:text-lg font-bold text-amber-500 font-mono">
                                     Total: {serviceCost.toLocaleString(undefined, {minimumFractionDigits: 2})}
                                 </div>
                             </div>
@@ -498,27 +530,27 @@ export default function ViewProductionExecutionPage({ params }: { params: Promis
                             {record.overheads.length > 0 ? (
                                 <div className="overflow-x-auto">
                                     <table className="w-full text-left text-sm text-slate-500 dark:text-slate-400">
-                                        <thead className="text-xs text-slate-700 uppercase bg-slate-50 dark:bg-slate-800 dark:text-slate-300">
+                                        <thead className="text-xs text-slate-700 uppercase bg-slate-50 dark:bg-slate-800/80 dark:text-slate-300">
                                             <tr>
                                                 <th className="px-4 py-3 rounded-tl-xl">Description</th>
-                                                <th className="px-4 py-3 text-right">Service Item</th>
-                                                <th className="px-4 py-3 text-right">Quantity</th>
-                                                <th className="px-4 py-3 rounded-tr-xl text-right">Amount</th>
+                                                <th className="px-4 py-3 text-right whitespace-nowrap">Service Item</th>
+                                                <th className="px-4 py-3 text-right whitespace-nowrap">Quantity</th>
+                                                <th className="px-4 py-3 rounded-tr-xl text-right whitespace-nowrap">Amount</th>
                                             </tr>
                                         </thead>
                                         <tbody>
                                             {record.overheads.map((ov: any) => (
-                                                <tr key={ov.id} className="border-b dark:border-slate-800 last:border-0 hover:bg-slate-50 dark:hover:bg-slate-800/50">
+                                                <tr key={ov.id} className="border-b dark:border-slate-800 last:border-0 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
                                                     <td className="px-4 py-4 font-medium text-slate-900 dark:text-slate-200">
                                                         {ov.description}
                                                     </td>
-                                                    <td className="px-4 py-4 text-right text-slate-500">
+                                                    <td className="px-4 py-4 text-right text-slate-500 whitespace-nowrap">
                                                         {ov.purchaseInvoiceItem?.product?.name || '-'}
                                                     </td>
-                                                    <td className="px-4 py-4 text-right font-medium">
-                                                        {ov.quantity ? `${ov.quantity} ${ov.unit?.code || ''}` : '-'}
+                                                    <td className="px-4 py-4 text-right font-medium whitespace-nowrap font-mono">
+                                                        {ov.quantity ? `${Number(ov.quantity).toLocaleString()} ${ov.unit?.code || ''}` : '-'}
                                                     </td>
-                                                    <td className="px-4 py-4 text-right text-amber-600 dark:text-amber-400 font-medium">
+                                                    <td className="px-4 py-4 text-right text-amber-600 dark:text-amber-400 font-bold whitespace-nowrap font-mono">
                                                         {Number(ov.amount).toLocaleString(undefined, {minimumFractionDigits: 2})}
                                                     </td>
                                                 </tr>
@@ -532,194 +564,30 @@ export default function ViewProductionExecutionPage({ params }: { params: Promis
                                 </div>
                             )}
                         </div>
-
-                        {/* Production Accruals & Unbilled Liabilities (PAC) */}
-                        {record.accruals && record.accruals.length > 0 && (
-                            <div className="bg-white dark:bg-slate-900 rounded-[2rem] border border-amber-500/20 dark:border-amber-500/30 p-8 shadow-sm">
-                                <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-2 mb-6">
-                                    <div>
-                                        <h3 className="text-xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                                            <Clock className="text-amber-500" />
-                                            Accrued Liabilities & Unbilled Purchases (PAC)
-                                        </h3>
-                                        <p className="text-xs text-slate-500 mt-1">
-                                            Pending liabilities booked to GL (Accrued Expenses). Ready for FIFO Purchase Invoice settlement.
-                                        </p>
-                                    </div>
-                                    <span className="px-3 py-1 rounded-full text-xs font-black bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300 w-fit">
-                                        {record.accruals.length} Accrual(s) Booked
-                                    </span>
-                                </div>
-
-                                <div className="overflow-x-auto">
-                                    <table className="w-full text-left text-sm text-slate-500 dark:text-slate-400">
-                                        <thead className="text-xs text-slate-700 uppercase bg-slate-50 dark:bg-slate-800 dark:text-slate-300">
-                                            <tr>
-                                                <th className="px-4 py-3 rounded-tl-xl">Accrual #</th>
-                                                <th className="px-4 py-3">Stage / Service</th>
-                                                <th className="px-4 py-3">Product / Supplier</th>
-                                                <th className="px-4 py-3 text-right">Quantity</th>
-                                                <th className="px-4 py-3 text-right">Est. Rate</th>
-                                                <th className="px-4 py-3 text-right">Accrued Amount</th>
-                                                <th className="px-4 py-3 text-center">Status</th>
-                                                <th className="px-4 py-3 text-center rounded-tr-xl">Actions</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            {record.accruals.map((acc: any) => {
-                                                let stageBadge = "🎨 FINISH";
-                                                if (acc.stage === "RAW" || acc.serviceType === "RAW_YARN") stageBadge = "🧶 RAW YARN";
-                                                else if (acc.stage === "GREY" || acc.serviceType === "WEAVING" || acc.serviceType === "KNITTING") stageBadge = `🧵 ${acc.serviceType || 'WEAVING'}`;
-
-                                                const isPending = acc.status === "PENDING";
-                                                return (
-                                                    <tr key={acc.id} className="border-b dark:border-slate-800 last:border-0 hover:bg-slate-50 dark:hover:bg-slate-800/50">
-                                                        <td className="px-4 py-4 font-mono font-bold text-indigo-600 dark:text-indigo-400">
-                                                            {acc.accrualNo}
-                                                        </td>
-                                                        <td className="px-4 py-4 font-bold text-xs text-slate-700 dark:text-slate-300">
-                                                            <span className="px-2 py-1 rounded-md bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
-                                                                {stageBadge}
-                                                            </span>
-                                                        </td>
-                                                        <td className="px-4 py-4">
-                                                            <div className="font-semibold text-slate-900 dark:text-slate-100">{acc.Product?.name || 'Raw Material / Service'}</div>
-                                                            <div className="text-xs text-slate-400">{acc.Supplier?.name || 'Pending Vendor Assignment'}</div>
-                                                            {acc.billRef && (
-                                                                <div className="mt-1 inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-mono font-bold bg-blue-50 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300 border border-blue-200 dark:border-blue-800">
-                                                                    <span>Bill Ref: {acc.billRef}</span>
-                                                                    {acc.billDate && <span>({acc.billDate})</span>}
-                                                                </div>
-                                                            )}
-                                                        </td>
-                                                        <td className="px-4 py-4 text-right font-medium">
-                                                            {Number(acc.qty).toLocaleString()} {acc.Unit?.code || 'KG'}
-                                                        </td>
-                                                        <td className="px-4 py-4 text-right text-slate-500 font-medium">
-                                                            Rs. {Number(acc.rate).toFixed(2)}
-                                                        </td>
-                                                        <td className="px-4 py-4 text-right text-amber-600 dark:text-amber-400 font-bold">
-                                                            Rs. {Number(acc.amount).toLocaleString(undefined, { minimumFractionDigits: 2 })}
-                                                        </td>
-                                                        <td className="px-4 py-4 text-center">
-                                                            {isPending ? (
-                                                                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300">
-                                                                    <Clock size={11} /> PENDING BILL
-                                                                </span>
-                                                            ) : (
-                                                                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300">
-                                                                    <CheckCircle2 size={11} /> BILLED
-                                                                </span>
-                                                            )}
-                                                        </td>
-                                                        <td className="px-4 py-4 text-center">
-                                                            {(() => {
-                                                                const linkedSettlement = settlements.find(s => s.accrualId === acc.id || s.accrualNo === acc.accrualNo);
-                                                                return (
-                                                                    <div className="flex flex-wrap items-center justify-center gap-1.5">
-                                                                        {/* If Pending or Partial, allow settling remaining */}
-                                                                        {(isPending || acc.status === "PARTIALLY_BILLED") && (
-                                                                            <>
-                                                                                <button
-                                                                                    type="button"
-                                                                                    onClick={() => {
-                                                                                        setSelectedAccrualForStock(acc);
-                                                                                        setStockSettleProductId(acc.productId || (products[0]?.id || ""));
-                                                                                        const rem = Math.max(0, Number(acc.qty) - Number(acc.billedQty || 0));
-                                                                                        setStockSettleQty(rem > 0 ? rem : acc.qty);
-                                                                                        setStockSettleRate(acc.rate || "");
-                                                                                        if (warehouses.length > 0 && !stockSettleWarehouseId) {
-                                                                                            setStockSettleWarehouseId(warehouses[0].id);
-                                                                                        }
-                                                                                    }}
-                                                                                    className="px-2.5 py-1 text-xs font-bold rounded-lg bg-emerald-50 text-emerald-700 hover:bg-emerald-100 dark:bg-emerald-950/40 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800 flex items-center gap-1 transition-all shadow-sm"
-                                                                                    title="Settle against physical warehouse stock"
-                                                                                >
-                                                                                    <Package size={12} />
-                                                                                    <span>Settle Stock</span>
-                                                                                </button>
-                                                                                <button
-                                                                                    type="button"
-                                                                                    onClick={() => router.push(`/finance/purchase/invoices/new?sourceType=PRODUCTION&accrualId=${acc.id}`)}
-                                                                                    className="px-2.5 py-1 text-xs font-bold rounded-lg bg-amber-50 text-amber-700 hover:bg-amber-100 dark:bg-amber-950/40 dark:text-amber-300 border border-amber-300 dark:border-amber-800 flex items-center gap-1 transition-all shadow-sm"
-                                                                                    title="Bill in Purchase Invoice"
-                                                                                >
-                                                                                    <DollarSign size={12} />
-                                                                                    <span>Bill Vendor</span>
-                                                                                </button>
-                                                                            </>
-                                                                        )}
-
-                                                                        {/* If Settled (Billed or Partially Billed), allow CRUD: View, Edit, Revert */}
-                                                                        {linkedSettlement && (
-                                                                            <>
-                                                                                <button
-                                                                                    type="button"
-                                                                                    onClick={() => setViewingSettlement(linkedSettlement)}
-                                                                                    className="px-2 py-1 text-xs font-bold rounded-lg bg-indigo-50 text-indigo-700 hover:bg-indigo-100 dark:bg-indigo-950/40 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 flex items-center gap-1 transition-all shadow-sm"
-                                                                                    title="View Settlement & GL Voucher"
-                                                                                >
-                                                                                    <Eye size={12} />
-                                                                                    <span>View</span>
-                                                                                </button>
-                                                                                <button
-                                                                                    type="button"
-                                                                                    onClick={() => openEditSettlementModal(linkedSettlement)}
-                                                                                    className="px-2 py-1 text-xs font-bold rounded-lg bg-amber-50 text-amber-700 hover:bg-amber-100 dark:bg-amber-950/40 dark:text-amber-300 border border-amber-200 dark:border-amber-800 flex items-center gap-1 transition-all shadow-sm"
-                                                                                    title="Edit Settlement (Qty / Rate / Warehouse)"
-                                                                                >
-                                                                                    <Edit2 size={12} />
-                                                                                    <span>Edit</span>
-                                                                                </button>
-                                                                                <button
-                                                                                    type="button"
-                                                                                    disabled={isReverting}
-                                                                                    onClick={() => handleRevertSettlement(linkedSettlement)}
-                                                                                    className="px-2 py-1 text-xs font-bold rounded-lg bg-rose-50 text-rose-700 hover:bg-rose-100 dark:bg-rose-950/40 dark:text-rose-300 border border-rose-200 dark:border-rose-800 flex items-center gap-1 transition-all shadow-sm disabled:opacity-50"
-                                                                                    title="Revert / Delete Settlement (Restores stock to warehouse & returns to Pending)"
-                                                                                >
-                                                                                    <Trash2 size={12} />
-                                                                                    <span>Revert</span>
-                                                                                </button>
-                                                                            </>
-                                                                        )}
-                                                                        {!isPending && !linkedSettlement && (
-                                                                            <span className="text-xs text-slate-400 font-semibold italic">Settled in Invoice</span>
-                                                                        )}
-                                                                    </div>
-                                                                );
-                                                            })()}
-                                                        </td>
-                                                    </tr>
-                                                );
-                                            })}
-                                        </tbody>
-                                    </table>
-                                </div>
-                            </div>
-                        )}
                     </div>
 
                     {/* Right Column: Financial Summary */}
-                    <div className="space-y-6">
-                        <div className="bg-slate-950 rounded-[2rem] border border-slate-800 p-8 shadow-xl shadow-slate-900/50 text-white">
-                            <h3 className="text-lg font-bold mb-6 flex items-center gap-2">
-                                <DollarSign className="text-emerald-400" />
+                    <div className="lg:sticky lg:top-6 space-y-6">
+                        <div className="bg-slate-950 rounded-[2rem] border border-slate-800 p-6 shadow-xl shadow-slate-900/50 text-white">
+                            <h3 className="text-lg font-bold mb-5 flex items-center gap-3">
+                                <span className="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/25 flex items-center justify-center shrink-0">
+                                    <Wallet className="w-5 h-5 text-emerald-400" />
+                                </span>
                                 Financial Summary
                             </h3>
                             
-                            <div className="space-y-4">
-                                <div className="flex justify-between items-center py-3 border-b border-slate-800/50">
-                                    <span className="text-slate-400 font-medium">Material Cost</span>
-                                    <span className="font-bold">{rawMaterialCost.toLocaleString(undefined, {minimumFractionDigits: 2})}</span>
+                            <div className="space-y-3.5">
+                                <div className="flex justify-between items-center py-2.5 border-b border-slate-800/60">
+                                    <span className="text-slate-400 text-sm font-medium">Material Cost</span>
+                                    <span className="font-bold font-mono">{rawMaterialCost.toLocaleString(undefined, {minimumFractionDigits: 2})}</span>
                                 </div>
-                                <div className="flex justify-between items-center py-3 border-b border-slate-800/50">
-                                    <span className="text-slate-400 font-medium">Overheads / Services</span>
-                                    <span className="font-bold">{serviceCost.toLocaleString(undefined, {minimumFractionDigits: 2})}</span>
+                                <div className="flex justify-between items-center py-2.5 border-b border-slate-800/60">
+                                    <span className="text-slate-400 text-sm font-medium">Overheads / Services</span>
+                                    <span className="font-bold font-mono">{serviceCost.toLocaleString(undefined, {minimumFractionDigits: 2})}</span>
                                 </div>
-                                <div className="flex justify-between items-center py-4 bg-slate-900/50 -mx-4 px-4 rounded-xl">
-                                    <span className="text-slate-300 font-bold">Total Batch Cost</span>
-                                    <span className="text-2xl font-black text-emerald-400">{Number(record.totalCost).toLocaleString(undefined, {minimumFractionDigits: 2})}</span>
+                                <div className="flex justify-between items-center py-4 bg-slate-900/80 border border-slate-800 px-4 rounded-2xl">
+                                    <span className="text-slate-300 font-bold text-sm">Total Batch Cost</span>
+                                    <span className="text-2xl font-black text-emerald-400 font-mono">{Number(record.totalCost).toLocaleString(undefined, {minimumFractionDigits: 2})}</span>
                                 </div>
                                 <div className="pt-2 border-t border-slate-800/80 space-y-2 text-xs font-mono">
                                     <div className="flex justify-between items-center text-slate-400">
@@ -739,16 +607,208 @@ export default function ViewProductionExecutionPage({ params }: { params: Promis
                                 </div>
                             </div>
 
-                            <div className="mt-8 bg-indigo-500/10 border border-indigo-500/20 rounded-xl p-4 flex items-start gap-3">
+                            <div className="mt-6 bg-indigo-500/10 border border-indigo-500/20 rounded-xl p-4 flex items-start gap-3">
                                 <AlertCircle className="text-indigo-400 shrink-0 mt-0.5" size={18} />
-                                <p className="text-xs text-indigo-200/70 font-medium leading-relaxed">
+                                <p className="text-xs text-indigo-200/75 font-medium leading-relaxed">
                                     This batch has been posted to the general ledger. The total batch cost has been debited to the inventory account of the output product, and respective materials have been credited.
                                 </p>
                             </div>
                         </div>
                     </div>
-
                 </div>
+
+                {/* Full-Width Section: Production Accruals & Unbilled Liabilities (PAC) */}
+                {record.accruals && record.accruals.length > 0 && (
+                    <div className="bg-white dark:bg-slate-900 rounded-[2rem] border border-amber-500/20 dark:border-amber-500/30 p-5 sm:p-6 shadow-sm">
+                        <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-3 mb-5">
+                            <div className="flex items-start gap-3">
+                                <span className="w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-500/25 flex items-center justify-center shrink-0 mt-0.5">
+                                    <Clock className="w-5 h-5 text-amber-500" />
+                                </span>
+                                <div>
+                                    <h3 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">
+                                        Accrued Liabilities & Unbilled Purchases (PAC)
+                                    </h3>
+                                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                                        Pending liabilities booked to GL (Accrued Expenses). Ready for FIFO Purchase Invoice or Stock settlement.
+                                    </p>
+                                </div>
+                            </div>
+                            <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300 border border-amber-200 dark:border-amber-800/60 w-fit shrink-0">
+                                <ReceiptText size={13} />
+                                {record.accruals.length} Accrual(s) Booked
+                            </span>
+                        </div>
+
+                        <div className="overflow-x-auto">
+                            <table className="w-full text-left text-sm text-slate-500 dark:text-slate-400">
+                                <thead className="text-xs text-slate-700 uppercase bg-slate-50 dark:bg-slate-800/80 dark:text-slate-300">
+                                    <tr>
+                                        <th className="px-4 py-3.5 rounded-tl-xl whitespace-nowrap">Accrual #</th>
+                                        <th className="px-4 py-3.5 whitespace-nowrap">Stage / Service</th>
+                                        <th className="px-4 py-3.5">Product / Supplier</th>
+                                        <th className="px-4 py-3.5 text-right whitespace-nowrap">Quantity</th>
+                                        <th className="px-4 py-3.5 text-right whitespace-nowrap">Est. Rate</th>
+                                        <th className="px-4 py-3.5 text-right whitespace-nowrap">Accrued Amount</th>
+                                        <th className="px-4 py-3.5 text-center whitespace-nowrap">Status</th>
+                                        <th className="px-4 py-3.5 text-right rounded-tr-xl whitespace-nowrap">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody className="divide-y divide-slate-100 dark:divide-slate-800/70">
+                                    {record.accruals.map((acc: any) => {
+                                        const isRaw = acc.stage === "RAW" || acc.serviceType === "RAW_YARN";
+                                        const isGrey = acc.stage === "GREY" || acc.serviceType === "WEAVING" || acc.serviceType === "KNITTING";
+                                        const stageLabel = isRaw
+                                            ? "RAW YARN"
+                                            : isGrey
+                                                ? (acc.serviceType || "WEAVING")
+                                                : (acc.serviceType || "FINISH");
+
+                                        const isPending = acc.status === "PENDING";
+                                        return (
+                                            <tr key={acc.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors">
+                                                <td className="px-4 py-4 font-mono font-bold text-indigo-600 dark:text-indigo-400 whitespace-nowrap">
+                                                    {acc.accrualNo}
+                                                </td>
+                                                <td className="px-4 py-4 whitespace-nowrap">
+                                                    <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold border ${
+                                                        isRaw
+                                                            ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/25"
+                                                            : isGrey
+                                                                ? "bg-sky-500/10 text-sky-700 dark:text-sky-300 border-sky-500/25"
+                                                                : "bg-violet-500/10 text-violet-700 dark:text-violet-300 border-violet-500/25"
+                                                    }`}>
+                                                        {isRaw ? (
+                                                            <Boxes size={13} className="shrink-0" />
+                                                        ) : isGrey ? (
+                                                            <Layers size={13} className="shrink-0" />
+                                                        ) : (
+                                                            <Palette size={13} className="shrink-0" />
+                                                        )}
+                                                        {stageLabel}
+                                                    </span>
+                                                </td>
+                                                <td className="px-4 py-4 min-w-[200px]">
+                                                    <div className="font-semibold text-slate-900 dark:text-slate-100">
+                                                        {acc.Product?.name || 'Raw Material / Service'}
+                                                    </div>
+                                                    <div className="text-xs text-slate-400 mt-0.5">
+                                                        {acc.Supplier?.name || 'Pending Vendor Assignment'}
+                                                    </div>
+                                                    {acc.billRef && (
+                                                        <div className="mt-1.5 inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-mono font-semibold bg-blue-50 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300 border border-blue-200 dark:border-blue-800">
+                                                            <FileText size={10} />
+                                                            <span>Bill Ref: {acc.billRef}</span>
+                                                            {acc.billDate && <span>({acc.billDate})</span>}
+                                                        </div>
+                                                    )}
+                                                </td>
+                                                <td className="px-4 py-4 text-right font-mono font-medium text-slate-700 dark:text-slate-200 whitespace-nowrap">
+                                                    {Number(acc.qty).toLocaleString()} <span className="text-xs text-slate-400">{acc.Unit?.code || 'KG'}</span>
+                                                </td>
+                                                <td className="px-4 py-4 text-right font-mono text-slate-500 dark:text-slate-400 font-medium whitespace-nowrap">
+                                                    Rs. {Number(acc.rate).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                                                </td>
+                                                <td className="px-4 py-4 text-right font-mono text-amber-600 dark:text-amber-400 font-bold whitespace-nowrap">
+                                                    Rs. {Number(acc.amount).toLocaleString(undefined, { minimumFractionDigits: 2 })}
+                                                </td>
+                                                <td className="px-4 py-4 text-center whitespace-nowrap">
+                                                    {isPending ? (
+                                                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300 border border-amber-200 dark:border-amber-800/60">
+                                                            <Clock size={12} /> PENDING BILL
+                                                        </span>
+                                                    ) : (
+                                                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60">
+                                                            <CheckCircle2 size={12} /> BILLED
+                                                        </span>
+                                                    )}
+                                                </td>
+                                                <td className="px-4 py-4 text-right whitespace-nowrap">
+                                                    {(() => {
+                                                        const linkedSettlement = settlements.find(s => s.accrualId === acc.id || s.accrualNo === acc.accrualNo);
+                                                        return (
+                                                            <div className="inline-flex items-center justify-end gap-2">
+                                                                {/* If Pending or Partial, allow settling remaining */}
+                                                                {(isPending || acc.status === "PARTIALLY_BILLED") && (
+                                                                    <>
+                                                                        <button
+                                                                            type="button"
+                                                                            onClick={() => {
+                                                                                setSelectedAccrualForStock(acc);
+                                                                                setStockSettleProductId(acc.productId || (products[0]?.id || ""));
+                                                                                const rem = Math.max(0, Number(acc.qty) - Number(acc.billedQty || 0));
+                                                                                setStockSettleQty(rem > 0 ? rem : acc.qty);
+                                                                                setStockSettleRate(acc.rate || "");
+                                                                                if (warehouses.length > 0 && !stockSettleWarehouseId) {
+                                                                                    setStockSettleWarehouseId(warehouses[0].id);
+                                                                                }
+                                                                            }}
+                                                                            className="px-3 py-1.5 text-xs font-bold rounded-xl bg-emerald-500/10 text-emerald-700 hover:bg-emerald-500/20 dark:text-emerald-300 border border-emerald-500/30 inline-flex items-center gap-1.5 transition-all whitespace-nowrap"
+                                                                            title="Settle against physical warehouse stock"
+                                                                        >
+                                                                            <PackageCheck size={14} />
+                                                                            <span>Settle Stock</span>
+                                                                        </button>
+                                                                        <button
+                                                                            type="button"
+                                                                            onClick={() => router.push(`/finance/purchase/invoices/new?sourceType=PRODUCTION&accrualId=${acc.id}`)}
+                                                                            className="px-3 py-1.5 text-xs font-bold rounded-xl bg-amber-500/10 text-amber-700 hover:bg-amber-500/20 dark:text-amber-300 border border-amber-500/30 inline-flex items-center gap-1.5 transition-all whitespace-nowrap"
+                                                                            title="Bill in Purchase Invoice"
+                                                                        >
+                                                                            <ReceiptText size={14} />
+                                                                            <span>Bill Vendor</span>
+                                                                        </button>
+                                                                    </>
+                                                                )}
+
+                                                                {/* If Settled (Billed or Partially Billed), allow CRUD: View, Edit, Revert */}
+                                                                {linkedSettlement && (
+                                                                    <>
+                                                                        <button
+                                                                            type="button"
+                                                                            onClick={() => setViewingSettlement(linkedSettlement)}
+                                                                            className="px-2.5 py-1.5 text-xs font-bold rounded-xl bg-indigo-500/10 text-indigo-700 hover:bg-indigo-500/20 dark:text-indigo-300 border border-indigo-500/30 inline-flex items-center gap-1.5 transition-all whitespace-nowrap"
+                                                                            title="View Settlement & GL Voucher"
+                                                                        >
+                                                                            <Eye size={13} />
+                                                                            <span>View</span>
+                                                                        </button>
+                                                                        <button
+                                                                            type="button"
+                                                                            onClick={() => openEditSettlementModal(linkedSettlement)}
+                                                                            className="px-2.5 py-1.5 text-xs font-bold rounded-xl bg-amber-500/10 text-amber-700 hover:bg-amber-500/20 dark:text-amber-300 border border-amber-500/30 inline-flex items-center gap-1.5 transition-all whitespace-nowrap"
+                                                                            title="Edit Settlement (Qty / Rate / Warehouse)"
+                                                                        >
+                                                                            <Edit2 size={13} />
+                                                                            <span>Edit</span>
+                                                                        </button>
+                                                                        <button
+                                                                            type="button"
+                                                                            disabled={isReverting}
+                                                                            onClick={() => handleRevertSettlement(linkedSettlement)}
+                                                                            className="px-2.5 py-1.5 text-xs font-bold rounded-xl bg-rose-500/10 text-rose-700 hover:bg-rose-500/20 dark:text-rose-300 border border-rose-500/30 inline-flex items-center gap-1.5 transition-all whitespace-nowrap disabled:opacity-50"
+                                                                            title="Revert / Delete Settlement (Restores stock to warehouse & returns to Pending)"
+                                                                        >
+                                                                            <RotateCcw size={13} />
+                                                                            <span>Revert</span>
+                                                                        </button>
+                                                                    </>
+                                                                )}
+                                                                {!isPending && !linkedSettlement && (
+                                                                    <span className="text-xs text-slate-400 font-semibold italic">Settled in Invoice</span>
+                                                                )}
+                                                            </div>
+                                                        );
+                                                    })()}
+                                                </td>
+                                            </tr>
+                                        );
+                                    })}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                )}
             </div>
 
             {/* Settle Single Accrual Against Warehouse Stock Modal */}

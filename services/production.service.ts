@@ -8,7 +8,7 @@ export class ProductionService {
         const records = await prisma.productionRecord.findMany({
             where: { companyId },
             include: {
-                Product: true,
+                Product: { include: { Unit: true } },
                 Warehouse: true,
                 ProductionInput: {
                     include: { Product: true }
@@ -17,13 +17,72 @@ export class ProductionService {
             },
             orderBy: { date: 'desc' }
         });
-        return records.map(r => ({
-            ...r,
-            outputProduct: r.Product,
-            warehouse: r.Warehouse,
-            inputs: r.ProductionInput.map(i => ({ ...i, product: i.Product })),
-            overheads: r.ProductionOverhead
-        }));
+
+        // Fetch batchNo / File / Lot metadata from StockLedger in a single query
+        const recordIds = records.map(r => r.id);
+        const ledgers = recordIds.length > 0
+            ? await prisma.stockLedger.findMany({
+                where: {
+                    companyId,
+                    refType: 'PRODUCTION',
+                    refId: { in: recordIds },
+                    qtyIn: { gt: 0 }
+                },
+                select: { refId: true, batchNo: true }
+            })
+            : [];
+
+        const batchMap = new Map<string, string>();
+        for (const l of ledgers) {
+            if (l.refId && l.batchNo && !batchMap.has(l.refId)) {
+                batchMap.set(l.refId, l.batchNo);
+            }
+        }
+
+        return records.map(r => {
+            const rawBatchNo = batchMap.get(r.id) || null;
+            let cleanBatchNo = rawBatchNo || '';
+            let lotNumber: string | null = null;
+            let balesCount: string | null = null;
+            let outputUom: string | null = r.Product?.Unit?.code || null;
+            let netWeightKg: number | null = null;
+
+            if (rawBatchNo) {
+                if (rawBatchNo.includes(' [')) {
+                    cleanBatchNo = rawBatchNo.split(' [')[0];
+                }
+                const uomMatch = rawBatchNo.match(/\[(\d+(?:\.\d+)?)\s*([A-Za-z]+)/i);
+                if (uomMatch && uomMatch[2]) {
+                    outputUom = uomMatch[2].toUpperCase();
+                }
+                const netMatch = rawBatchNo.match(/Net:\s*([\d.]+)\s*KG/i);
+                if (netMatch) {
+                    netWeightKg = parseFloat(netMatch[1]);
+                }
+                const lotMatch = rawBatchNo.match(/Lot:\s*([^|\]]+)/i);
+                if (lotMatch && lotMatch[1]) {
+                    lotNumber = lotMatch[1].trim();
+                }
+                const balesMatch = rawBatchNo.match(/Bales:\s*([^|\]]+)/i);
+                if (balesMatch && balesMatch[1]) {
+                    balesCount = balesMatch[1].trim();
+                }
+            }
+
+            return {
+                ...r,
+                batchNo: rawBatchNo,
+                cleanBatchNo: cleanBatchNo || null,
+                lotNumber,
+                balesCount,
+                outputUom,
+                netWeightKg,
+                outputProduct: r.Product,
+                warehouse: r.Warehouse,
+                inputs: r.ProductionInput.map(i => ({ ...i, product: i.Product })),
+                overheads: r.ProductionOverhead
+            };
+        });
     }
     static async create(companyId: string, userId: string, data: any, txClient?: Prisma.TransactionClient) {
         const execute = async (tx: Prisma.TransactionClient) => {

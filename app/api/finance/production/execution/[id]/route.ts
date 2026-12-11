@@ -113,6 +113,8 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
         let cutUnit: string = 'MTR';
         let pieceWeightKg: number | null = null;
         let netWeightKg: number | null = null;
+        let lotNumber: string | null = null;
+        let balesCount: string | null = null;
 
         if (record.batchNo) {
             const bNo = record.batchNo;
@@ -136,6 +138,14 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
             if (netMatch) {
                 netWeightKg = parseFloat(netMatch[1]);
             }
+            const lotMatch = bNo.match(/Lot:\s*([^|\]]+)/i);
+            if (lotMatch && lotMatch[1]) {
+                lotNumber = lotMatch[1].trim();
+            }
+            const balesMatch = bNo.match(/Bales:\s*([^|\]]+)/i);
+            if (balesMatch && balesMatch[1]) {
+                balesCount = balesMatch[1].trim();
+            }
         }
 
         record.cleanBatchNo = cleanBatchNo;
@@ -144,6 +154,8 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
         record.cutUnit = cutUnit;
         record.pieceWeightKg = pieceWeightKg;
         record.netWeightKg = netWeightKg;
+        record.lotNumber = lotNumber;
+        record.balesCount = balesCount;
 
         // Fetch ProductionAccruals created for this batch (Yarn, Weaving, Dyeing)
         let accruals: any[] = [];
@@ -248,8 +260,7 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
             where: { id, companyId },
             include: {
                 ProductionOverhead: true,
-                ProductionInput: true,
-                ProductionAccrual: true
+                ProductionInput: true
             }
         });
 
@@ -258,7 +269,23 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
         }
 
         // Safety check: Cannot modify if any accrual was already billed or settled
-        const settledAccruals = (existingRecord.ProductionAccrual || []).filter(
+        let existingAccruals: any[] = [];
+        try {
+            const accModel = (prisma as any).productionAccrual;
+            if (accModel?.findMany) {
+                existingAccruals = await accModel.findMany({ where: { productionId: id } });
+            } else {
+                existingAccruals = await prisma.$queryRaw<any[]>`
+                    SELECT "accrualNo", "status", "billedQty"
+                    FROM "ProductionAccrual"
+                    WHERE "productionId" = ${id}
+                `;
+            }
+        } catch (accErr) {
+            console.warn("Could not query ProductionAccrual for safety check:", accErr);
+        }
+
+        const settledAccruals = existingAccruals.filter(
             (a: any) => a.status === 'BILLED' || Number(a.billedQty) > 0.001
         );
         if (settledAccruals.length > 0) {
@@ -665,12 +692,15 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
             const totalOutputCost = rawMaterialCost + serviceCost;
             const isOutputEFS = (inputs || []).some((input: any) => input.isEFS === true);
 
-            const { cutSize, cutSizeUnit, pieceWeightKg, outputUom, outputNetWeightKg } = body;
+            const { cutSize, cutSizeUnit, pieceWeightKg, outputUom, outputNetWeightKg, lotNumber, balesCount } = body;
+            const cleanMeta = (v: any) => String(v || '').replace(/[|\[\]]/g, '').trim();
             const specNotes: string[] = [];
             if (outputUom) specNotes.push(`${outputQuantity} ${outputUom}`);
             if (cutSize) specNotes.push(`Cut: ${cutSize} ${cutSizeUnit || 'MTR'}/PC`);
             if (pieceWeightKg) specNotes.push(`Unit: ${pieceWeightKg} KG/PC`);
             if (outputNetWeightKg) specNotes.push(`Net: ${outputNetWeightKg} KG`);
+            if (cleanMeta(lotNumber)) specNotes.push(`Lot: ${cleanMeta(lotNumber)}`);
+            if (cleanMeta(balesCount)) specNotes.push(`Bales: ${cleanMeta(balesCount)}`);
             const specSummary = specNotes.length > 0 ? ` [${specNotes.join(' | ')}]` : '';
 
             const batchNo = cleanBatchNo;

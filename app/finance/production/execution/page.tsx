@@ -1,15 +1,23 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import MainLayout from "@/components/MainLayout";
 import { useRouter } from "next/navigation";
 import { authenticatedFetch } from "@/lib/api-client";
-import { Hammer, Plus, Search, Loader2 } from "lucide-react";
+import { Hammer, Plus, Search, Loader2, X, Filter, Tag, Hash, Calendar, ArrowUp, ArrowDown } from "lucide-react";
 
 export default function ProductionExecutionPage() {
     const router = useRouter();
     const [records, setRecords] = useState<any[]>([]);
     const [loading, setLoading] = useState(true);
+
+    // Search & Filter states
+    const [searchQuery, setSearchQuery] = useState("");
+    const [hsCodeFilter, setHsCodeFilter] = useState("ALL");
+    const [stageFilter, setStageFilter] = useState("ALL");
+    const [dateFrom, setDateFrom] = useState("");
+    const [dateTo, setDateTo] = useState("");
+    const [dateSort, setDateSort] = useState<"desc" | "asc">("desc");
 
     useEffect(() => {
         fetchRecords();
@@ -27,6 +35,94 @@ export default function ProductionExecutionPage() {
         } finally {
             setLoading(false);
         }
+    };
+
+    // Unique HS Codes for dropdown filter
+    const uniqueHsCodes = useMemo(() => {
+        const set = new Set<string>();
+        records.forEach((r) => {
+            const hs = r.outputProduct?.hsCode?.trim();
+            if (hs) set.add(hs);
+        });
+        return Array.from(set).sort();
+    }, [records]);
+
+    // Filtered & Sorted records
+    const filteredRecords = useMemo(() => {
+        const q = searchQuery.trim().toLowerCase();
+        const filtered = records.filter((r) => {
+            // HS Code dropdown filter
+            if (hsCodeFilter !== "ALL") {
+                const hs = r.outputProduct?.hsCode?.trim() || "";
+                if (hsCodeFilter === "MISSING") {
+                    if (hs) return false;
+                } else if (hs !== hsCodeFilter) {
+                    return false;
+                }
+            }
+
+            // Stage filter
+            if (stageFilter !== "ALL") {
+                if ((r.outputStage || "").toUpperCase() !== stageFilter) return false;
+            }
+
+            // Date range filter
+            if (dateFrom) {
+                const recDate = new Date(r.date).toISOString().split("T")[0];
+                if (recDate < dateFrom) return false;
+            }
+            if (dateTo) {
+                const recDate = new Date(r.date).toISOString().split("T")[0];
+                if (recDate > dateTo) return false;
+            }
+
+            // Free-text search across product, HS code, file/batch/lot, bales, date, status
+            if (q) {
+                const prodName = (r.outputProduct?.name || "").toLowerCase();
+                const prodCode = (r.outputProduct?.code || "").toLowerCase();
+                const hsCode = (r.outputProduct?.hsCode || "").toLowerCase();
+                const lotNumber = (r.lotNumber || "").toLowerCase();
+                const cleanBatch = (r.cleanBatchNo || "").toLowerCase();
+                const rawBatch = (r.batchNo || "").toLowerCase();
+                const bales = (r.balesCount || "").toLowerCase();
+                const status = (r.status || "").toLowerCase();
+                const dateStr = new Date(r.date).toLocaleDateString().toLowerCase();
+
+                return (
+                    prodName.includes(q) ||
+                    prodCode.includes(q) ||
+                    hsCode.includes(q) ||
+                    lotNumber.includes(q) ||
+                    cleanBatch.includes(q) ||
+                    rawBatch.includes(q) ||
+                    bales.includes(q) ||
+                    status.includes(q) ||
+                    dateStr.includes(q)
+                );
+            }
+
+            return true;
+        });
+
+        return [...filtered].sort((a, b) => {
+            const diff = new Date(a.date).getTime() - new Date(b.date).getTime();
+            return dateSort === "asc" ? diff : -diff;
+        });
+    }, [records, searchQuery, hsCodeFilter, stageFilter, dateFrom, dateTo, dateSort]);
+
+    const hasActiveFilters =
+        searchQuery.trim() !== "" ||
+        hsCodeFilter !== "ALL" ||
+        stageFilter !== "ALL" ||
+        dateFrom !== "" ||
+        dateTo !== "";
+
+    const clearFilters = () => {
+        setSearchQuery("");
+        setHsCodeFilter("ALL");
+        setStageFilter("ALL");
+        setDateFrom("");
+        setDateTo("");
     };
 
     return (
@@ -51,6 +147,112 @@ export default function ProductionExecutionPage() {
                     </button>
                 </div>
 
+                {/* Search & Filter Bar */}
+                <div className="bg-white dark:bg-slate-900 rounded-[2rem] border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-sm space-y-3">
+                    <div className="grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
+                        {/* Global Search */}
+                        <div className="md:col-span-5 relative">
+                            <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                            <input
+                                type="text"
+                                value={searchQuery}
+                                onChange={(e) => setSearchQuery(e.target.value)}
+                                placeholder="Search product, HS code, File / Batch #, bales..."
+                                className="w-full pl-10 pr-9 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 text-sm text-slate-800 dark:text-slate-100 placeholder:text-slate-400 outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500 transition-all"
+                            />
+                            {searchQuery && (
+                                <button
+                                    onClick={() => setSearchQuery("")}
+                                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+                                    title="Clear search"
+                                >
+                                    <X size={15} />
+                                </button>
+                            )}
+                        </div>
+
+                        {/* HS Code Filter */}
+                        <div className="md:col-span-2 relative">
+                            <Hash className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                            <select
+                                value={hsCodeFilter}
+                                onChange={(e) => setHsCodeFilter(e.target.value)}
+                                className="w-full pl-8 pr-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 text-sm font-medium text-slate-700 dark:text-slate-200 outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500"
+                            >
+                                <option value="ALL">All HS Codes</option>
+                                {uniqueHsCodes.map((hs) => (
+                                    <option key={hs} value={hs}>HS: {hs}</option>
+                                ))}
+                                <option value="MISSING">No HS Code</option>
+                            </select>
+                        </div>
+
+                        {/* Stage Filter */}
+                        <div className="md:col-span-2 relative">
+                            <Filter className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                            <select
+                                value={stageFilter}
+                                onChange={(e) => setStageFilter(e.target.value)}
+                                className="w-full pl-8 pr-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 text-sm font-medium text-slate-700 dark:text-slate-200 outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500"
+                            >
+                                <option value="ALL">All Stages</option>
+                                <option value="FINISH">Finished</option>
+                                <option value="GREY">Grey WIP</option>
+                            </select>
+                        </div>
+
+                        {/* Date From / To */}
+                        <div className="md:col-span-3 flex items-center gap-2">
+                            <div className="relative flex-1">
+                                <Calendar className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                                <input
+                                    type="date"
+                                    value={dateFrom}
+                                    onChange={(e) => setDateFrom(e.target.value)}
+                                    title="From Date"
+                                    className="w-full pl-8 pr-2 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 outline-none focus:ring-2 focus:ring-indigo-500/50"
+                                />
+                            </div>
+                            <span className="text-slate-400 text-xs font-bold">–</span>
+                            <div className="relative flex-1">
+                                <input
+                                    type="date"
+                                    value={dateTo}
+                                    onChange={(e) => setDateTo(e.target.value)}
+                                    title="To Date"
+                                    className="w-full px-2.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 outline-none focus:ring-2 focus:ring-indigo-500/50"
+                                />
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Active Filter Summary & Date Sort Toggle */}
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400 px-1">
+                        <span>
+                            Showing <strong className="text-slate-800 dark:text-slate-200">{filteredRecords.length}</strong> of{" "}
+                            <strong className="text-slate-800 dark:text-slate-200">{records.length}</strong> production records
+                        </span>
+                        <div className="flex items-center gap-3">
+                            <button
+                                onClick={() => setDateSort((prev) => (prev === "desc" ? "asc" : "desc"))}
+                                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-semibold transition-colors"
+                                title="Toggle Date Sort Order"
+                            >
+                                {dateSort === "desc" ? <ArrowDown size={13} className="text-indigo-500" /> : <ArrowUp size={13} className="text-indigo-500" />}
+                                <span>Date: {dateSort === "desc" ? "Newest First (DESC)" : "Oldest First (ASC)"}</span>
+                            </button>
+                            {hasActiveFilters && (
+                                <button
+                                    onClick={clearFilters}
+                                    className="inline-flex items-center gap-1 text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 font-semibold"
+                                >
+                                    <X size={13} /> Clear Filters
+                                </button>
+                            )}
+                        </div>
+                    </div>
+                </div>
+
                 {/* Content */}
                 <div className="bg-white dark:bg-slate-900 rounded-[2rem] border border-slate-200 dark:border-slate-800 p-6 shadow-sm min-h-[400px]">
                     {loading ? (
@@ -65,40 +267,131 @@ export default function ProductionExecutionPage() {
                             <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-2">No Production Records</h3>
                             <p className="text-slate-500 max-w-md mx-auto">Start recording your production to track raw material consumption and finished goods inventory.</p>
                         </div>
+                    ) : filteredRecords.length === 0 ? (
+                        <div className="text-center py-16">
+                            <div className="w-16 h-16 bg-slate-100 dark:bg-slate-800 rounded-full flex items-center justify-center mx-auto mb-4">
+                                <Search className="w-8 h-8 text-slate-400" />
+                            </div>
+                            <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-1">No Matching Records</h3>
+                            <p className="text-slate-500 text-sm mb-4">Try adjusting your search or filter criteria.</p>
+                            <button
+                                onClick={clearFilters}
+                                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 font-bold text-xs hover:bg-indigo-100 dark:hover:bg-indigo-900/60 transition-colors"
+                            >
+                                <X size={14} /> Reset Filters
+                            </button>
+                        </div>
                     ) : (
                         <div className="overflow-x-auto">
                             <table className="w-full text-left text-sm text-slate-500 dark:text-slate-400">
                                 <thead className="text-xs text-slate-700 uppercase bg-slate-50 dark:bg-slate-800 dark:text-slate-300">
                                     <tr>
-                                        <th scope="col" className="px-6 py-4 rounded-tl-xl">Date</th>
-                                        <th scope="col" className="px-6 py-4">Output Product</th>
-                                        <th scope="col" className="px-6 py-4">Quantity</th>
-                                        <th scope="col" className="px-6 py-4">Total Cost</th>
-                                        <th scope="col" className="px-6 py-4 text-center">Status</th>
-                                        <th scope="col" className="px-6 py-4 rounded-tr-xl text-center">Action</th>
+                                        <th scope="col" className="px-5 py-4 rounded-tl-xl">
+                                            <button
+                                                type="button"
+                                                onClick={() => setDateSort((prev) => (prev === "desc" ? "asc" : "desc"))}
+                                                className="inline-flex items-center gap-1.5 uppercase hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors cursor-pointer"
+                                                title={`Sort by Date (${dateSort === "desc" ? "currently DESC, click for ASC" : "currently ASC, click for DESC"})`}
+                                            >
+                                                <span>Date</span>
+                                                {dateSort === "desc" ? (
+                                                    <ArrowDown size={13} className="text-indigo-500" />
+                                                ) : (
+                                                    <ArrowUp size={13} className="text-indigo-500" />
+                                                )}
+                                            </button>
+                                        </th>
+                                        <th scope="col" className="px-5 py-4">File / Batch #</th>
+                                        <th scope="col" className="px-5 py-4">Output Product</th>
+                                        <th scope="col" className="px-5 py-4">HS Code</th>
+                                        <th scope="col" className="px-5 py-4">Quantity</th>
+                                        <th scope="col" className="px-5 py-4">Total Cost</th>
+                                        <th scope="col" className="px-5 py-4 text-center">Status</th>
+                                        <th scope="col" className="px-5 py-4 rounded-tr-xl text-center">Action</th>
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    {records.map((record) => (
+                                    {filteredRecords.map((record) => (
                                         <tr key={record.id} className="bg-white dark:bg-slate-900 border-b dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
-                                            <td className="px-6 py-4 font-medium text-slate-900 dark:text-white">
+                                            <td className="px-5 py-4 font-medium text-slate-900 dark:text-white whitespace-nowrap">
                                                 {new Date(record.date).toLocaleDateString()}
                                             </td>
-                                            <td className="px-6 py-4 font-bold text-indigo-600 dark:text-indigo-400">
-                                                {record.outputProduct?.name}
+                                            <td className="px-5 py-4">
+                                                <div className="flex flex-col gap-1">
+                                                    {record.lotNumber ? (
+                                                        <span className="inline-flex items-center gap-1 w-fit px-2.5 py-0.5 rounded-md bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200 dark:border-indigo-800/70 text-indigo-700 dark:text-indigo-300 font-bold text-xs">
+                                                            <Tag size={11} />
+                                                            {record.lotNumber}
+                                                        </span>
+                                                    ) : (
+                                                        <span className="text-xs text-slate-400 italic">—</span>
+                                                    )}
+                                                    <div className="flex items-center gap-1.5 flex-wrap">
+                                                        {record.cleanBatchNo && (
+                                                            <span className="text-[11px] font-mono text-slate-400 dark:text-slate-500">
+                                                                {record.cleanBatchNo}
+                                                            </span>
+                                                        )}
+                                                        {record.balesCount && (
+                                                            <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                                                                {record.balesCount}
+                                                            </span>
+                                                        )}
+                                                    </div>
+                                                </div>
                                             </td>
-                                            <td className="px-6 py-4 font-medium">
-                                                {record.outputQuantity}
+                                            <td className="px-5 py-4">
+                                                <div className="flex flex-col gap-0.5">
+                                                    <span className="font-bold text-indigo-600 dark:text-indigo-400">
+                                                        {record.outputProduct?.name}
+                                                    </span>
+                                                    <div className="flex items-center gap-2 text-[11px] text-slate-400">
+                                                        {record.outputProduct?.code && (
+                                                            <span className="font-mono">{record.outputProduct.code}</span>
+                                                        )}
+                                                        {record.outputStage && (
+                                                            <span className={`px-1.5 py-0.2 rounded font-semibold uppercase text-[10px] ${
+                                                                record.outputStage === "GREY"
+                                                                    ? "bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300"
+                                                                    : "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300"
+                                                            }`}>
+                                                                {record.outputStage}
+                                                            </span>
+                                                        )}
+                                                    </div>
+                                                </div>
                                             </td>
-                                            <td className="px-6 py-4 font-medium">
-                                                {record.totalCost?.toLocaleString(undefined, { minimumFractionDigits: 2 })}
+                                            <td className="px-5 py-4 whitespace-nowrap">
+                                                {record.outputProduct?.hsCode ? (
+                                                    <span className="inline-flex items-center px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono text-xs font-semibold text-slate-700 dark:text-slate-200">
+                                                        {record.outputProduct.hsCode}
+                                                    </span>
+                                                ) : (
+                                                    <span className="text-slate-400 text-xs">—</span>
+                                                )}
                                             </td>
-                                            <td className="px-6 py-4 text-center">
+                                            <td className="px-5 py-4 font-medium whitespace-nowrap">
+                                                <div className="text-slate-900 dark:text-slate-100 font-semibold">
+                                                    {Number(record.outputQuantity).toLocaleString()}
+                                                    {record.outputUom && (
+                                                        <span className="text-xs text-slate-400 ml-1">{record.outputUom}</span>
+                                                    )}
+                                                </div>
+                                                {record.netWeightKg && (
+                                                    <div className="text-[11px] text-slate-400">
+                                                        {Number(record.netWeightKg).toLocaleString()} KG
+                                                    </div>
+                                                )}
+                                            </td>
+                                            <td className="px-5 py-4 font-medium whitespace-nowrap">
+                                                {Number(record.totalCost || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}
+                                            </td>
+                                            <td className="px-5 py-4 text-center">
                                                 <span className="bg-green-100 text-green-800 text-xs font-medium px-2.5 py-1 rounded dark:bg-green-900 dark:text-green-300">
                                                     {record.status}
                                                 </span>
                                             </td>
-                                            <td className="px-6 py-4 text-center">
+                                            <td className="px-5 py-4 text-center">
                                                 <div className="flex items-center justify-center gap-3">
                                                     <button 
                                                         onClick={() => router.push(`/finance/production/execution/${record.id}`)} 
