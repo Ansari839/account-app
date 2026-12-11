@@ -7,7 +7,8 @@ import {
     Hammer, Package, PackageCheck, AlertCircle, ArrowLeft, Loader2,
     DollarSign, Wrench, Layers, FileText, CheckCircle2, Clock, X,
     Sparkles, Eye, Edit2, Trash2, History, Tag, Hash, Boxes,
-    Palette, ReceiptText, Wallet, RotateCcw, Calendar
+    Palette, ReceiptText, Wallet, RotateCcw, Calendar,
+    GitBranch, TrendingDown, Gauge, ArrowRight, Scale, Ruler
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 
@@ -91,6 +92,194 @@ export default function ViewProductionExecutionPage({ params }: { params: Promis
             netWeightKg
         };
     }, [record]);
+
+    // Reverse Consumption & Wastage Breakdown (Finished -> Services -> Raw Input)
+    const wastageAnalytics = React.useMemo(() => {
+        if (!record || !parsedSpecs) return null;
+
+        const outQty = Number(record.outputQuantity || 0);
+        const cutSizeNum = parsedSpecs.cutSize ? parseFloat(parsedSpecs.cutSize) : 0;
+        const pieceWtNum = parsedSpecs.pieceWeightKg ? parseFloat(parsedSpecs.pieceWeightKg) : 0;
+
+        let effectiveOutputKg = 0;
+        if (parsedSpecs.netWeightKg && parsedSpecs.netWeightKg > 0) {
+            effectiveOutputKg = parsedSpecs.netWeightKg;
+        } else if (parsedSpecs.outputUnit === 'KG') {
+            effectiveOutputKg = outQty;
+        } else if (pieceWtNum > 0 && outQty > 0) {
+            effectiveOutputKg = outQty * pieceWtNum;
+        } else {
+            effectiveOutputKg = outQty;
+        }
+
+        const totalFinishedLength = cutSizeNum > 0 && outQty > 0 ? outQty * cutSizeNum : 0;
+        const kgPerUnitLength = totalFinishedLength > 0 && effectiveOutputKg > 0 ? effectiveOutputKg / totalFinishedLength : 0;
+
+        const inputs = record.inputs || [];
+        const totalRawInputKg = inputs.reduce((sum: number, inp: any) => sum + Number(inp.quantity || 0), 0);
+
+        const totalWastageKg = totalRawInputKg > effectiveOutputKg ? totalRawInputKg - effectiveOutputKg : 0;
+        const overallWastagePct = totalRawInputKg > 0 && effectiveOutputKg > 0
+            ? ((totalRawInputKg - effectiveOutputKg) / totalRawInputKg) * 100
+            : 0;
+        const yieldPct = totalRawInputKg > 0 && effectiveOutputKg > 0
+            ? (effectiveOutputKg / totalRawInputKg) * 100
+            : 100;
+
+        // Build reverse chain stages
+        type ChainStage = {
+            id: string;
+            step: number;
+            stageType: 'OUTPUT' | 'FINISH' | 'GREY' | 'RAW';
+            title: string;
+            subtitle: string;
+            qty: number;
+            unit: string;
+            secondaryMetric?: string;
+            stageLossKg: number | null;
+            stageWastagePct: number | null;
+            cost: number;
+        };
+
+        const chain: ChainStage[] = [];
+        let stepCounter = 1;
+        let runningKg = effectiveOutputKg;
+
+        // Step 1: Finished Export Output
+        chain.push({
+            id: 'output',
+            step: stepCounter++,
+            stageType: 'OUTPUT',
+            title: record.outputProduct?.name || 'Finished Output',
+            subtitle: [
+                record.outputProduct?.hsCode ? `HS ${record.outputProduct.hsCode}` : null,
+                record.outputStage || 'FINISH'
+            ].filter(Boolean).join(' • '),
+            qty: effectiveOutputKg,
+            unit: 'KG',
+            secondaryMetric: parsedSpecs.outputUnit !== 'KG'
+                ? `${outQty.toLocaleString()} ${parsedSpecs.outputUnit}${totalFinishedLength > 0 ? ` (${totalFinishedLength.toLocaleString(undefined, { maximumFractionDigits: 2 })} ${parsedSpecs.cutUnit})` : ''}`
+                : undefined,
+            stageLossKg: 0,
+            stageWastagePct: 0,
+            cost: Number(record.totalCost || 0)
+        });
+
+        // Step 2..N: Services / Overheads (ordered Finishing -> Weaving/Knitting)
+        const overheads = record.overheads || [];
+        const classifiedServices = overheads.map((ov: any, idx: number) => {
+            const desc = (ov.description || '').toUpperCase();
+            const isGreySvc = desc.includes('WEAV') || desc.includes('KNIT') || desc.includes('GREY');
+            const linkedAcc = (record.accruals || []).find((a: any) =>
+                a.accrualNo && desc.includes(a.accrualNo.toUpperCase())
+            );
+            return {
+                id: ov.id || `ov-${idx}`,
+                isGreySvc,
+                title: ov.purchaseInvoiceItem?.product?.name || linkedAcc?.Product?.name || ov.description,
+                subtitle: linkedAcc?.Supplier?.name || (isGreySvc ? 'Grey Fabric Making' : 'Processing / Finishing'),
+                qty: Number(ov.quantity || 0),
+                unit: (ov.unit?.code || linkedAcc?.Unit?.code || 'KG').toUpperCase(),
+                cost: Number(ov.amount || 0)
+            };
+        });
+
+        // Finishing services first, then Weaving/Knitting (reverse flow)
+        classifiedServices.sort((a: any, b: any) => Number(a.isGreySvc) - Number(b.isGreySvc));
+
+        for (const svc of classifiedServices) {
+            const isKg = svc.unit === 'KG';
+            let stageLossKg: number | null = null;
+            let stageWastagePct: number | null = null;
+            if (isKg && svc.qty > 0 && runningKg > 0) {
+                stageLossKg = Math.max(0, svc.qty - runningKg);
+                stageWastagePct = svc.qty > 0 ? (stageLossKg / svc.qty) * 100 : 0;
+                if (svc.qty > runningKg) runningKg = svc.qty;
+            }
+            chain.push({
+                id: svc.id,
+                step: stepCounter++,
+                stageType: svc.isGreySvc ? 'GREY' : 'FINISH',
+                title: svc.title,
+                subtitle: svc.subtitle,
+                qty: svc.qty,
+                unit: svc.unit,
+                stageLossKg,
+                stageWastagePct,
+                cost: svc.cost
+            });
+        }
+
+        // Helper: Hide placeholder default yarn name for unbilled / pending accruals
+        const getAccrualDisplayName = (acc: any) => {
+            if (acc.remarks && acc.remarks.includes('[Settled from Stock:')) {
+                const match = acc.remarks.match(/\[Settled from Stock:\s*([^-\]]+)/i);
+                if (match && match[1]) return match[1].trim();
+            }
+            const isRawYarn = acc.stage === 'RAW' || acc.serviceType === 'RAW_YARN';
+            const isPendingUnbilled = acc.status === 'PENDING' && Number(acc.billedQty || 0) <= 0.001;
+            const isUnspecified = isRawYarn && isPendingUnbilled && (
+                Boolean(acc.remarks && acc.remarks.includes('[UNSPECIFIED_YARN]')) ||
+                (!acc.Supplier?.name && Number(acc.rate || 0) === 0)
+            );
+            if (isUnspecified) return 'Accrued Raw Yarn (Pending Settlement)';
+            return acc.Product?.name || 'Raw Material / Service';
+        };
+
+        const getInputDisplayName = (inp: any) => {
+            const isAccrualLot = Boolean(inp.lotNumber && inp.lotNumber.toUpperCase().includes('ACCRUAL'));
+            if (isAccrualLot) {
+                const matchingRawAcc = (record.accruals || []).find(
+                    (a: any) => (a.stage === 'RAW' || a.serviceType === 'RAW_YARN')
+                );
+                if (matchingRawAcc) {
+                    const isSettled = matchingRawAcc.status === 'BILLED' || Number(matchingRawAcc.billedQty || 0) > 0.001;
+                    if (!isSettled) {
+                        return 'Accrued Raw Yarn (Pending Settlement)';
+                    }
+                    return getAccrualDisplayName(matchingRawAcc);
+                }
+                if (Number(inp.costValue || 0) === 0) {
+                    return 'Accrued Raw Yarn (Pending Settlement)';
+                }
+            }
+            return inp.product?.name || 'Raw Material';
+        };
+
+        // Final Step: Raw Material / Yarn Input
+        if (inputs.length > 0) {
+            const rawLossKg = totalRawInputKg > runningKg ? totalRawInputKg - runningKg : 0;
+            const rawWastagePct = totalRawInputKg > 0 ? (rawLossKg / totalRawInputKg) * 100 : 0;
+            const rawNames = inputs.map((i: any) => getInputDisplayName(i)).filter(Boolean).join(', ');
+            const rawCost = inputs.reduce((s: number, i: any) => s + Number(i.costValue || 0), 0);
+            const rawUnit = (inputs[0]?.product?.baseUnit?.code || 'KG').toUpperCase();
+
+            chain.push({
+                id: 'raw-input',
+                step: stepCounter++,
+                stageType: 'RAW',
+                title: rawNames || 'Raw Material / Yarn',
+                subtitle: inputs.length > 1 ? `${inputs.length} Raw Material Lots Consumed` : (inputs[0]?.lotNumber ? `Lot: ${inputs[0].lotNumber}` : 'Raw Yarn Consumed'),
+                qty: totalRawInputKg,
+                unit: rawUnit,
+                stageLossKg: rawLossKg,
+                stageWastagePct: rawWastagePct,
+                cost: rawCost
+            });
+        }
+
+        return {
+            effectiveOutputKg,
+            totalFinishedLength,
+            cutUnit: parsedSpecs.cutUnit,
+            kgPerUnitLength,
+            totalRawInputKg,
+            totalWastageKg,
+            overallWastagePct,
+            yieldPct,
+            chain
+        };
+    }, [record, parsedSpecs]);
 
     useEffect(() => {
         fetchRecord();
@@ -410,6 +599,198 @@ export default function ViewProductionExecutionPage({ params }: { params: Promis
                     </div>
                 </div>
 
+                {/* Reverse Consumption & Wastage Breakdown */}
+                {wastageAnalytics && wastageAnalytics.totalRawInputKg > 0 && (
+                    <div className="bg-white dark:bg-slate-900 rounded-[2rem] border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm space-y-5">
+                        {/* Section Header */}
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div className="flex items-start gap-3">
+                                <span className="w-10 h-10 rounded-xl bg-indigo-500/10 border border-indigo-500/25 flex items-center justify-center shrink-0 mt-0.5">
+                                    <GitBranch className="w-5 h-5 text-indigo-500" />
+                                </span>
+                                <div>
+                                    <h3 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">
+                                        Reverse Consumption & Wastage Breakdown
+                                    </h3>
+                                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                                        Stage-by-stage material balance from Finished Export Output back to Raw Yarn consumed.
+                                    </p>
+                                </div>
+                            </div>
+                            <div className="flex flex-wrap items-center gap-2">
+                                {wastageAnalytics.totalFinishedLength > 0 && (
+                                    <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-mono font-bold text-slate-700 dark:text-slate-200">
+                                        <Ruler size={13} className="text-indigo-400" />
+                                        {wastageAnalytics.totalFinishedLength.toLocaleString(undefined, { maximumFractionDigits: 2 })} {wastageAnalytics.cutUnit}
+                                        {wastageAnalytics.kgPerUnitLength > 0 && (
+                                            <span className="text-slate-400 ml-1">({wastageAnalytics.kgPerUnitLength.toFixed(4)} KG/{wastageAnalytics.cutUnit})</span>
+                                        )}
+                                    </span>
+                                )}
+                                <span className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-mono font-bold border ${
+                                    wastageAnalytics.overallWastagePct > 0
+                                        ? "bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/25"
+                                        : "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/25"
+                                }`}>
+                                    <TrendingDown size={13} />
+                                    Wastage: {wastageAnalytics.overallWastagePct.toFixed(2)}%
+                                </span>
+                            </div>
+                        </div>
+
+                        {/* KPI Summary Strip */}
+                        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+                            <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-700/60">
+                                <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                                    <Scale size={13} className="text-indigo-500" />
+                                    Net Output Weight
+                                </div>
+                                <div className="mt-1.5 text-xl sm:text-2xl font-black font-mono text-slate-900 dark:text-white">
+                                    {wastageAnalytics.effectiveOutputKg.toLocaleString(undefined, { maximumFractionDigits: 2 })}
+                                    <span className="text-xs font-bold text-slate-400 ml-1">KG</span>
+                                </div>
+                            </div>
+
+                            <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-700/60">
+                                <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                                    <Boxes size={13} className="text-emerald-500" />
+                                    Gross Raw Input
+                                </div>
+                                <div className="mt-1.5 text-xl sm:text-2xl font-black font-mono text-slate-900 dark:text-white">
+                                    {wastageAnalytics.totalRawInputKg.toLocaleString(undefined, { maximumFractionDigits: 2 })}
+                                    <span className="text-xs font-bold text-slate-400 ml-1">KG</span>
+                                </div>
+                            </div>
+
+                            <div className="p-4 rounded-2xl bg-rose-500/5 dark:bg-rose-500/10 border border-rose-500/20">
+                                <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-rose-600 dark:text-rose-400">
+                                    <TrendingDown size={13} />
+                                    Process Wastage Loss
+                                </div>
+                                <div className="mt-1.5 flex items-baseline gap-2 flex-wrap">
+                                    <span className="text-xl sm:text-2xl font-black font-mono text-rose-600 dark:text-rose-400">
+                                        {wastageAnalytics.totalWastageKg.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                                        <span className="text-xs font-bold ml-1">KG</span>
+                                    </span>
+                                    <span className="px-2 py-0.5 rounded-md text-xs font-mono font-bold bg-rose-500/15 text-rose-600 dark:text-rose-300">
+                                        {wastageAnalytics.overallWastagePct.toFixed(2)}%
+                                    </span>
+                                </div>
+                            </div>
+
+                            <div className="p-4 rounded-2xl bg-emerald-500/5 dark:bg-emerald-500/10 border border-emerald-500/20">
+                                <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+                                    <Gauge size={13} />
+                                    Material Yield / Recovery
+                                </div>
+                                <div className="mt-1.5 flex items-baseline gap-2">
+                                    <span className="text-xl sm:text-2xl font-black font-mono text-emerald-600 dark:text-emerald-400">
+                                        {wastageAnalytics.yieldPct.toFixed(2)}%
+                                    </span>
+                                </div>
+                                <div className="mt-2 h-1.5 w-full rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+                                    <div
+                                        className="h-full rounded-full bg-emerald-500 transition-all"
+                                        style={{ width: `${Math.min(100, Math.max(0, wastageAnalytics.yieldPct))}%` }}
+                                    />
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* Stage-by-Stage Reverse Flow Table */}
+                        <div className="overflow-x-auto">
+                            <table className="w-full text-left text-sm text-slate-500 dark:text-slate-400">
+                                <thead className="text-xs text-slate-700 uppercase bg-slate-50 dark:bg-slate-800/80 dark:text-slate-300">
+                                    <tr>
+                                        <th className="px-4 py-3 rounded-tl-xl whitespace-nowrap">Reverse Step</th>
+                                        <th className="px-4 py-3">Stage / Item</th>
+                                        <th className="px-4 py-3 text-right whitespace-nowrap">Stage Qty</th>
+                                        <th className="px-4 py-3 text-right whitespace-nowrap">Wastage (KG)</th>
+                                        <th className="px-4 py-3 text-center whitespace-nowrap">Wastage %</th>
+                                        <th className="px-4 py-3 rounded-tr-xl text-right whitespace-nowrap">Stage Cost</th>
+                                    </tr>
+                                </thead>
+                                <tbody className="divide-y divide-slate-100 dark:divide-slate-800/70">
+                                    {wastageAnalytics.chain.map((st, idx) => (
+                                        <tr key={st.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors">
+                                            <td className="px-4 py-3.5 whitespace-nowrap">
+                                                <div className="inline-flex items-center gap-2">
+                                                    <span className={`w-6 h-6 rounded-lg text-xs font-black flex items-center justify-center ${
+                                                        st.stageType === 'OUTPUT'
+                                                            ? 'bg-indigo-500/15 text-indigo-600 dark:text-indigo-300'
+                                                            : st.stageType === 'FINISH'
+                                                                ? 'bg-violet-500/15 text-violet-600 dark:text-violet-300'
+                                                                : st.stageType === 'GREY'
+                                                                    ? 'bg-sky-500/15 text-sky-600 dark:text-sky-300'
+                                                                    : 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-300'
+                                                    }`}>
+                                                        {st.step}
+                                                    </span>
+                                                    <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold border ${
+                                                        st.stageType === 'OUTPUT'
+                                                            ? 'bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border-indigo-500/25'
+                                                            : st.stageType === 'FINISH'
+                                                                ? 'bg-violet-500/10 text-violet-700 dark:text-violet-300 border-violet-500/25'
+                                                                : st.stageType === 'GREY'
+                                                                    ? 'bg-sky-500/10 text-sky-700 dark:text-sky-300 border-sky-500/25'
+                                                                    : 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/25'
+                                                    }`}>
+                                                        {st.stageType === 'OUTPUT' ? 'EXPORT OUTPUT' : st.stageType === 'FINISH' ? 'PROCESSING' : st.stageType === 'GREY' ? 'GREY FABRIC' : 'RAW YARN'}
+                                                    </span>
+                                                    {idx < wastageAnalytics.chain.length - 1 && (
+                                                        <ArrowRight size={12} className="text-slate-400 hidden sm:inline" />
+                                                    )}
+                                                </div>
+                                            </td>
+                                            <td className="px-4 py-3.5">
+                                                <div className="font-bold text-slate-900 dark:text-slate-100">{st.title}</div>
+                                                <div className="text-xs text-slate-400 mt-0.5">{st.subtitle}</div>
+                                                {st.secondaryMetric && (
+                                                    <div className="text-[11px] font-mono text-indigo-500 dark:text-indigo-400 mt-0.5">{st.secondaryMetric}</div>
+                                                )}
+                                            </td>
+                                            <td className="px-4 py-3.5 text-right font-mono font-bold text-slate-800 dark:text-slate-100 whitespace-nowrap">
+                                                {st.qty.toLocaleString(undefined, { maximumFractionDigits: 2 })} <span className="text-xs font-medium text-slate-400">{st.unit}</span>
+                                            </td>
+                                            <td className="px-4 py-3.5 text-right font-mono whitespace-nowrap">
+                                                {st.stageType === 'OUTPUT' ? (
+                                                    <span className="text-xs text-slate-400">Net Base</span>
+                                                ) : st.stageLossKg !== null ? (
+                                                    <span className={st.stageLossKg > 0 ? "font-bold text-rose-600 dark:text-rose-400" : "text-slate-400"}>
+                                                        {st.stageLossKg > 0 ? `+${st.stageLossKg.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} KG` : '0.00 KG'}
+                                                    </span>
+                                                ) : (
+                                                    <span className="text-xs text-slate-400">—</span>
+                                                )}
+                                            </td>
+                                            <td className="px-4 py-3.5 text-center whitespace-nowrap">
+                                                {st.stageType === 'OUTPUT' ? (
+                                                    <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-indigo-500/10 text-indigo-600 dark:text-indigo-300">
+                                                        100% Net
+                                                    </span>
+                                                ) : st.stageWastagePct !== null ? (
+                                                    <span className={`px-2.5 py-0.5 rounded-full text-xs font-mono font-bold ${
+                                                        st.stageWastagePct > 0
+                                                            ? "bg-rose-500/15 text-rose-600 dark:text-rose-300 border border-rose-500/25"
+                                                            : "bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400"
+                                                    }`}>
+                                                        {st.stageWastagePct.toFixed(2)}%
+                                                    </span>
+                                                ) : (
+                                                    <span className="text-xs text-slate-400">—</span>
+                                                )}
+                                            </td>
+                                            <td className="px-4 py-3.5 text-right font-mono font-semibold text-slate-700 dark:text-slate-200 whitespace-nowrap">
+                                                Rs. {st.cost.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                                            </td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                )}
+
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
                     {/* Left Column: Material & Services */}
                     <div className="lg:col-span-2 space-y-6">
@@ -444,7 +825,24 @@ export default function ViewProductionExecutionPage({ params }: { params: Promis
                                             <React.Fragment key={input.id}>
                                                 <tr className="border-b dark:border-slate-800 last:border-0 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
                                                     <td className="px-4 py-4 font-bold text-slate-900 dark:text-slate-100 align-middle">
-                                                        {input.product?.name}
+                                                        {(() => {
+                                                            const isAccrualLot = Boolean(input.lotNumber && input.lotNumber.toUpperCase().includes('ACCRUAL'));
+                                                            const matchingRawAcc = isAccrualLot
+                                                                ? (record.accruals || []).find((a: any) => a.stage === 'RAW' || a.serviceType === 'RAW_YARN')
+                                                                : null;
+                                                            const isPendingAccrual = isAccrualLot && (
+                                                                (matchingRawAcc && matchingRawAcc.status === 'PENDING' && Number(matchingRawAcc.billedQty || 0) <= 0.001) ||
+                                                                (!matchingRawAcc && Number(input.costValue || 0) === 0)
+                                                            );
+                                                            if (isPendingAccrual) {
+                                                                return (
+                                                                    <span className="text-amber-600 dark:text-amber-400">
+                                                                        Accrued Raw Yarn <span className="text-xs font-medium text-slate-400">(Pending Settlement)</span>
+                                                                    </span>
+                                                                );
+                                                            }
+                                                            return input.product?.name;
+                                                        })()}
                                                         {input.lotNumber && <div className="text-xs font-normal text-slate-400 mt-0.5">Lot: {input.lotNumber}</div>}
                                                     </td>
                                                     <td className="px-4 py-4 text-right font-medium align-middle whitespace-nowrap font-mono">
@@ -690,7 +1088,24 @@ export default function ViewProductionExecutionPage({ params }: { params: Promis
                                                 </td>
                                                 <td className="px-4 py-4 min-w-[200px]">
                                                     <div className="font-semibold text-slate-900 dark:text-slate-100">
-                                                        {acc.Product?.name || 'Raw Material / Service'}
+                                                        {(() => {
+                                                            if (acc.remarks && acc.remarks.includes('[Settled from Stock:')) {
+                                                                const match = acc.remarks.match(/\[Settled from Stock:\s*([^-\]]+)/i);
+                                                                if (match && match[1]) return match[1].trim();
+                                                            }
+                                                            const isUnspecifiedYarn = isRaw && isPending && Number(acc.billedQty || 0) <= 0.001 && (
+                                                                Boolean(acc.remarks && acc.remarks.includes('[UNSPECIFIED_YARN]')) ||
+                                                                (!acc.Supplier?.name && Number(acc.rate || 0) === 0)
+                                                            );
+                                                            if (isUnspecifiedYarn) {
+                                                                return (
+                                                                    <span className="text-amber-600 dark:text-amber-400">
+                                                                        Accrued Raw Yarn <span className="text-xs font-normal text-slate-400">(Pending Settlement)</span>
+                                                                    </span>
+                                                                );
+                                                            }
+                                                            return acc.Product?.name || 'Raw Material / Service';
+                                                        })()}
                                                     </div>
                                                     <div className="text-xs text-slate-400 mt-0.5">
                                                         {acc.Supplier?.name || 'Pending Vendor Assignment'}

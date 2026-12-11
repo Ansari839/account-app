@@ -407,10 +407,13 @@ export async function GET(request: NextRequest) {
                         pName = match[1].trim();
                     }
                 }
-                const isStillUnspecified = (a.status === 'PENDING' && billedQty <= 0.001) &&
-                    Boolean(a.remarks && a.remarks.includes('[UNSPECIFIED_YARN]'));
+                const isRawYarnAcc = a.stage === 'RAW' || a.serviceType === 'RAW_YARN';
+                const isStillUnspecified = (a.status === 'PENDING' && billedQty <= 0.001) && (
+                    Boolean(a.remarks && a.remarks.includes('[UNSPECIFIED_YARN]')) ||
+                    (isRawYarnAcc && !a.supplierId && rate === 0)
+                );
                 if (isStillUnspecified) {
-                    pName = 'Raw Yarn (Unspecified - Pending Settle)';
+                    pName = 'Accrued Raw Yarn (Pending Settlement)';
                 }
 
                 const itemData = {

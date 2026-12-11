@@ -276,14 +276,18 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
                             const dateM = inp.remarks.match(/\[BILL_DATE:\s*([^\]]+)\]/i);
                             if (dateM) bDate = dateM[1].trim();
                         }
-                        const matchingAcc = rec.accruals?.find((a: any) => (a.stage === 'RAW' || a.serviceType === 'RAW_YARN') && a.billRef);
-                        if (matchingAcc && !bRef) {
+                        const matchingAcc = rec.accruals?.find((a: any) => (a.stage === 'RAW' || a.serviceType === 'RAW_YARN'));
+                        if (matchingAcc?.billRef && !bRef) {
                             bRef = matchingAcc.billRef;
                             bDate = matchingAcc.billDate;
                         }
+                        const isUnspecifiedAcc = isAcc && (
+                            Boolean(matchingAcc?.remarks?.includes('[UNSPECIFIED_YARN]')) ||
+                            (costVal === 0 && !matchingAcc?.supplierId)
+                        );
                         return {
                             mode: isAcc ? "ACCRUAL" : "STOCK",
-                            productId: inp.productId || "",
+                            productId: isUnspecifiedAcc ? "" : (inp.productId || ""),
                             supplierId: inp.supplierId || matchingAcc?.supplierId || "",
                             billRef: bRef || undefined,
                             billDate: bDate || undefined,
