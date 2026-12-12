@@ -1423,7 +1423,7 @@ export class PurchaseController {
                         reference: txInvoiceNo,
                         narration: `Purchase Invoice ${txInvoiceNo} for ${supplier.name} ${poId ? 'against PO' : ''}`,
                         lines: { create: lines },
-                        purchaseInvoice: { connect: { id: invoice.id } }
+                        PurchaseInvoice: { connect: { id: invoice.id } }
                     }
                 });
 
