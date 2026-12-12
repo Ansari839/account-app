@@ -86,6 +86,66 @@ export default function NewPurchaseInvoicePage() {
     // Map of accrual id -> { selected: boolean, allocatedQty: number, rate: number }
     const [bulkAllocations, setBulkAllocations] = useState<Record<string, { selected: boolean; allocatedQty: number; rate: number }>>({});
 
+    // Filtered & FIFO-sorted pending accruals for Bulk Modal
+    const filteredBulkSources = React.useMemo(() => {
+        const q = bulkModalSearch.trim().toLowerCase();
+        return sources
+            .filter(s => {
+                if (bulkModalStage === "ALL") return true;
+                if (bulkModalStage === "RAW") return s.stage === "RAW" || s.serviceType === "RAW_YARN";
+                if (bulkModalStage === "GREY") return s.stage === "GREY" || s.serviceType === "WEAVING" || s.serviceType === "KNITTING";
+                if (bulkModalStage === "FINISH") return s.stage === "FINISH" || s.serviceType === "DYEING" || s.serviceType === "PRINTING";
+                return true;
+            })
+            .filter(s => {
+                if (!q) return true;
+                return (
+                    s.accrualNo?.toLowerCase().includes(q) ||
+                    s.productName?.toLowerCase().includes(q) ||
+                    s.productCode?.toLowerCase().includes(q) ||
+                    s.hsCode?.toLowerCase().includes(q) ||
+                    s.outputProductName?.toLowerCase().includes(q) ||
+                    s.batchNo?.toLowerCase().includes(q) ||
+                    s.supplierName?.toLowerCase().includes(q) ||
+                    s.billRef?.toLowerCase().includes(q)
+                );
+            })
+            .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
+    }, [sources, bulkModalStage, bulkModalSearch]);
+
+    const filteredBulkTotals = React.useMemo(() => {
+        let totalPendingQty = 0;
+        let totalPendingAmount = 0;
+        let totalAllocatedQty = 0;
+        let totalLineAmount = 0;
+        let selectedInFiltered = 0;
+
+        filteredBulkSources.forEach(s => {
+            const pendingQty = Number(s.remainingQty || 0);
+            const alloc = bulkAllocations[s.id];
+            const rate = Number(alloc?.rate ?? s.rate ?? 0);
+            totalPendingQty += pendingQty;
+            totalPendingAmount += pendingQty * Number(s.rate || 0);
+
+            if (alloc?.selected) {
+                selectedInFiltered++;
+                const allocQty = Number(alloc.allocatedQty || 0);
+                totalAllocatedQty += allocQty;
+                totalLineAmount += allocQty * rate;
+            }
+        });
+
+        return {
+            count: filteredBulkSources.length,
+            selectedInFiltered,
+            allFilteredSelected: filteredBulkSources.length > 0 && selectedInFiltered === filteredBulkSources.length,
+            totalPendingQty,
+            totalPendingAmount,
+            totalAllocatedQty,
+            totalLineAmount
+        };
+    }, [filteredBulkSources, bulkAllocations]);
+
     // Stock Settlement State (Unified Flow: Top Demands/Asks & Bottom Warehouse Stock Lots)
     const [isStockSettleModalOpen, setIsStockSettleModalOpen] = useState(false);
     const [stockSettleWarehouseId, setStockSettleWarehouseId] = useState("");
@@ -487,28 +547,8 @@ export default function NewPurchaseInvoicePage() {
 
         const overrideRateNum = parseFloat(bulkOverrideRate);
 
-        // Filter available sources based on stage and search
-        const filtered = sources
-            .filter(s => {
-                if (bulkModalStage === "ALL") return true;
-                if (bulkModalStage === "RAW") return s.stage === "RAW" || s.serviceType === "RAW_YARN";
-                if (bulkModalStage === "GREY") return s.stage === "GREY" || s.serviceType === "WEAVING" || s.serviceType === "KNITTING";
-                if (bulkModalStage === "FINISH") return s.stage === "FINISH" || s.serviceType === "DYEING" || s.serviceType === "PRINTING";
-                return true;
-            })
-            .filter(s => {
-                if (!bulkModalSearch) return true;
-                const q = bulkModalSearch.toLowerCase();
-                return (
-                    s.accrualNo?.toLowerCase().includes(q) ||
-                    s.productName?.toLowerCase().includes(q) ||
-                    s.productCode?.toLowerCase().includes(q) ||
-                    s.hsCode?.toLowerCase().includes(q) ||
-                    s.supplierName?.toLowerCase().includes(q)
-                );
-            })
-            // Strict FIFO order: Oldest date first
-            .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
+        // Filter available sources based on stage and search (shared memo)
+        const filtered = filteredBulkSources;
 
         if (filtered.length === 0) {
             showNotification('error', 'No matching pending accruals found for this stage/filter.');
@@ -1853,14 +1893,24 @@ export default function NewPurchaseInvoicePage() {
 
                                 {/* Search Bar */}
                                 <div className="relative flex-1 max-w-md">
-                                    <Search size={16} className="absolute left-3.5 top-3 text-slate-400" />
+                                    <Search size={16} className="absolute left-3.5 top-3 text-slate-400 pointer-events-none" />
                                     <input
                                         type="text"
                                         value={bulkModalSearch}
                                         onChange={(e) => setBulkModalSearch(e.target.value)}
                                         placeholder="Filter by product name, HS code, supplier, accrual #..."
-                                        className="w-full pl-9 pr-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs sm:text-sm font-semibold outline-none focus:ring-2 focus:ring-amber-500"
+                                        className="w-full pl-9 pr-9 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs sm:text-sm font-semibold outline-none focus:ring-2 focus:ring-amber-500"
                                     />
+                                    {bulkModalSearch && (
+                                        <button
+                                            type="button"
+                                            onClick={() => setBulkModalSearch("")}
+                                            className="absolute right-3 top-2.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+                                            title="Clear search"
+                                        >
+                                            <X size={15} />
+                                        </button>
+                                    )}
                                 </div>
                             </div>
 
@@ -1905,37 +1955,81 @@ export default function NewPurchaseInvoicePage() {
                         </div>
 
                         {/* Batches Table with Checkboxes */}
-                        <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-2">
-                            <div className="flex items-center justify-between pb-2 text-xs font-bold text-slate-400 px-2">
-                                <span>Pending Production Accruals (Sorted Strictly by Production Date FIFO):</span>
-                                <div className="flex items-center gap-2">
+                        <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-3">
+                            {/* Search Results Totals + Bulk Select / Unselect Bar */}
+                            <div className="flex flex-wrap items-center justify-between gap-3 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-800 rounded-2xl px-4 py-2.5 text-xs">
+                                <div className="flex flex-wrap items-center gap-3">
+                                    <span className="font-bold text-slate-500 dark:text-slate-400">
+                                        Matching: <strong className="text-slate-900 dark:text-white font-mono">{filteredBulkTotals.count}</strong> of {sources.length}
+                                    </span>
+                                    <span className="text-slate-300 dark:text-slate-700">|</span>
+                                    <span className="font-bold text-slate-500 dark:text-slate-400">
+                                        Search Total Pending Qty:{" "}
+                                        <strong className="text-amber-600 dark:text-amber-400 font-mono">
+                                            {filteredBulkTotals.totalPendingQty.toLocaleString(undefined, { maximumFractionDigits: 2 })} Units
+                                        </strong>
+                                    </span>
+                                    <span className="text-slate-300 dark:text-slate-700">|</span>
+                                    <span className="font-bold text-slate-500 dark:text-slate-400">
+                                        Est. Value:{" "}
+                                        <strong className="text-emerald-600 dark:text-emerald-400 font-mono">
+                                            Rs. {filteredBulkTotals.totalPendingAmount.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                                        </strong>
+                                    </span>
+                                </div>
+
+                                <div className="flex flex-wrap items-center gap-2">
                                     <button
                                         type="button"
                                         onClick={() => {
-                                            const allSelected: any = {};
-                                            sources.forEach(s => {
-                                                allSelected[s.id] = { selected: true, allocatedQty: s.remainingQty, rate: s.rate };
+                                            const next = { ...bulkAllocations };
+                                            filteredBulkSources.forEach(s => {
+                                                const cur = next[s.id];
+                                                next[s.id] = {
+                                                    selected: true,
+                                                    allocatedQty: cur?.allocatedQty > 0 ? cur.allocatedQty : s.remainingQty,
+                                                    rate: cur?.rate ?? s.rate
+                                                };
                                             });
-                                            setBulkAllocations(allSelected);
+                                            setBulkAllocations(next);
                                         }}
-                                        className="text-indigo-500 hover:underline"
+                                        className="px-3 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-500/30 font-bold hover:bg-indigo-600 hover:text-white transition-all"
                                     >
-                                        Select All
+                                        Select Filtered ({filteredBulkTotals.count})
                                     </button>
-                                    <span>•</span>
                                     <button
                                         type="button"
                                         onClick={() => {
-                                            const noneSelected: any = {};
-                                            sources.forEach(s => {
-                                                noneSelected[s.id] = { selected: false, allocatedQty: s.remainingQty, rate: s.rate };
+                                            const next = { ...bulkAllocations };
+                                            filteredBulkSources.forEach(s => {
+                                                const cur = next[s.id];
+                                                next[s.id] = {
+                                                    selected: false,
+                                                    allocatedQty: cur?.allocatedQty ?? s.remainingQty,
+                                                    rate: cur?.rate ?? s.rate
+                                                };
                                             });
-                                            setBulkAllocations(noneSelected);
+                                            setBulkAllocations(next);
                                         }}
-                                        className="text-slate-400 hover:underline"
+                                        className="px-3 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 font-bold hover:bg-slate-200 dark:hover:bg-slate-700 transition-all"
                                     >
-                                        Clear Selection
+                                        Unselect Filtered
                                     </button>
+                                    {Object.values(bulkAllocations).some(v => v.selected) && (
+                                        <button
+                                            type="button"
+                                            onClick={() => {
+                                                const noneSelected: any = {};
+                                                sources.forEach(s => {
+                                                    noneSelected[s.id] = { selected: false, allocatedQty: s.remainingQty, rate: s.rate };
+                                                });
+                                                setBulkAllocations(noneSelected);
+                                            }}
+                                            className="px-2.5 py-1 rounded-lg text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-500/10 font-bold transition-all"
+                                        >
+                                            Clear All
+                                        </button>
+                                    )}
                                 </div>
                             </div>
 
@@ -1943,7 +2037,27 @@ export default function NewPurchaseInvoicePage() {
                                 <table className="w-full text-left text-xs sm:text-sm">
                                     <thead className="bg-slate-100 dark:bg-slate-800/80 uppercase tracking-wider text-[11px] font-black text-slate-600 dark:text-slate-300">
                                         <tr>
-                                            <th className="p-3 text-center w-12">Tick</th>
+                                            <th className="p-3 text-center w-12">
+                                                <input
+                                                    type="checkbox"
+                                                    checked={filteredBulkTotals.allFilteredSelected}
+                                                    onChange={(e) => {
+                                                        const checked = e.target.checked;
+                                                        const next = { ...bulkAllocations };
+                                                        filteredBulkSources.forEach(s => {
+                                                            const cur = next[s.id];
+                                                            next[s.id] = {
+                                                                selected: checked,
+                                                                allocatedQty: cur?.allocatedQty > 0 ? cur.allocatedQty : s.remainingQty,
+                                                                rate: cur?.rate ?? s.rate
+                                                            };
+                                                        });
+                                                        setBulkAllocations(next);
+                                                    }}
+                                                    title={filteredBulkTotals.allFilteredSelected ? "Unselect all filtered" : "Select all filtered"}
+                                                    className="w-4 h-4 rounded text-amber-600 focus:ring-amber-500 cursor-pointer"
+                                                />
+                                            </th>
                                             <th className="p-3">Accrual #</th>
                                             <th className="p-3">Prod Date</th>
                                             <th className="p-3">Stage</th>
@@ -1957,29 +2071,7 @@ export default function NewPurchaseInvoicePage() {
                                         </tr>
                                     </thead>
                                     <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                                        {sources
-                                            .filter(s => {
-                                                if (bulkModalStage === "ALL") return true;
-                                                if (bulkModalStage === "RAW") return s.stage === "RAW" || s.serviceType === "RAW_YARN";
-                                                if (bulkModalStage === "GREY") return s.stage === "GREY" || s.serviceType === "WEAVING" || s.serviceType === "KNITTING";
-                                                if (bulkModalStage === "FINISH") return s.stage === "FINISH" || s.serviceType === "DYEING" || s.serviceType === "PRINTING";
-                                                return true;
-                                            })
-                                            .filter(s => {
-                                                if (!bulkModalSearch) return true;
-                                                const q = bulkModalSearch.toLowerCase();
-                                                return (
-                                                    s.accrualNo?.toLowerCase().includes(q) ||
-                                                    s.productName?.toLowerCase().includes(q) ||
-                                                    s.productCode?.toLowerCase().includes(q) ||
-                                                    s.hsCode?.toLowerCase().includes(q) ||
-                                                    s.outputProductName?.toLowerCase().includes(q) ||
-                                                    s.batchNo?.toLowerCase().includes(q) ||
-                                                    s.supplierName?.toLowerCase().includes(q)
-                                                );
-                                            })
-                                            .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())
-                                            .map((source) => {
+                                        {filteredBulkSources.map((source) => {
                                                 const alloc = bulkAllocations[source.id] || { selected: false, allocatedQty: source.remainingQty, rate: source.rate };
                                                 const isSelected = alloc.selected;
                                                 const allocatedQty = alloc.allocatedQty || 0;
@@ -2163,6 +2255,28 @@ export default function NewPurchaseInvoicePage() {
                                                 );
                                             })}
                                     </tbody>
+                                    {filteredBulkTotals.count > 0 && (
+                                        <tfoot className="bg-slate-100/90 dark:bg-slate-800/80 border-t-2 border-slate-200 dark:border-slate-700 font-black text-xs text-slate-800 dark:text-slate-100">
+                                            <tr>
+                                                <td colSpan={6} className="p-3 uppercase tracking-wider">
+                                                    Search Results Total ({filteredBulkTotals.count} Accrual{filteredBulkTotals.count === 1 ? "" : "s"} • {filteredBulkTotals.selectedInFiltered} Selected)
+                                                </td>
+                                                <td className="p-3 text-right font-mono text-slate-900 dark:text-white whitespace-nowrap">
+                                                    {filteredBulkTotals.totalPendingQty.toLocaleString(undefined, { maximumFractionDigits: 2 })} Units
+                                                </td>
+                                                <td className="p-3 text-right font-mono text-amber-600 dark:text-amber-400 whitespace-nowrap">
+                                                    {filteredBulkTotals.totalAllocatedQty.toLocaleString(undefined, { maximumFractionDigits: 2 })}
+                                                </td>
+                                                <td className="p-3 text-right text-slate-400 font-medium">—</td>
+                                                <td className="p-3 text-right font-mono text-emerald-600 dark:text-emerald-400 whitespace-nowrap">
+                                                    Rs. {filteredBulkTotals.totalLineAmount.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                                                </td>
+                                                <td className="p-3 text-center text-[10px] text-slate-400 font-bold">
+                                                    Est: Rs. {filteredBulkTotals.totalPendingAmount.toLocaleString(undefined, { maximumFractionDigits: 0 })}
+                                                </td>
+                                            </tr>
+                                        </tfoot>
+                                    )}
                                 </table>
                             </div>
                         </div>
