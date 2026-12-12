@@ -146,6 +146,29 @@ export default function NewPurchaseInvoicePage() {
         };
     }, [filteredBulkSources, bulkAllocations]);
 
+    const getDynamicUomLabel = (items: Array<{ unitCode?: string; unitName?: string }>, fallback = "KG") => {
+        const codes = Array.from(
+            new Set(
+                items
+                    .map(i => (i.unitCode || i.unitName || "").trim().toUpperCase())
+                    .filter(Boolean)
+            )
+        );
+        if (codes.length === 0) return fallback;
+        if (codes.length === 1) return codes[0];
+        return codes.slice(0, 2).join(" / ") + (codes.length > 2 ? " +" : "");
+    };
+
+    const bulkFilteredUom = React.useMemo(
+        () => getDynamicUomLabel(filteredBulkSources),
+        [filteredBulkSources]
+    );
+
+    const bulkSelectedUom = React.useMemo(() => {
+        const selectedSources = sources.filter(s => bulkAllocations[s.id]?.selected);
+        return getDynamicUomLabel(selectedSources.length > 0 ? selectedSources : filteredBulkSources);
+    }, [sources, bulkAllocations, filteredBulkSources]);
+
     // Stock Settlement State (Unified Flow: Top Demands/Asks & Bottom Warehouse Stock Lots)
     const [isStockSettleModalOpen, setIsStockSettleModalOpen] = useState(false);
     const [stockSettleWarehouseId, setStockSettleWarehouseId] = useState("");
@@ -154,6 +177,7 @@ export default function NewPurchaseInvoicePage() {
     const [isStockSettling, setIsStockSettling] = useState(false);
     const [stockSettleAsks, setStockSettleAsks] = useState<any[]>([]);
     const [stockLotAllocations, setStockLotAllocations] = useState<Record<string, { selected: boolean; allocatedQty: number; targetAccrualId: string }>>({});
+    const [stockLotExtraSplits, setStockLotExtraSplits] = useState<Record<string, Array<{ id: string; allocatedQty: number; targetAccrualId: string }>>>({});
     const [availableLots, setAvailableLots] = useState<any[]>([]);
     const [lotTableSearch, setLotTableSearch] = useState("");
     const [lotTableFilter, setLotTableFilter] = useState<"ALL" | "SELECTED_ONLY" | "LOCAL" | "IMPORT_EFS" | "IMPORT_COMMERCIAL" | "OPENING">("ALL");
@@ -769,19 +793,29 @@ export default function NewPurchaseInvoicePage() {
         });
 
         const autoLots: any[] = [];
+        const processAllocationEntry = (lot: any, allocQty: number, targetAccrualId?: string) => {
+            if (allocQty <= 0) return;
+            if (targetAccrualId && targetAccrualId !== 'AUTO') {
+                if (coverage[targetAccrualId]) {
+                    coverage[targetAccrualId].allocatedQty += allocQty;
+                    coverage[targetAccrualId].lots.push({ lot, qty: allocQty });
+                }
+            } else {
+                autoLots.push({ lot, qty: allocQty });
+            }
+        };
+
         availableLots.forEach(lot => {
             const alloc = stockLotAllocations[lot.id];
             if (alloc?.selected && Number(alloc.allocatedQty) > 0) {
-                const allocQty = Number(alloc.allocatedQty);
-                if (alloc.targetAccrualId && alloc.targetAccrualId !== 'AUTO') {
-                    if (coverage[alloc.targetAccrualId]) {
-                        coverage[alloc.targetAccrualId].allocatedQty += allocQty;
-                        coverage[alloc.targetAccrualId].lots.push({ lot, qty: allocQty });
-                    }
-                } else {
-                    autoLots.push({ lot, qty: allocQty });
-                }
+                processAllocationEntry(lot, Number(alloc.allocatedQty), alloc.targetAccrualId);
             }
+            const splits = stockLotExtraSplits[lot.id] || [];
+            splits.forEach(sp => {
+                if (Number(sp.allocatedQty) > 0) {
+                    processAllocationEntry(lot, Number(sp.allocatedQty), sp.targetAccrualId);
+                }
+            });
         });
 
         // Distribute AUTO lots FIFO across remaining asks
@@ -806,63 +840,146 @@ export default function NewPurchaseInvoicePage() {
         }
 
         return coverage;
-    }, [stockSettleAsks, stockLotAllocations, availableLots]);
+    }, [stockSettleAsks, stockLotAllocations, stockLotExtraSplits, availableLots]);
 
     const totalDemandedQty = useMemo(() => {
         return stockSettleAsks.reduce((sum, a) => sum + (Number(a.requiredQty) || 0), 0);
     }, [stockSettleAsks]);
 
+    const stockAsksUom = React.useMemo(
+        () => getDynamicUomLabel(stockSettleAsks),
+        [stockSettleAsks]
+    );
+
     const totalStockAllocatedQty = useMemo(() => {
-        return Object.values(stockLotAllocations)
+        const primary = Object.values(stockLotAllocations)
             .filter(v => v.selected && Number(v.allocatedQty) > 0)
             .reduce((sum, v) => sum + Number(v.allocatedQty), 0);
-    }, [stockLotAllocations]);
+        const splits = Object.values(stockLotExtraSplits)
+            .flat()
+            .reduce((sum, s) => sum + (Number(s.allocatedQty) || 0), 0);
+        return primary + splits;
+    }, [stockLotAllocations, stockLotExtraSplits]);
 
     const totalStockAllocatedValue = useMemo(() => {
-        return availableLots
-            .filter(lot => stockLotAllocations[lot.id]?.selected && Number(stockLotAllocations[lot.id]?.allocatedQty) > 0)
-            .reduce((sum, lot) => sum + (Number(stockLotAllocations[lot.id]?.allocatedQty || 0) * Number(lot.rate || 0)), 0);
-    }, [availableLots, stockLotAllocations]);
+        return availableLots.reduce((sum, lot) => {
+            const primaryQty = stockLotAllocations[lot.id]?.selected ? Number(stockLotAllocations[lot.id]?.allocatedQty || 0) : 0;
+            const splitQty = (stockLotExtraSplits[lot.id] || []).reduce((s, sp) => s + (Number(sp.allocatedQty) || 0), 0);
+            const lotTotalQty = primaryQty + splitQty;
+            return sum + (lotTotalQty * Number(lot.rate || 0));
+        }, 0);
+    }, [availableLots, stockLotAllocations, stockLotExtraSplits]);
 
     const totalShortfall = Math.max(0, totalDemandedQty - totalStockAllocatedQty);
     const isOverallCovered = totalStockAllocatedQty >= totalDemandedQty && totalDemandedQty > 0;
 
     // Helpers to manage stock lot selection & allocation
     const handleToggleLot = (lot: any) => {
-        setStockLotAllocations(prev => {
-            const current = prev[lot.id];
-            const isSelected = !current?.selected;
-            if (!isSelected) {
-                return { ...prev, [lot.id]: { selected: false, allocatedQty: 0, targetAccrualId: 'AUTO' } };
-            }
-            // Calculate how much ask is still remaining to allocate
-            const totalDemanded = stockSettleAsks.reduce((sum, a) => sum + (Number(a.requiredQty) || 0), 0);
-            const alreadyAllocated = Object.entries(prev)
-                .filter(([k, v]) => v.selected && k !== lot.id)
-                .reduce((sum, [_, v]) => sum + (Number(v.allocatedQty) || 0), 0);
-            const remainingAsk = Math.max(0, totalDemanded - alreadyAllocated);
-            const allocQty = remainingAsk > 0 ? Math.min(Number(lot.qty || 0), remainingAsk) : Number(lot.qty || 0);
+        const current = stockLotAllocations[lot.id];
+        const isSelected = !current?.selected;
+        if (!isSelected) {
+            setStockLotAllocations(prev => ({
+                ...prev,
+                [lot.id]: { selected: false, allocatedQty: 0, targetAccrualId: 'AUTO' }
+            }));
+            setStockLotExtraSplits(prev => {
+                if (!prev[lot.id]) return prev;
+                const copy = { ...prev };
+                delete copy[lot.id];
+                return copy;
+            });
+            return;
+        }
 
+        // Prefer first uncovered ask if any, otherwise total remaining ask
+        const totalDemanded = stockSettleAsks.reduce((sum, a) => sum + (Number(a.requiredQty) || 0), 0);
+        const alreadyAllocatedPrimary = Object.entries(stockLotAllocations)
+            .filter(([k, v]) => v.selected && k !== lot.id)
+            .reduce((sum, [_, v]) => sum + (Number(v.allocatedQty) || 0), 0);
+        const alreadyAllocatedSplits = Object.entries(stockLotExtraSplits)
+            .filter(([k]) => k !== lot.id)
+            .flatMap(([_, arr]) => arr)
+            .reduce((sum, s) => sum + (Number(s.allocatedQty) || 0), 0);
+        const remainingAsk = Math.max(0, totalDemanded - (alreadyAllocatedPrimary + alreadyAllocatedSplits));
+        const allocQty = remainingAsk > 0 ? Math.min(Number(lot.qty || 0), remainingAsk) : Number(lot.qty || 0);
+
+        setStockLotAllocations(prev => ({
+            ...prev,
+            [lot.id]: {
+                selected: true,
+                allocatedQty: Math.round(allocQty * 100) / 100,
+                targetAccrualId: prev[lot.id]?.targetAccrualId || 'AUTO'
+            }
+        }));
+    };
+
+    const handleLotQtyChange = (lot: any, val: number) => {
+        const splitsUsed = (stockLotExtraSplits[lot.id] || []).reduce((s, sp) => s + (Number(sp.allocatedQty) || 0), 0);
+        const maxPrimary = Math.max(0, Number(lot.qty || 0) - splitsUsed);
+        const capped = Math.min(Math.max(0, val), maxPrimary);
+        setStockLotAllocations(prev => ({
+            ...prev,
+            [lot.id]: {
+                selected: capped > 0 || splitsUsed > 0,
+                allocatedQty: capped,
+                targetAccrualId: prev[lot.id]?.targetAccrualId || 'AUTO'
+            }
+        }));
+    };
+
+    const handleAddLotSplit = (lot: any) => {
+        const primaryQty = stockLotAllocations[lot.id]?.selected ? Number(stockLotAllocations[lot.id]?.allocatedQty || 0) : 0;
+        const splitsUsed = (stockLotExtraSplits[lot.id] || []).reduce((s, sp) => s + (Number(sp.allocatedQty) || 0), 0);
+        const lotRemaining = Math.max(0, Number(lot.qty || 0) - (primaryQty + splitsUsed));
+        const firstUncoveredAsk = stockSettleAsks.find(a => (accrualCoverage[a.accrualId]?.allocatedQty || 0) < a.requiredQty);
+        const defaultTarget = firstUncoveredAsk ? firstUncoveredAsk.accrualId : 'AUTO';
+        const need = firstUncoveredAsk
+            ? Math.max(0, firstUncoveredAsk.requiredQty - (accrualCoverage[firstUncoveredAsk.accrualId]?.allocatedQty || 0))
+            : lotRemaining;
+        const suggestedQty = Math.round(Math.min(lotRemaining, need > 0 ? need : lotRemaining) * 100) / 100;
+
+        setStockLotExtraSplits(prev => ({
+            ...prev,
+            [lot.id]: [
+                ...(prev[lot.id] || []),
+                {
+                    id: `${lot.id}-split-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+                    allocatedQty: suggestedQty,
+                    targetAccrualId: defaultTarget
+                }
+            ]
+        }));
+    };
+
+    const handleUpdateLotSplit = (lot: any, splitId: string, patch: { allocatedQty?: number; targetAccrualId?: string }) => {
+        const primaryQty = stockLotAllocations[lot.id]?.selected ? Number(stockLotAllocations[lot.id]?.allocatedQty || 0) : 0;
+        setStockLotExtraSplits(prev => {
+            const list = prev[lot.id] || [];
+            const otherSplitsUsed = list
+                .filter(s => s.id !== splitId)
+                .reduce((sum, s) => sum + (Number(s.allocatedQty) || 0), 0);
+            const maxForThisSplit = Math.max(0, Number(lot.qty || 0) - primaryQty - otherSplitsUsed);
             return {
                 ...prev,
-                [lot.id]: {
-                    selected: true,
-                    allocatedQty: Math.round(allocQty * 100) / 100,
-                    targetAccrualId: current?.targetAccrualId || 'AUTO'
-                }
+                [lot.id]: list.map(s => {
+                    if (s.id !== splitId) return s;
+                    const nextQty = patch.allocatedQty !== undefined
+                        ? Math.min(Math.max(0, patch.allocatedQty), maxForThisSplit)
+                        : s.allocatedQty;
+                    return {
+                        ...s,
+                        ...patch,
+                        allocatedQty: nextQty
+                    };
+                })
             };
         });
     };
 
-    const handleLotQtyChange = (lot: any, val: number) => {
-        const capped = Math.min(Math.max(0, val), Number(lot.qty || 0));
-        setStockLotAllocations(prev => ({
+    const handleRemoveLotSplit = (lotId: string, splitId: string) => {
+        setStockLotExtraSplits(prev => ({
             ...prev,
-            [lot.id]: {
-                selected: capped > 0,
-                allocatedQty: capped,
-                targetAccrualId: prev[lot.id]?.targetAccrualId || 'AUTO'
-            }
+            [lotId]: (prev[lotId] || []).filter(s => s.id !== splitId)
         }));
     };
 
@@ -896,6 +1013,7 @@ export default function NewPurchaseInvoicePage() {
         }
 
         setStockLotAllocations(newAlloc);
+        setStockLotExtraSplits({});
         showNotification('success', `Auto-allocated stock across ${stockSettleAsks.length} accrual ask(s).`);
     };
 
@@ -955,6 +1073,7 @@ export default function NewPurchaseInvoicePage() {
                 setBulkAllocations({});
                 setStockSettleAsks([]);
                 setStockLotAllocations({});
+                setStockLotExtraSplits({});
                 fetchSources("PRODUCTION");
             } else {
                 showNotification('error', data.error || 'Failed to settle against stock.');
@@ -1966,7 +2085,7 @@ export default function NewPurchaseInvoicePage() {
                                     <span className="font-bold text-slate-500 dark:text-slate-400">
                                         Search Total Pending Qty:{" "}
                                         <strong className="text-amber-600 dark:text-amber-400 font-mono">
-                                            {filteredBulkTotals.totalPendingQty.toLocaleString(undefined, { maximumFractionDigits: 2 })} Units
+                                            {filteredBulkTotals.totalPendingQty.toLocaleString(undefined, { maximumFractionDigits: 2 })} {bulkFilteredUom}
                                         </strong>
                                     </span>
                                     <span className="text-slate-300 dark:text-slate-700">|</span>
@@ -2152,7 +2271,7 @@ export default function NewPurchaseInvoicePage() {
                                                                         <strong>{source.outputProductName || 'Batch'}</strong>
                                                                         {source.outputQuantity ? (
                                                                             <span className="text-indigo-600 dark:text-indigo-400 font-mono">
-                                                                                ({Number(source.outputQuantity).toLocaleString()} Units)
+                                                                                ({Number(source.outputQuantity).toLocaleString()} {source.outputUnit || 'Units'})
                                                                             </span>
                                                                         ) : null}
                                                                     </span>
@@ -2262,10 +2381,10 @@ export default function NewPurchaseInvoicePage() {
                                                     Search Results Total ({filteredBulkTotals.count} Accrual{filteredBulkTotals.count === 1 ? "" : "s"} • {filteredBulkTotals.selectedInFiltered} Selected)
                                                 </td>
                                                 <td className="p-3 text-right font-mono text-slate-900 dark:text-white whitespace-nowrap">
-                                                    {filteredBulkTotals.totalPendingQty.toLocaleString(undefined, { maximumFractionDigits: 2 })} Units
+                                                    {filteredBulkTotals.totalPendingQty.toLocaleString(undefined, { maximumFractionDigits: 2 })} {bulkFilteredUom}
                                                 </td>
                                                 <td className="p-3 text-right font-mono text-amber-600 dark:text-amber-400 whitespace-nowrap">
-                                                    {filteredBulkTotals.totalAllocatedQty.toLocaleString(undefined, { maximumFractionDigits: 2 })}
+                                                    {filteredBulkTotals.totalAllocatedQty.toLocaleString(undefined, { maximumFractionDigits: 2 })} {bulkFilteredUom}
                                                 </td>
                                                 <td className="p-3 text-right text-slate-400 font-medium">—</td>
                                                 <td className="p-3 text-right font-mono text-emerald-600 dark:text-emerald-400 whitespace-nowrap">
@@ -2297,7 +2416,7 @@ export default function NewPurchaseInvoicePage() {
                                         {Object.values(bulkAllocations)
                                             .filter(v => v.selected)
                                             .reduce((sum, v) => sum + (Number(v.allocatedQty) || 0), 0)
-                                            .toLocaleString()} Units
+                                            .toLocaleString()} {bulkSelectedUom}
                                     </p>
                                 </div>
                                 <div className="w-px h-8 bg-slate-300 dark:bg-slate-700"></div>
@@ -2345,6 +2464,7 @@ export default function NewPurchaseInvoicePage() {
                                                 hsCode: s?.hsCode || '',
                                                 outputProductName: s?.outputProductName || '',
                                                 outputQuantity: s?.outputQuantity || null,
+                                                outputUnit: s?.outputUnit || 'Units',
                                                 batchNo: s?.batchNo || '',
                                                 warehouseName: s?.warehouseName || '',
                                                 isUnspecifiedLot: s?.isUnspecifiedLot || false,
@@ -2600,19 +2720,19 @@ export default function NewPurchaseInvoicePage() {
                                 <div>
                                     <span className="text-[10px] font-black uppercase text-slate-400">Total Demanded (Ask)</span>
                                     <p className="text-base font-black text-slate-800 dark:text-slate-200 mt-0.5">
-                                        {totalDemandedQty.toLocaleString()} Units
+                                        {totalDemandedQty.toLocaleString()} {stockAsksUom}
                                     </p>
                                 </div>
                                 <div>
                                     <span className="text-[10px] font-black uppercase text-slate-400">Total Stock Allocated</span>
                                     <p className={cn("text-base font-black mt-0.5", isOverallCovered ? "text-emerald-600 dark:text-emerald-400" : "text-amber-500")}>
-                                        {totalStockAllocatedQty.toLocaleString()} Units
+                                        {totalStockAllocatedQty.toLocaleString()} {stockAsksUom}
                                     </p>
                                 </div>
                                 <div>
                                     <span className="text-[10px] font-black uppercase text-slate-400">Remaining Shortfall</span>
                                     <p className={cn("text-base font-black mt-0.5", totalShortfall === 0 ? "text-emerald-600 dark:text-emerald-400" : "text-rose-500")}>
-                                        {totalShortfall === 0 ? "0.00 (Fully Covered ✓)" : `${totalShortfall.toLocaleString()} Units`}
+                                        {totalShortfall === 0 ? "0.00 (Fully Covered ✓)" : `${totalShortfall.toLocaleString()} ${stockAsksUom}`}
                                     </p>
                                 </div>
                                 <div>
@@ -2699,7 +2819,7 @@ export default function NewPurchaseInvoicePage() {
                                                     </div>
                                                     {(ask.outputProductName || ask.batchNo) && (
                                                         <div className="text-[10px] font-medium text-indigo-600 dark:text-indigo-400 flex items-center gap-1 flex-wrap">
-                                                            <span>🎯 Target: <strong>{ask.outputProductName || 'Batch'}</strong> {ask.outputQuantity ? `(${Number(ask.outputQuantity).toLocaleString()} Units)` : ''}</span>
+                                                            <span>🎯 Target: <strong>{ask.outputProductName || 'Batch'}</strong> {ask.outputQuantity ? `(${Number(ask.outputQuantity).toLocaleString()} ${ask.outputUnit || 'Units'})` : ''}</span>
                                                             {ask.batchNo && <span className="font-mono text-slate-500 dark:text-slate-400">• {ask.batchNo}</span>}
                                                         </div>
                                                     )}
@@ -2871,10 +2991,12 @@ export default function NewPurchaseInvoicePage() {
                                             ) : (
                                                 filteredStockLots.map(lot => {
                                                     const alloc = stockLotAllocations[lot.id] || { selected: false, allocatedQty: 0, targetAccrualId: 'AUTO' };
-                                                    const isSelected = Boolean(alloc.selected && Number(alloc.allocatedQty) > 0);
+                                                    const splits = stockLotExtraSplits[lot.id] || [];
+                                                    const splitsUsed = splits.reduce((s, sp) => s + (Number(sp.allocatedQty) || 0), 0);
+                                                    const isSelected = Boolean(alloc.selected && (Number(alloc.allocatedQty) > 0 || splitsUsed > 0));
                                                     const allocatedVal = Number(alloc.allocatedQty || 0);
                                                     const lotAvail = Number(lot.qty || 0);
-                                                    const remainingInLot = Math.max(0, lotAvail - allocatedVal);
+                                                    const remainingInLot = Math.max(0, lotAvail - allocatedVal - splitsUsed);
                                                     const isLotExhausted = remainingInLot <= 0.001 && isSelected;
 
                                                     const isEfs = Boolean(lot.isEFS || (lot.invoiceNo && lot.invoiceNo.includes("[EFS]")));
@@ -2882,7 +3004,8 @@ export default function NewPurchaseInvoicePage() {
                                                     const isOpening = Boolean(lot.isOpening);
 
                                                     return (
-                                                        <tr key={lot.id} className={cn(
+                                                        <React.Fragment key={lot.id}>
+                                                        <tr className={cn(
                                                             "transition-colors",
                                                             isSelected 
                                                                 ? "bg-emerald-50/60 dark:bg-emerald-950/20 font-semibold" 
@@ -2949,7 +3072,7 @@ export default function NewPurchaseInvoicePage() {
                                                                         disabled={!alloc.selected}
                                                                         value={alloc.selected ? allocatedVal : ""}
                                                                         placeholder={alloc.selected ? "0" : "-"}
-                                                                        max={lotAvail}
+                                                                        max={Math.max(0, lotAvail - splitsUsed)}
                                                                         min={0}
                                                                         onChange={(e) => handleLotQtyChange(lot, parseFloat(e.target.value) || 0)}
                                                                         className={cn(
@@ -2963,26 +3086,38 @@ export default function NewPurchaseInvoicePage() {
                                                                 </div>
                                                             </td>
 
-                                                            {/* Target Accrual Dropdown */}
+                                                            {/* Target Accrual Dropdown + Split Lot Button */}
                                                             <td className="p-3 align-middle">
-                                                                <select
-                                                                    disabled={!alloc.selected}
-                                                                    value={alloc.targetAccrualId || 'AUTO'}
-                                                                    onChange={(e) => handleLotTargetChange(lot.id, e.target.value)}
-                                                                    className={cn(
-                                                                        "w-full p-1.5 rounded-lg border font-semibold text-xs outline-none transition-all",
-                                                                        alloc.selected
-                                                                            ? "border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:ring-2 focus:ring-emerald-500"
-                                                                            : "border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/40 text-slate-400 cursor-not-allowed"
+                                                                <div className="flex items-center gap-1.5">
+                                                                    <select
+                                                                        disabled={!alloc.selected}
+                                                                        value={alloc.targetAccrualId || 'AUTO'}
+                                                                        onChange={(e) => handleLotTargetChange(lot.id, e.target.value)}
+                                                                        className={cn(
+                                                                            "w-full p-1.5 rounded-lg border font-semibold text-xs outline-none transition-all",
+                                                                            alloc.selected
+                                                                                ? "border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:ring-2 focus:ring-emerald-500"
+                                                                                : "border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/40 text-slate-400 cursor-not-allowed"
+                                                                        )}
+                                                                    >
+                                                                        <option value="AUTO">⚡ Auto (FIFO Across Asks)</option>
+                                                                        {stockSettleAsks.map(a => (
+                                                                            <option key={a.accrualId} value={a.accrualId}>
+                                                                                Only {a.accrualNo} ({a.requiredQty.toLocaleString()} {a.unitCode})
+                                                                            </option>
+                                                                        ))}
+                                                                    </select>
+                                                                    {alloc.selected && remainingInLot > 0.001 && (
+                                                                        <button
+                                                                            type="button"
+                                                                            onClick={() => handleAddLotSplit(lot)}
+                                                                            title="Split remaining qty of this GD/Invoice to another accrual"
+                                                                            className="px-2 py-1.5 rounded-lg text-[10px] font-black uppercase bg-indigo-50 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-500/30 hover:bg-indigo-600 hover:text-white transition-all whitespace-nowrap shrink-0"
+                                                                        >
+                                                                            + Split
+                                                                        </button>
                                                                     )}
-                                                                >
-                                                                    <option value="AUTO">⚡ Auto (FIFO Across Asks)</option>
-                                                                    {stockSettleAsks.map(a => (
-                                                                        <option key={a.accrualId} value={a.accrualId}>
-                                                                            Only {a.accrualNo} ({a.requiredQty.toLocaleString()} {a.unitCode})
-                                                                        </option>
-                                                                    ))}
-                                                                </select>
+                                                                </div>
                                                             </td>
 
                                                             {/* Remaining in Lot */}
@@ -3003,6 +3138,62 @@ export default function NewPurchaseInvoicePage() {
                                                                 {isSelected ? `Rs. ${(allocatedVal * Number(lot.rate)).toLocaleString(undefined, { minimumFractionDigits: 2 })}` : "-"}
                                                             </td>
                                                         </tr>
+
+                                                        {/* Extra Split Rows for Same GD/Invoice Lot */}
+                                                        {splits.map((sp, spIdx) => (
+                                                            <tr key={sp.id} className="bg-indigo-50/40 dark:bg-indigo-950/15">
+                                                                <td className="p-2.5 text-center align-middle text-xs font-black text-indigo-400">
+                                                                    ↳
+                                                                </td>
+                                                                <td colSpan={5} className="p-2.5 align-middle text-xs text-slate-500 dark:text-slate-400">
+                                                                    <span className="font-bold text-indigo-600 dark:text-indigo-400">Split #{spIdx + 2}</span> from{" "}
+                                                                    <span className="font-mono font-semibold text-slate-700 dark:text-slate-300">{lot.invoiceNo}</span>
+                                                                </td>
+                                                                <td className="p-2.5 text-right align-middle">
+                                                                    <div className="flex items-center justify-end gap-1">
+                                                                        <input
+                                                                            type="number"
+                                                                            value={sp.allocatedQty}
+                                                                            min={0}
+                                                                            onChange={(e) => handleUpdateLotSplit(lot, sp.id, { allocatedQty: parseFloat(e.target.value) || 0 })}
+                                                                            className="w-24 p-1.5 rounded-lg border border-indigo-400 bg-white dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-black text-right text-xs outline-none focus:ring-2 focus:ring-indigo-500"
+                                                                        />
+                                                                        <span className="text-xs font-semibold text-slate-400">{lot.unitName || 'KG'}</span>
+                                                                    </div>
+                                                                </td>
+                                                                <td className="p-2.5 align-middle">
+                                                                    <div className="flex items-center gap-1.5">
+                                                                        <select
+                                                                            value={sp.targetAccrualId || 'AUTO'}
+                                                                            onChange={(e) => handleUpdateLotSplit(lot, sp.id, { targetAccrualId: e.target.value })}
+                                                                            className="w-full p-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 font-semibold text-xs outline-none focus:ring-2 focus:ring-indigo-500"
+                                                                        >
+                                                                            <option value="AUTO">⚡ Auto (FIFO Across Asks)</option>
+                                                                            {stockSettleAsks.map(a => (
+                                                                                <option key={a.accrualId} value={a.accrualId}>
+                                                                                    Only {a.accrualNo} ({a.requiredQty.toLocaleString()} {a.unitCode})
+                                                                                </option>
+                                                                            ))}
+                                                                        </select>
+                                                                        <button
+                                                                            type="button"
+                                                                            onClick={() => handleRemoveLotSplit(lot.id, sp.id)}
+                                                                            title="Remove split row"
+                                                                            className="p-1.5 rounded-lg text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-500/10 transition-colors shrink-0"
+                                                                        >
+                                                                            <X size={13} />
+                                                                        </button>
+                                                                    </div>
+                                                                </td>
+                                                                <td className="p-2.5 text-right align-middle text-[11px] text-slate-400">
+                                                                    Split
+                                                                </td>
+                                                                <td className="p-2.5 text-right align-middle font-black text-indigo-600 dark:text-indigo-400 whitespace-nowrap">
+                                                                    Rs. {(Number(sp.allocatedQty || 0) * Number(lot.rate)).toLocaleString(undefined, { minimumFractionDigits: 2 })}
+                                                                </td>
+                                                            </tr>
+                                                        ))}
+                                                        </React.Fragment>
                                                     );
                                                 })
                                             )}
@@ -3029,10 +3220,10 @@ export default function NewPurchaseInvoicePage() {
                         <div className="p-5 bg-slate-50 dark:bg-slate-800/80 border-t border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
                             <div className="flex items-center gap-4 text-xs font-bold text-slate-500">
                                 <div>
-                                    Demanded: <strong className="text-slate-800 dark:text-slate-200">{totalDemandedQty.toLocaleString()} Units</strong>
+                                    Demanded: <strong className="text-slate-800 dark:text-slate-200">{totalDemandedQty.toLocaleString()} {stockAsksUom}</strong>
                                 </div>
                                 <div>
-                                    Allocated: <strong className={isOverallCovered ? "text-emerald-600 dark:text-emerald-400" : "text-amber-500"}>{totalStockAllocatedQty.toLocaleString()} Units</strong>
+                                    Allocated: <strong className={isOverallCovered ? "text-emerald-600 dark:text-emerald-400" : "text-amber-500"}>{totalStockAllocatedQty.toLocaleString()} {stockAsksUom}</strong>
                                 </div>
                                 <div>
                                     Total Value: <strong className="text-emerald-600 dark:text-emerald-400">Rs. {totalStockAllocatedValue.toLocaleString(undefined, { minimumFractionDigits: 2 })}</strong>
@@ -3075,7 +3266,7 @@ export default function NewPurchaseInvoicePage() {
                                     ) : (
                                         <>
                                             <CheckCircle2 size={16} />
-                                            <span>Confirm Stock Settlement ({totalStockAllocatedQty.toLocaleString()} Units)</span>
+                                            <span>Confirm Stock Settlement ({totalStockAllocatedQty.toLocaleString()} {stockAsksUom})</span>
                                         </>
                                     )}
                                 </button>

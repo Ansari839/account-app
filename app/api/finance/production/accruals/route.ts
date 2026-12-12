@@ -77,7 +77,7 @@ export async function GET(req: NextRequest) {
                                 outputProductId: true,
                                 outputQuantity: true,
                                 Warehouse: { select: { id: true, name: true } },
-                                Product: { select: { name: true, code: true } }
+                                Product: { select: { name: true, code: true, Unit: { select: { code: true } } } }
                             }
                         }
                     },
@@ -199,6 +199,14 @@ export async function GET(req: NextRequest) {
                 const batchNoClean = rawBatchNo ? rawBatchNo.split(' [')[0] : (item.productionId ? `BATCH-${item.productionId.slice(-6).toUpperCase()}` : '');
                 const batchSpecs = rawBatchNo && rawBatchNo.includes('[') ? rawBatchNo.slice(rawBatchNo.indexOf('[')) : '';
 
+                let outputUnit = item.ProductionRecord?.Product?.Unit?.code || "Units";
+                if (batchSpecs) {
+                    const uomMatch = batchSpecs.match(/\[(\d+(?:\.\d+)?)\s*([A-Za-z]+)/i);
+                    if (uomMatch && uomMatch[2]) {
+                        outputUnit = uomMatch[2].toUpperCase();
+                    }
+                }
+
                 let billRef = '';
                 let billDate = '';
                 if (item.remarks) {
@@ -219,6 +227,7 @@ export async function GET(req: NextRequest) {
                     outputProductName: item.ProductionRecord?.Product?.name || "",
                     outputProductCode: item.ProductionRecord?.Product?.code || "",
                     outputQuantity: item.ProductionRecord?.outputQuantity ? Number(item.ProductionRecord.outputQuantity) : null,
+                    outputUnit,
                     warehouseName: item.ProductionRecord?.Warehouse?.name || "",
                     batchNo: batchNoClean,
                     batchSpecs: batchSpecs,
