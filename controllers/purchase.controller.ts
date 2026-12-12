@@ -724,13 +724,31 @@ export class PurchaseController {
             if (!invoice) return NextResponse.json({ success: false, error: "Invoice not found" }, { status: 404 });
 
             await prisma.$transaction(async (tx) => {
-                // 1. Revert invoiced quantities in PO items
+                // 1. Revert invoiced quantities in PO items & ProductionAccruals
                 for (const item of invoice.items) {
                     if (item.poItemId) {
                         await tx.purchaseOrderItem.update({
                             where: { id: item.poItemId },
                             data: { invoicedQty: { decrement: item.qty } }
                         });
+                    }
+                    if (item.productionAccrualId) {
+                        const acc = await tx.productionAccrual.findUnique({
+                            where: { id: item.productionAccrualId }
+                        });
+                        if (acc) {
+                            const newBilled = Math.max(0, Number(acc.billedQty || 0) - Number(item.qty || 0));
+                            const newStatus = newBilled <= 0.001 ? "PENDING" : "PARTIALLY_BILLED";
+                            const cleanedRemarks = (acc.remarks || '').replace(/\[Billed via Invoice:[^\]]+\]/g, '').trim();
+                            await tx.productionAccrual.update({
+                                where: { id: acc.id },
+                                data: {
+                                    billedQty: newBilled,
+                                    status: newStatus,
+                                    remarks: cleanedRemarks || null
+                                }
+                            });
+                        }
                     }
                 }
 
@@ -1281,7 +1299,7 @@ export class PurchaseController {
                                 // Accrual was unbilled raw material booked at Rs. 0 during production
                                 const product = await tx.product.findUnique({ 
                                     where: { id: item.productId },
-                                    include: { category: true }
+                                    include: { Category: true }
                                 });
                                 let targetMaterialAcc = product?.inventoryAccountId || product?.purchaseAccountId;
                                 if (!targetMaterialAcc) {
@@ -1313,7 +1331,7 @@ export class PurchaseController {
                         if (excessQty > 0) {
                             const product = await tx.product.findUnique({ 
                                 where: { id: item.productId },
-                                include: { category: true }
+                                include: { Category: true }
                             });
                             let purchaseAccount = product?.inventoryAccountId || product?.purchaseAccountId;
                             if (!purchaseAccount) {
@@ -1334,14 +1352,14 @@ export class PurchaseController {
                     } else {
                         const product = await tx.product.findUnique({ 
                             where: { id: item.productId },
-                            include: { category: true }
+                            include: { Category: true }
                         });
                         
                         let purchaseAccount = product?.inventoryAccountId || product?.purchaseAccountId;
 
                         // If it's a service and has a WIP account linked to its category, use that
-                        if (!purchaseAccount && product?.category?.isService && product.category.wipAccountId) {
-                            purchaseAccount = product.category.wipAccountId;
+                        if (!purchaseAccount && product?.Category?.isService && product.Category.wipAccountId) {
+                            purchaseAccount = product.Category.wipAccountId;
                         }
 
                         if (!purchaseAccount) {

@@ -320,14 +320,24 @@ export async function DELETE(
                     }
                 });
 
-                // 1. Delete linked Journal Entries & Lines
+                // 1. Delete linked Journal Entries & Lines (only matching this settlement if partial remains)
+                const newBilled = acc ? Math.max(0, Number(acc.billedQty) - Number(sl.qtyOut)) : 0;
+                const newStatus = newBilled <= 0.001 ? "PENDING" : "PARTIALLY_BILLED";
                 if (accrualNo) {
                     const jvs = await tx.journalEntry.findMany({
-                        where: { companyId, reference: accrualNo, number: { startsWith: "JV-SETTLE-" } }
+                        where: { companyId, reference: accrualNo, number: { startsWith: "JV-SETTLE-" } },
+                        orderBy: { createdAt: 'desc' }
                     });
                     for (const jv of jvs) {
-                        await tx.journalLine.deleteMany({ where: { entryId: jv.id } });
-                        await tx.journalEntry.delete({ where: { id: jv.id } });
+                        const shouldDelete = newBilled <= 0.001 || (
+                            jv.narration?.includes(`(${Number(sl.qtyOut)} @`) &&
+                            jv.narration?.includes(sl.Product?.name || '')
+                        );
+                        if (shouldDelete) {
+                            await tx.journalLine.deleteMany({ where: { entryId: jv.id } });
+                            await tx.journalEntry.delete({ where: { id: jv.id } });
+                            if (newBilled > 0.001) break; // Only delete the one matching JV
+                        }
                     }
                 }
 
@@ -336,9 +346,13 @@ export async function DELETE(
 
                 // 3. Revert ProductionAccrual: reduce billedQty & set status back to PENDING if 0
                 if (acc) {
-                    const newBilled = Math.max(0, Number(acc.billedQty) - Number(sl.qtyOut));
-                    const newStatus = newBilled <= 0.001 ? "PENDING" : "PARTIALLY_BILLED";
-                    const cleanedRemarks = (acc.remarks || '').replace(/\[Settled from Stock:[^\]]+\]/g, '').trim();
+                    const settledStamp = `[Settled from Stock: ${sl.Product?.name || 'Physical Stock'} - ${Number(sl.qtyOut)} @ Rs. ${Number(sl.costRate)}]`;
+                    let cleanedRemarks = (acc.remarks || '');
+                    if (newBilled <= 0.001) {
+                        cleanedRemarks = cleanedRemarks.replace(/\[Settled from Stock:[^\]]+\]/g, '').trim();
+                    } else {
+                        cleanedRemarks = cleanedRemarks.replace(settledStamp, '').trim();
+                    }
 
                     await tx.productionAccrual.update({
                         where: { id: acc.id },
