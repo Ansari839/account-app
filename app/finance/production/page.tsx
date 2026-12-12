@@ -15,6 +15,7 @@ import {
 import { cn } from "@/lib/utils";
 import { useRouter } from "next/navigation";
 import { useCompany } from "@/context/CompanyContext";
+import Combobox from "@/components/Combobox";
 
 export default function ProductionDashboard() {
     const router = useRouter();
@@ -197,7 +198,7 @@ export default function ProductionDashboard() {
         });
     }, [activeCategory, stockSearch]);
 
-    // Unique HS Codes across batches for dropdown filter
+    // Unique HS Codes across batches for Combobox filter
     const uniqueBatchHsCodes = useMemo(() => {
         const set = new Set<string>();
         unsettledBatches.forEach((b: any) => {
@@ -206,6 +207,12 @@ export default function ProductionDashboard() {
         });
         return Array.from(set).sort();
     }, [unsettledBatches]);
+
+    const batchHsCodeOptions = useMemo(() => [
+        { value: "ALL", label: "All HS Codes" },
+        ...uniqueBatchHsCodes.map((hs) => ({ value: hs, label: `HS: ${hs}` })),
+        { value: "MISSING", label: "No HS Code" }
+    ], [uniqueBatchHsCodes]);
 
     // Requirement 2: Filter production batches & accruals
     const filteredBatches = useMemo(() => {
@@ -779,20 +786,17 @@ export default function ProductionDashboard() {
                                         )}
                                     </div>
 
-                                    {/* HS Code Filter Dropdown */}
-                                    <div className="relative sm:w-48">
-                                        <Hash size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
-                                        <select
+                                    {/* HS Code Combobox Filter */}
+                                    <div className="sm:w-52">
+                                        <Combobox
+                                            options={batchHsCodeOptions}
                                             value={hsCodeFilter}
-                                            onChange={(e) => setHsCodeFilter(e.target.value)}
-                                            className="w-full pl-8 pr-3 py-2.5 text-xs font-bold rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500"
-                                        >
-                                            <option value="ALL">All HS Codes</option>
-                                            {uniqueBatchHsCodes.map((hs) => (
-                                                <option key={hs} value={hs}>HS: {hs}</option>
-                                            ))}
-                                            <option value="MISSING">No HS Code</option>
-                                        </select>
+                                            onChange={(val) => setHsCodeFilter(val || "ALL")}
+                                            placeholder="All HS Codes"
+                                            searchPlaceholder="Search HS Code..."
+                                            size="sm"
+                                            className="w-full"
+                                        />
                                     </div>
                                 </div>
 

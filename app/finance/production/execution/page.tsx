@@ -5,6 +5,7 @@ import MainLayout from "@/components/MainLayout";
 import { useRouter } from "next/navigation";
 import { authenticatedFetch } from "@/lib/api-client";
 import { Hammer, Plus, Search, Loader2, X, Filter, Tag, Hash, Calendar, ArrowUp, ArrowDown, CheckCircle2, Clock, AlertTriangle, Layers } from "lucide-react";
+import Combobox from "@/components/Combobox";
 
 export default function ProductionExecutionPage() {
     const router = useRouter();
@@ -38,7 +39,7 @@ export default function ProductionExecutionPage() {
         }
     };
 
-    // Unique HS Codes for dropdown filter
+    // Unique HS Codes for Combobox filter
     const uniqueHsCodes = useMemo(() => {
         const set = new Set<string>();
         records.forEach((r) => {
@@ -47,6 +48,12 @@ export default function ProductionExecutionPage() {
         });
         return Array.from(set).sort();
     }, [records]);
+
+    const hsCodeOptions = useMemo(() => [
+        { value: "ALL", label: "All HS Codes" },
+        ...uniqueHsCodes.map((hs) => ({ value: hs, label: `HS: ${hs}` })),
+        { value: "MISSING", label: "No HS Code" }
+    ], [uniqueHsCodes]);
 
     // Settlement status counts for pills
     const settlementCounts = useMemo(() => {
@@ -225,20 +232,17 @@ export default function ProductionExecutionPage() {
                             )}
                         </div>
 
-                        {/* HS Code Filter */}
-                        <div className="md:col-span-2 relative">
-                            <Hash className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-                            <select
+                        {/* HS Code Combobox Filter */}
+                        <div className="md:col-span-2">
+                            <Combobox
+                                options={hsCodeOptions}
                                 value={hsCodeFilter}
-                                onChange={(e) => setHsCodeFilter(e.target.value)}
-                                className="w-full pl-8 pr-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 text-sm font-medium text-slate-700 dark:text-slate-200 outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500"
-                            >
-                                <option value="ALL">All HS Codes</option>
-                                {uniqueHsCodes.map((hs) => (
-                                    <option key={hs} value={hs}>HS: {hs}</option>
-                                ))}
-                                <option value="MISSING">No HS Code</option>
-                            </select>
+                                onChange={(val) => setHsCodeFilter(val || "ALL")}
+                                placeholder="All HS Codes"
+                                searchPlaceholder="Search HS Code..."
+                                size="sm"
+                                className="w-full"
+                            />
                         </div>
 
                         {/* Stage Filter */}
