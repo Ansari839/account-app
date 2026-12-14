@@ -289,7 +289,7 @@ async function syncOpeningStockGL(companyId: string) {
                     companyId,
                     number: 'JV-OPENING-STOCK',
                     date: new Date('2026-11-01'),
-                    type: 'JOURNAL',
+                    type: 'OPENING',
                     reference: 'OPENING-STOCK',
                     narration: 'Opening Stock Inventory Valuation',
                     status: true,

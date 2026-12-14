@@ -55,9 +55,21 @@ export class VoucherController {
 
             // Extract type from query params
             const { searchParams } = new URL(req.url);
-            const type = searchParams.get('type') || 'JOURNAL';
+            const type = (searchParams.get('type') || 'JOURNAL').toUpperCase();
+            const includeSystem = searchParams.get('includeSystem') === 'true';
 
-            const entries = await JournalService.getEntries(companyId, { type: type.toUpperCase() as any });
+            let entries = await JournalService.getEntries(companyId, { type: type as any });
+
+            // Hide auto-generated Production Batch / Opening Stock / Settlement entries from manual Journal list
+            if (type === 'JOURNAL' && !includeSystem) {
+                entries = entries.filter((e: any) =>
+                    !e.number?.startsWith('JV-BATCH-') &&
+                    !e.number?.startsWith('JV-STL-') &&
+                    e.number !== 'JV-OPENING-STOCK' &&
+                    e.reference !== 'OPENING-STOCK'
+                );
+            }
+
             return NextResponse.json({ success: true, data: entries });
         } catch (error: any) {
             return NextResponse.json({ success: false, error: error.message }, { status: 500 });
