@@ -874,39 +874,29 @@ export class PurchaseController {
                                 throw new Error("No currency found. Please configure a currency in settings first.");
                             }
 
-                            try {
-                                const lastSupplier = await tx.supplier.findFirst({
-                                    where: { companyId, code: { startsWith: 'SUP-' } },
-                                    orderBy: { code: 'desc' }
-                                });
-                                let nextSupSeq = 1;
-                                if (lastSupplier) {
-                                    const lastNum = parseInt(lastSupplier.code.split('-')[1]);
-                                    if (!isNaN(lastNum)) nextSupSeq = lastNum + 1;
+                            const existingSupCodes = await tx.supplier.findMany({
+                                where: { companyId, code: { startsWith: 'SUP-' } },
+                                select: { code: true }
+                            });
+                            let maxSupSeq = 0;
+                            for (const s of existingSupCodes) {
+                                const m = /^SUP-(\d+)$/.exec(s.code);
+                                if (m) {
+                                    const num = parseInt(m[1], 10);
+                                    if (!isNaN(num) && num > maxSupSeq) maxSupSeq = num;
                                 }
-
-                                // Use upsert-like logic or randomized code on fail
-                                supplier = await tx.supplier.create({
-                                    data: {
-                                        companyId,
-                                        code: `SUP-${nextSupSeq.toString().padStart(4, '0')}`,
-                                        name: account.name,
-                                        currencyCode: baseCurr.id,
-                                        payableAccountId: account.id
-                                    }
-                                });
-                            } catch (e) {
-                                // Fallback with random code
-                                supplier = await tx.supplier.create({
-                                    data: {
-                                        companyId,
-                                        code: `SUP-${Date.now()}`,
-                                        name: account.name,
-                                        currencyCode: baseCurr.id,
-                                        payableAccountId: account.id
-                                    }
-                                });
                             }
+                            const nextCode = `SUP-${(maxSupSeq + 1).toString().padStart(4, '0')}`;
+
+                            supplier = await tx.supplier.create({
+                                data: {
+                                    companyId,
+                                    code: nextCode,
+                                    name: account.name,
+                                    currencyCode: baseCurr.id,
+                                    payableAccountId: account.id
+                                }
+                            });
                         }
                     }
                     supplierId = supplier.id;
