@@ -11,9 +11,9 @@ if (typeof dns.setDefaultResultOrder === 'function') {
 class IPv4Client extends Client {
   constructor(config?: any) {
     if (typeof config === 'string') {
-      super({ connectionString: config, family: 4, ssl: { rejectUnauthorized: false } })
+      super({ connectionString: config, family: 4, ssl: { rejectUnauthorized: false } } as any)
     } else {
-      super({ ...(config || {}), family: 4, ssl: { rejectUnauthorized: false } })
+      super({ ...(config || {}), family: 4, ssl: { rejectUnauthorized: false } } as any)
     }
   }
 }

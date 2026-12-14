@@ -21,8 +21,8 @@ export async function GET(req: NextRequest) {
                 {
                     OR: [
                         { returnNo: { contains: search, mode: 'insensitive' } },
-                        { supplier: { name: { contains: search, mode: 'insensitive' } } },
-                        { invoice: { invoiceNo: { contains: search, mode: 'insensitive' } } }
+                        { Supplier: { name: { contains: search, mode: 'insensitive' } } },
+                        { PurchaseInvoice: { invoiceNo: { contains: search, mode: 'insensitive' } } }
                     ]
                 }
             ];
@@ -36,16 +36,21 @@ export async function GET(req: NextRequest) {
                 take: limit,
                 orderBy: { createdAt: 'desc' },
                 include: {
-                    supplier: true,
-                    warehouse: true,
-                    invoice: true
+                    Supplier: true,
+                    Warehouse: true,
+                    PurchaseInvoice: true
                 }
             })
         ]);
 
         return NextResponse.json({
             success: true,
-            data: returns,
+            data: returns.map(r => ({
+                ...r,
+                supplier: r.Supplier,
+                warehouse: r.Warehouse,
+                invoice: r.PurchaseInvoice
+            })),
             pagination: {
                 total,
                 page,

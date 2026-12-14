@@ -96,9 +96,11 @@ export class PartyService {
      * Get Customer by ID
      */
     static async getCustomer(id: string) {
-        return prisma.customer.findUnique({
+        const customer = await prisma.customer.findUnique({
             where: { id },
-            include: { currency: true, receivableAccount: true }
+            include: { Currency: true, Account: true }
         });
+        if (!customer) return null;
+        return { ...customer, currency: customer.Currency, receivableAccount: customer.Account };
     }
 }

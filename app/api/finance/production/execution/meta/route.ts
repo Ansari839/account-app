@@ -9,21 +9,170 @@ export async function GET(req: NextRequest) {
         const { companyId, error } = AuthUtils.getCompanyId(req);
         if (error) return error;
 
-        // Fetch products (non-service for inputs/outputs)
-        const rawProducts = await prisma.product.findMany({
-            where: {
-                deletedAt: null,
-                isService: false,
-                OR: [
-                    { companyId },
-                    { companyId: 'default-company' }
-                ]
-            },
-            include: {
-                Unit: true,
-                Category: true
-            }
-        });
+        // Run all independent metadata queries in parallel to avoid sequential Neon round-trips
+        const [
+            rawProducts,
+            rawServiceProducts,
+            warehouses,
+            units,
+            rawServices,
+            openingServices,
+            grnServices,
+            rawLedgers,
+            invoiceItems,
+            openingStockRecords,
+            grnRawItems,
+            suppliers,
+            accounts
+        ] = await Promise.all([
+            prisma.product.findMany({
+                where: {
+                    deletedAt: null,
+                    isService: false,
+                    OR: [{ companyId }, { companyId: 'default-company' }]
+                },
+                include: { Unit: true, Category: true }
+            }),
+            prisma.product.findMany({
+                where: {
+                    deletedAt: null,
+                    OR: [
+                        { isService: true },
+                        { Category: { isService: true } },
+                        { Category: { name: { in: ['DYEING', 'PRINTING', 'WEAVING', 'KNITTING', 'SERVICES', 'PROCESSING'] } } }
+                    ],
+                    AND: [{ OR: [{ companyId }, { companyId: 'default-company' }] }]
+                },
+                include: { Unit: true, Category: true },
+                orderBy: { name: 'asc' }
+            }),
+            prisma.warehouse.findMany({
+                where: { companyId, deletedAt: null }
+            }),
+            prisma.unit.findMany({
+                where: { companyId, deletedAt: null }
+            }),
+            prisma.purchaseInvoiceItem.findMany({
+                where: {
+                    PurchaseInvoice: { companyId },
+                    Product: { isService: true }
+                },
+                include: {
+                    PurchaseInvoice: { select: { invoiceNo: true, date: true, Supplier: { select: { name: true } } } },
+                    Product: { include: { Category: { select: { name: true } }, Unit: { select: { code: true } } } },
+                    Unit: { select: { code: true } }
+                },
+                orderBy: { PurchaseInvoice: { date: 'asc' } }
+            }),
+            prisma.stockLedger.findMany({
+                where: {
+                    companyId,
+                    refType: 'OPENING_STOCK',
+                    Product: { isService: true }
+                },
+                include: {
+                    Product: { include: { Category: { select: { name: true } }, Unit: { select: { code: true } } } },
+                    Warehouse: { select: { name: true } }
+                },
+                orderBy: { date: 'asc' }
+            }),
+            prisma.gRNItem.findMany({
+                where: {
+                    grn: { companyId },
+                    product: { isService: true }
+                },
+                include: {
+                    grn: { select: { grnNo: true, date: true, supplier: { select: { name: true } } } },
+                    product: { include: { Category: { select: { name: true } }, Unit: { select: { code: true } } } },
+                    unit: { select: { code: true } }
+                }
+            }).catch(() => [] as any[]),
+            prisma.stockLedger.findMany({
+                where: { companyId },
+                orderBy: { date: 'asc' }
+            }),
+            prisma.purchaseInvoiceItem.findMany({
+                where: {
+                    PurchaseInvoice: { companyId },
+                    Product: { isManufactured: false }
+                },
+                include: {
+                    PurchaseInvoice: {
+                        select: {
+                            invoiceNo: true,
+                            date: true,
+                            Supplier: { select: { name: true } }
+                        }
+                    },
+                    Product: {
+                        select: {
+                            id: true,
+                            name: true,
+                            code: true,
+                            hsCode: true,
+                            stage: true,
+                            isService: true,
+                            Unit: { select: { code: true } }
+                        }
+                    },
+                    Unit: { select: { code: true } }
+                },
+                orderBy: { PurchaseInvoice: { date: 'desc' } }
+            }),
+            prisma.stockLedger.findMany({
+                where: {
+                    companyId,
+                    refType: 'OPENING_STOCK',
+                    Product: { isManufactured: false }
+                },
+                include: {
+                    Product: {
+                        select: {
+                            id: true,
+                            name: true,
+                            code: true,
+                            hsCode: true,
+                            stage: true,
+                            isService: true,
+                            Unit: { select: { code: true } }
+                        }
+                    },
+                    Warehouse: { select: { name: true } }
+                },
+                orderBy: { date: 'asc' }
+            }),
+            prisma.gRNItem.findMany({
+                where: {
+                    grn: { companyId },
+                    product: { isManufactured: false, isService: false }
+                },
+                include: {
+                    grn: { select: { grnNo: true, date: true, supplier: { select: { name: true } } } },
+                    product: {
+                        select: {
+                            id: true,
+                            name: true,
+                            code: true,
+                            hsCode: true,
+                            stage: true,
+                            isService: true,
+                            Unit: { select: { code: true } }
+                        }
+                    },
+                    unit: { select: { code: true } }
+                }
+            }).catch(() => [] as any[]),
+            prisma.supplier.findMany({
+                where: { companyId, deletedAt: null },
+                select: { id: true, name: true, code: true, payableAccountId: true },
+                orderBy: { name: 'asc' }
+            }),
+            prisma.account.findMany({
+                where: { companyId, deletedAt: null, isPosting: true },
+                select: { id: true, code: true, name: true, type: true },
+                orderBy: { code: 'asc' }
+            })
+        ]);
 
         const products = rawProducts.map(p => ({
             id: p.id,
@@ -37,31 +186,6 @@ export async function GET(req: NextRequest) {
             category: p.Category ? { name: p.Category.name } : null
         }));
 
-        // Fetch strictly service products (Dyeing, Printing, Weaving, Knitting, etc.)
-        const rawServiceProducts = await prisma.product.findMany({
-            where: {
-                deletedAt: null,
-                OR: [
-                    { isService: true },
-                    { Category: { isService: true } },
-                    { Category: { name: { in: ['DYEING', 'PRINTING', 'WEAVING', 'KNITTING', 'SERVICES', 'PROCESSING'] } } }
-                ],
-                AND: [
-                    {
-                        OR: [
-                            { companyId },
-                            { companyId: 'default-company' }
-                        ]
-                    }
-                ]
-            },
-            include: {
-                Unit: true,
-                Category: true
-            },
-            orderBy: { name: 'asc' }
-        });
-
         const serviceProducts = rawServiceProducts.map(p => ({
             id: p.id,
             name: p.name,
@@ -73,109 +197,46 @@ export async function GET(req: NextRequest) {
             category: p.Category ? { name: p.Category.name } : null
         }));
 
-        // Fetch warehouses
-        const warehouses = await prisma.warehouse.findMany({
-            where: { companyId, deletedAt: null }
-        });
+        const detectServiceType = (catName?: string, prodName?: string): "DYEING" | "PRINTING" | "WEAVING" | "KNITTING" | "OTHER" => {
+            const catUpper = (catName || "").toUpperCase();
+            const prodUpper = (prodName || "").toUpperCase();
+            if (catUpper.includes("DYE") || prodUpper.includes("DYE")) return "DYEING";
+            if (catUpper.includes("PRINT") || prodUpper.includes("PRINT")) return "PRINTING";
+            if (catUpper.includes("WEAV") || prodUpper.includes("WEAV")) return "WEAVING";
+            if (catUpper.includes("KNIT") || prodUpper.includes("KNIT")) return "KNITTING";
+            return "OTHER";
+        };
 
-        // Fetch units
-        const units = await prisma.unit.findMany({
-            where: { companyId, deletedAt: null }
-        });
-
-        // Fetch unconsumed services (where consumedQty < qty and product is a service)
-        const rawServices = await prisma.purchaseInvoiceItem.findMany({
-            where: {
-                PurchaseInvoice: { companyId },
-                Product: { isService: true }
-            },
-            include: {
-                PurchaseInvoice: { select: { invoiceNo: true, date: true, Supplier: { select: { name: true } } } },
-                Product: { include: { Category: { select: { name: true } }, Unit: { select: { code: true } } } },
-                Unit: { select: { code: true } }
-            }
-        });
-
-        // Filter out consumed ones and categorize service type
-        const unconsumedServices = rawServices.filter(item => Number(item.qty) > Number(item.consumedQty)).map(item => {
-            const unconsumedQty = Number(item.qty) - Number(item.consumedQty);
-            const rate = Number(item.rate);
-            const exAmount = unconsumedQty * rate;
-            const proratedTax = Number(item.qty) > 0 ? (Number(item.taxAmount) / Number(item.qty)) * unconsumedQty : 0;
-            const inclAmount = exAmount; // Use exclusive amount to avoid double counting tax in production cost
-            
-            const prodUpper = (item.Product.name || "").toUpperCase();
-            const catUpper = (item.Product.Category?.name || "").toUpperCase();
-
-            let serviceType: "DYEING" | "PRINTING" | "WEAVING" | "KNITTING" | "OTHER" = "OTHER";
-            if (catUpper.includes("DYE") || prodUpper.includes("DYE")) {
-                serviceType = "DYEING";
-            } else if (catUpper.includes("PRINT") || prodUpper.includes("PRINT")) {
-                serviceType = "PRINTING";
-            } else if (catUpper.includes("WEAV") || prodUpper.includes("WEAV")) {
-                serviceType = "WEAVING";
-            } else if (catUpper.includes("KNIT") || prodUpper.includes("KNIT")) {
-                serviceType = "KNITTING";
-            }
-
-            return {
-                id: item.id,
-                date: item.PurchaseInvoice.date,
-                invoiceNo: item.PurchaseInvoice.invoiceNo,
-                supplierName: item.PurchaseInvoice.Supplier?.name || '-',
-                productId: item.productId,
-                productName: item.Product.name,
-                productCode: item.Product.code || '',
-                hsCode: item.Product.hsCode || '',
-                categoryName: item.Product.Category?.name || '',
-                serviceType,
-                unconsumedQty,
-                totalQty: Number(item.qty),
-                consumedQty: Number(item.consumedQty),
-                rate: rate,
-                unit: item.Unit?.code || item.Product.Unit?.code || '-',
-                inclAmount,
-                isOpening: false
-            };
-        });
-
-        // Also fetch Opening Services from StockLedger (refType: 'OPENING_STOCK' on Product where isService: true)
-        const openingServices = await prisma.stockLedger.findMany({
-            where: {
-                companyId,
-                refType: 'OPENING_STOCK',
-                Product: { isService: true }
-            },
-            include: {
-                Product: {
-                    include: {
-                        Category: { select: { name: true } },
-                        Unit: { select: { code: true } }
-                    }
-                }
-            }
-        });
+        const unconsumedServices: any[] = rawServices
+            .filter(item => Number(item.qty) > Number(item.consumedQty))
+            .map(item => {
+                const unconsumedQty = Number(item.qty) - Number(item.consumedQty);
+                const rate = Number(item.rate);
+                return {
+                    id: item.id,
+                    date: item.PurchaseInvoice.date,
+                    invoiceNo: item.PurchaseInvoice.invoiceNo,
+                    supplierName: item.PurchaseInvoice.Supplier.name,
+                    productId: item.productId,
+                    productName: item.Product.name,
+                    productCode: item.Product.code,
+                    hsCode: item.Product.hsCode || '',
+                    categoryName: item.Product.Category?.name || '',
+                    serviceType: detectServiceType(item.Product.Category?.name, item.Product.name),
+                    unconsumedQty,
+                    totalQty: Number(item.qty),
+                    consumedQty: Number(item.consumedQty),
+                    rate,
+                    unit: item.Unit?.code || item.Product.Unit?.code || 'KG',
+                    inclAmount: unconsumedQty * rate,
+                    isOpening: false
+                };
+            });
 
         for (const op of openingServices) {
             const unconsumedQty = Number(op.qtyIn) - Number(op.qtyOut);
             if (unconsumedQty <= 0) continue;
-
-            const prodUpper = (op.Product.name || "").toUpperCase();
-            const catUpper = (op.Product.Category?.name || "").toUpperCase();
-
-            let serviceType: "DYEING" | "PRINTING" | "WEAVING" | "KNITTING" | "OTHER" = "OTHER";
-            if (catUpper.includes("DYE") || prodUpper.includes("DYE")) {
-                serviceType = "DYEING";
-            } else if (catUpper.includes("PRINT") || prodUpper.includes("PRINT")) {
-                serviceType = "PRINTING";
-            } else if (catUpper.includes("WEAV") || prodUpper.includes("WEAV")) {
-                serviceType = "WEAVING";
-            } else if (catUpper.includes("KNIT") || prodUpper.includes("KNIT")) {
-                serviceType = "KNITTING";
-            }
-
             const infoText = op.batchNo ? op.batchNo : 'Opening Balance';
-
             unconsumedServices.push({
                 id: `OPENING-SVC-${op.id}`,
                 date: op.date,
@@ -183,10 +244,10 @@ export async function GET(req: NextRequest) {
                 supplierName: `[Opening] ${infoText}`,
                 productId: op.productId,
                 productName: op.Product.name,
-                productCode: op.Product.code || '',
+                productCode: op.Product.code,
                 hsCode: op.Product.hsCode || '',
                 categoryName: op.Product.Category?.name || '',
-                serviceType,
+                serviceType: detectServiceType(op.Product.Category?.name, op.Product.name),
                 unconsumedQty,
                 totalQty: Number(op.qtyIn),
                 consumedQty: Number(op.qtyOut),
@@ -197,175 +258,72 @@ export async function GET(req: NextRequest) {
             });
         }
 
-        // Also fetch GRN services (services received in warehouse via GRN)
-        try {
-            let grnServices: any[] = [];
-            try {
-                grnServices = await (prisma.gRNItem as any).findMany({
-                    where: {
-                        grn: { companyId },
-                        product: { isService: true }
-                    },
-                    include: {
-                        grn: {
-                            select: {
-                                grnNo: true,
-                                date: true,
-                                supplier: { select: { name: true } }
-                            }
-                        },
-                        product: {
-                            include: {
-                                Category: { select: { name: true } },
-                                Unit: { select: { code: true } }
-                            }
-                        },
-                        unit: { select: { code: true } }
-                    }
-                });
-            } catch (err: any) {
-                // Fallback for capitalized schema relations
-                grnServices = await (prisma.gRNItem as any).findMany({
-                    where: {
-                        GRN: { companyId },
-                        Product: { isService: true }
-                    },
-                    include: {
-                        GRN: {
-                            select: {
-                                grnNo: true,
-                                date: true,
-                                supplier: { select: { name: true } }
-                            }
-                        },
-                        Product: {
-                            include: {
-                                Category: { select: { name: true } },
-                                Unit: { select: { code: true } }
-                            }
-                        },
-                        Unit: { select: { code: true } }
-                    }
-                }).catch(() => []);
-            }
-
-            for (const rawGrn of grnServices) {
-                const grnItem = {
-                    ...rawGrn,
-                    grn: rawGrn.grn || rawGrn.GRN,
-                    product: rawGrn.product || rawGrn.Product,
-                    unit: rawGrn.unit || rawGrn.Unit
-                };
-                const receivedQty = Number(grnItem.qtyReceived);
-                if (receivedQty <= 0) continue;
-
-                // Check already billed qty if linked to an invoice item
-                const billedAgg = await prisma.purchaseInvoiceItem.aggregate({
-                    where: { grnItemId: grnItem.id },
-                    _sum: { qty: true }
-                });
-                const alreadyBilledQty = Number(billedAgg._sum.qty || 0);
-                const unconsumedQty = Math.max(0, receivedQty - alreadyBilledQty);
-                if (unconsumedQty <= 0) continue;
-
-                const prodUpper = (grnItem.product?.name || "").toUpperCase();
-                const catUpper = (grnItem.product?.Category?.name || "").toUpperCase();
-
-                let serviceType: "DYEING" | "PRINTING" | "WEAVING" | "KNITTING" | "OTHER" = "OTHER";
-                if (catUpper.includes("DYE") || prodUpper.includes("DYE")) {
-                    serviceType = "DYEING";
-                } else if (catUpper.includes("PRINT") || prodUpper.includes("PRINT")) {
-                    serviceType = "PRINTING";
-                } else if (catUpper.includes("WEAV") || prodUpper.includes("WEAV")) {
-                    serviceType = "WEAVING";
-                } else if (catUpper.includes("KNIT") || prodUpper.includes("KNIT")) {
-                    serviceType = "KNITTING";
+        // Batch-fetch billed quantities for GRN services in 1 query (instead of N+1 aggregates)
+        const grnServiceIds = grnServices.map(g => g.id);
+        const grnBilledMap = new Map<string, number>();
+        if (grnServiceIds.length > 0) {
+            const billedAggs = await prisma.purchaseInvoiceItem.groupBy({
+                by: ['grnItemId'],
+                where: { grnItemId: { in: grnServiceIds } },
+                _sum: { qty: true }
+            });
+            for (const b of billedAggs) {
+                if (b.grnItemId) {
+                    grnBilledMap.set(b.grnItemId, Number(b._sum.qty || 0));
                 }
-
-                unconsumedServices.push({
-                    id: `GRN-SVC-${grnItem.id}`,
-                    date: grnItem.grn.date,
-                    invoiceNo: `[GRN] ${grnItem.grn.grnNo}`,
-                    supplierName: grnItem.grn.supplier?.name ? `[GRN] ${grnItem.grn.supplier.name}` : `[GRN Receipt]`,
-                    productId: grnItem.productId,
-                    productName: grnItem.product?.name,
-                    productCode: grnItem.product?.code || '',
-                    hsCode: grnItem.product?.hsCode || '',
-                    categoryName: grnItem.product?.Category?.name || '',
-                    serviceType,
-                    unconsumedQty,
-                    totalQty: receivedQty,
-                    consumedQty: alreadyBilledQty,
-                    rate: Number(grnItem.rate || 0),
-                    unit: grnItem.unit?.code || grnItem.product?.Unit?.code || 'KG',
-                    inclAmount: unconsumedQty * Number(grnItem.rate || 0),
-                    isOpening: false,
-                    isGRN: true
-                });
             }
-        } catch (e: any) {
-            console.warn("Could not load GRN services into meta:", e.message);
         }
 
-        // Current Stock Balances and Rates to auto-fill input rates
-        const rawLedgers = await prisma.stockLedger.findMany({
-            where: { companyId },
-            select: { productId: true, qtyIn: true, qtyOut: true, costRate: true, stage: true, isEFS: true, batchNo: true }
-        });
+        for (const grnItem of grnServices) {
+            const receivedQty = Number(grnItem.qtyReceived);
+            if (receivedQty <= 0) continue;
+            const alreadyBilledQty = grnBilledMap.get(grnItem.id) || 0;
+            const unconsumedQty = Math.max(0, receivedQty - alreadyBilledQty);
+            if (unconsumedQty <= 0) continue;
 
-        const stockRates: Record<string, { qty: number, rate: number, isEFS: boolean }> = {};
+            unconsumedServices.push({
+                id: `GRN-SVC-${grnItem.id}`,
+                date: grnItem.grn.date,
+                invoiceNo: `[GRN] ${grnItem.grn.grnNo}`,
+                supplierName: grnItem.grn.supplier?.name ? `[GRN] ${grnItem.grn.supplier.name}` : `[GRN Receipt]`,
+                productId: grnItem.productId,
+                productName: grnItem.product?.name,
+                productCode: grnItem.product?.code || '',
+                hsCode: grnItem.product?.hsCode || '',
+                categoryName: grnItem.product?.Category?.name || '',
+                serviceType: detectServiceType(grnItem.product?.Category?.name, grnItem.product?.name),
+                unconsumedQty,
+                totalQty: receivedQty,
+                consumedQty: alreadyBilledQty,
+                rate: Number(grnItem.rate || 0),
+                unit: grnItem.unit?.code || grnItem.product?.Unit?.code || 'KG',
+                inclAmount: unconsumedQty * Number(grnItem.rate || 0),
+                isOpening: false,
+                isGRN: true
+            });
+        }
+
+        // Current Stock Balances and Rates
+        const stockRates: Record<string, { qty: number; rate: number }> = {};
         for (const l of rawLedgers) {
-            const isEFS = Boolean(l.isEFS || (l.batchNo && l.batchNo.includes('[EFS]')));
-            const key = `${l.productId}-${l.stage || 'RAW'}-${isEFS ? 'EFS' : 'STD'}`;
-            if (!stockRates[key]) {
-                stockRates[key] = { qty: 0, rate: 0, isEFS };
-            }
+            const stg = l.stage || 'RAW';
+            const efsKey = l.isEFS ? 'EFS' : 'STD';
+            const key = `${l.productId}-${stg}-${efsKey}`;
+            if (!stockRates[key]) stockRates[key] = { qty: 0, rate: 0 };
             const s = stockRates[key];
-            
             const qIn = Number(l.qtyIn);
             const qOut = Number(l.qtyOut);
-            
+            const cRate = Number(l.costRate);
             if (qIn > 0) {
-                // Moving average cost calculation
-                const prevTotal = s.qty * s.rate;
-                const newTotal = qIn * Number(l.costRate);
-                s.qty += qIn;
-                s.rate = s.qty > 0 ? (prevTotal + newTotal) / s.qty : 0;
+                const currentTotal = Math.max(0, s.qty) * s.rate;
+                const newQty = s.qty + qIn;
+                s.rate = newQty > 0 ? (currentTotal + qIn * cRate) / newQty : cRate;
+                s.qty = newQty;
             }
             if (qOut > 0) {
                 s.qty -= qOut;
             }
         }
-
-        // Fetch unconsumed PurchaseInvoiceItems as available lots
-        const invoiceItems = await prisma.purchaseInvoiceItem.findMany({
-            where: {
-                PurchaseInvoice: { companyId },
-                Product: { isManufactured: false }
-            },
-            include: {
-                PurchaseInvoice: { 
-                    select: { 
-                        invoiceNo: true, 
-                        date: true,
-                        Supplier: { select: { name: true } }
-                    } 
-                },
-                Product: {
-                    select: {
-                        id: true,
-                        name: true,
-                        code: true,
-                        hsCode: true,
-                        stage: true,
-                        isService: true,
-                        Unit: { select: { code: true } }
-                    }
-                },
-                Unit: { select: { code: true } }
-            },
-            orderBy: { PurchaseInvoice: { date: 'desc' } }
-        });
 
         // Apply FIFO capping based on actual stock limits
         const availableLots: any[] = [];
@@ -376,18 +334,14 @@ export async function GET(req: NextRequest) {
         }, {});
 
         for (const [productId, items] of Object.entries(itemsByProduct)) {
-            // Find current stock for this product (purchased items are usually RAW)
             const stockKey = `${productId}-RAW-STD`;
             let remainingStock = stockRates[stockKey] ? stockRates[stockKey].qty : 0;
-            
+
             for (const item of (items as any[])) {
                 if (remainingStock <= 0) break;
-                
                 const unconsumedQty = Number(item.qty) - Number(item.consumedQty || 0);
                 if (unconsumedQty <= 0) continue;
-                
                 const cappedQty = Math.min(unconsumedQty, remainingStock);
-                
                 if (cappedQty > 0) {
                     availableLots.push({
                         id: item.id,
@@ -412,36 +366,12 @@ export async function GET(req: NextRequest) {
             }
         }
 
-        // Fetch Opening Stock lots from StockLedger for raw materials & grey fabrics
-        const openingStockRecords = await prisma.stockLedger.findMany({
-            where: {
-                companyId,
-                refType: 'OPENING_STOCK',
-                Product: { isManufactured: false }
-            },
-            include: {
-                Product: { 
-                    select: { 
-                        id: true, 
-                        name: true, 
-                        code: true,
-                        hsCode: true,
-                        stage: true,
-                        isService: true,
-                        Unit: { select: { code: true } }
-                    } 
-                },
-                Warehouse: { select: { name: true } }
-            },
-            orderBy: { date: 'asc' }
-        });
-
         for (const op of openingStockRecords) {
             const isEFS = Boolean(op.isEFS || (op.batchNo && op.batchNo.includes('[EFS]')));
             const isImport = Boolean(isEFS || (op.batchNo && op.batchNo.includes('[IMPORT]')));
             const stockKey = `${op.productId}-${op.stage || 'RAW'}-${isEFS ? 'EFS' : 'STD'}`;
             const remainingStock = stockRates[stockKey] ? stockRates[stockKey].qty : 0;
-            
+
             if (remainingStock > 0) {
                 availableLots.push({
                     id: `OPENING-${op.id}`,
@@ -464,128 +394,34 @@ export async function GET(req: NextRequest) {
             }
         }
 
-        // Fetch GRN lots for raw materials (received via GRN)
-        try {
-            let grnRawItems: any[] = [];
-            try {
-                grnRawItems = await (prisma.gRNItem as any).findMany({
-                    where: {
-                        grn: { companyId },
-                        product: { isManufactured: false, isService: false }
-                    },
-                    include: {
-                        grn: {
-                            select: {
-                                grnNo: true,
-                                date: true,
-                                supplier: { select: { name: true } }
-                            }
-                        },
-                        product: {
-                            select: {
-                                id: true,
-                                name: true,
-                                code: true,
-                                hsCode: true,
-                                stage: true,
-                                isService: true,
-                                Unit: { select: { code: true } }
-                            }
-                        },
-                        unit: { select: { code: true } }
-                    }
+        for (const grnItem of grnRawItems) {
+            const stockKey = `${grnItem.productId}-${grnItem.product?.stage || 'RAW'}-STD`;
+            const remainingStock = stockRates[stockKey] ? stockRates[stockKey].qty : 0;
+            const receivedQty = Number(grnItem.qtyReceived);
+
+            if (remainingStock > 0 && receivedQty > 0) {
+                const avail = Math.min(receivedQty, remainingStock);
+                availableLots.push({
+                    id: `GRN-${grnItem.id}`,
+                    productId: grnItem.productId,
+                    productName: grnItem.product?.name || 'Raw Material',
+                    productCode: grnItem.product?.code || '',
+                    hsCode: grnItem.product?.hsCode || '',
+                    unitName: grnItem.unit?.code || grnItem.product?.Unit?.code || 'KG',
+                    stage: grnItem.product?.stage || 'RAW',
+                    isService: false,
+                    supplierName: grnItem.grn.supplier?.name ? `[GRN] ${grnItem.grn.supplier.name}` : `[GRN Receipt]`,
+                    invoiceNo: `GRN: ${grnItem.grn.grnNo}`,
+                    date: grnItem.grn.date ? new Date(grnItem.grn.date).toISOString().split('T')[0] : '',
+                    qty: avail,
+                    rate: Number(grnItem.rate || 0),
+                    isOpening: false,
+                    isGRN: true,
+                    isEFS: false,
+                    origin: 'LOCAL'
                 });
-            } catch (err: any) {
-                // Fallback for capitalized schema relations
-                grnRawItems = await (prisma.gRNItem as any).findMany({
-                    where: {
-                        GRN: { companyId },
-                        Product: { isManufactured: false, isService: false }
-                    },
-                    include: {
-                        GRN: {
-                            select: {
-                                grnNo: true,
-                                date: true,
-                                supplier: { select: { name: true } }
-                            }
-                        },
-                        Product: {
-                            select: {
-                                id: true,
-                                name: true,
-                                code: true,
-                                hsCode: true,
-                                stage: true,
-                                isService: true,
-                                Unit: { select: { code: true } }
-                            }
-                        },
-                        Unit: { select: { code: true } }
-                    }
-                }).catch(() => []);
             }
-
-            for (const rawItem of grnRawItems) {
-                const grnItem = {
-                    ...rawItem,
-                    grn: rawItem.grn || rawItem.GRN,
-                    product: rawItem.product || rawItem.Product,
-                    unit: rawItem.unit || rawItem.Unit
-                };
-                const stockKey = `${grnItem.productId}-${grnItem.product?.stage || 'RAW'}-STD`;
-                const remainingStock = stockRates[stockKey] ? stockRates[stockKey].qty : 0;
-                const receivedQty = Number(grnItem.qtyReceived);
-
-                if (remainingStock > 0 && receivedQty > 0) {
-                    const avail = Math.min(receivedQty, remainingStock);
-                    availableLots.push({
-                        id: `GRN-${grnItem.id}`,
-                        productId: grnItem.productId,
-                        productName: grnItem.product?.name || 'Raw Material',
-                        productCode: grnItem.product?.code || '',
-                        hsCode: grnItem.product?.hsCode || '',
-                        unitName: grnItem.unit?.code || grnItem.product?.Unit?.code || 'KG',
-                        stage: grnItem.product?.stage || 'RAW',
-                        isService: false,
-                        supplierName: grnItem.grn.supplier?.name ? `[GRN] ${grnItem.grn.supplier.name}` : `[GRN Receipt]`,
-                        invoiceNo: `GRN: ${grnItem.grn.grnNo}`,
-                        date: grnItem.grn.date ? new Date(grnItem.grn.date).toISOString().split('T')[0] : '',
-                        qty: avail,
-                        rate: Number(grnItem.rate || 0),
-                        isOpening: false,
-                        isGRN: true,
-                        isEFS: false,
-                        origin: 'LOCAL'
-                    });
-                }
-            }
-        } catch (e: any) {
-            console.warn("Could not load GRN raw lots into meta:", e.message);
         }
-
-        // Fetch Suppliers for optional vendor linking on accruals
-        const suppliers = await prisma.supplier.findMany({
-            where: { companyId, deletedAt: null },
-            select: { id: true, name: true, code: true, payableAccountId: true },
-            orderBy: { name: 'asc' }
-        });
-
-        // Fetch Accounts from Chart of Accounts (posting accounts)
-        const accounts = await prisma.account.findMany({
-            where: {
-                companyId,
-                deletedAt: null,
-                isPosting: true
-            },
-            select: {
-                id: true,
-                code: true,
-                name: true,
-                type: true
-            },
-            orderBy: { code: 'asc' }
-        });
 
         return NextResponse.json({
             success: true,

@@ -32,7 +32,7 @@ export class CompanyService {
                 address: source.address,
                 website: source.website,
                 // Add Creator as Admin
-                userCompanies: {
+                UserCompany: {
                     create: {
                         userId,
                         role: 'ADMIN',

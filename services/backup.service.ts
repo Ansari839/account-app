@@ -37,7 +37,7 @@ export class BackupService {
         // 4. Products
         const products = await prisma.product.findMany({ where: { companyId } });
         const variants = await prisma.productVariant.findMany({
-            where: { product: { companyId } }
+            where: { Product: { companyId } }
         });
 
         // 5. Procurement
@@ -71,7 +71,7 @@ export class BackupService {
 
         if (!options.masterOnly) {
             purchaseRequests = await prisma.purchaseRequest.findMany({ where: { companyId } });
-            purchaseRequestItems = await prisma.purchaseRequestItem.findMany({ where: { request: { companyId } } });
+            purchaseRequestItems = await prisma.purchaseRequestItem.findMany({ where: { PurchaseRequest: { companyId } } });
 
             purchaseOrders = await prisma.purchaseOrder.findMany({ where: { companyId } });
             purchaseOrderItems = await prisma.purchaseOrderItem.findMany({ where: { po: { companyId } } });
@@ -80,25 +80,25 @@ export class BackupService {
             grnItems = await prisma.gRNItem.findMany({ where: { grn: { companyId } } });
 
             purchaseInvoices = await prisma.purchaseInvoice.findMany({ where: { companyId } });
-            purchaseInvoiceItems = await prisma.purchaseInvoiceItem.findMany({ where: { invoice: { companyId } } });
+            purchaseInvoiceItems = await prisma.purchaseInvoiceItem.findMany({ where: { PurchaseInvoice: { companyId } } });
 
             purchaseReturns = await prisma.purchaseReturn.findMany({ where: { companyId } });
-            purchaseReturnItems = await prisma.purchaseReturnItem.findMany({ where: { return: { companyId } } });
+            purchaseReturnItems = await prisma.purchaseReturnItem.findMany({ where: { PurchaseReturn: { companyId } } });
 
             salesQuotations = await prisma.salesQuotation.findMany({ where: { companyId } });
-            salesQuotationItems = await prisma.salesQuotationItem.findMany({ where: { quote: { companyId } } });
+            salesQuotationItems = await prisma.salesQuotationItem.findMany({ where: { SalesQuotation: { companyId } } });
 
             salesOrders = await prisma.salesOrder.findMany({ where: { companyId } });
-            salesOrderItems = await prisma.salesOrderItem.findMany({ where: { order: { companyId } } });
+            salesOrderItems = await prisma.salesOrderItem.findMany({ where: { SalesOrder: { companyId } } });
 
             deliveryOrders = await prisma.deliveryOrder.findMany({ where: { companyId } });
-            deliveryOrderItems = await prisma.deliveryOrderItem.findMany({ where: { do: { companyId } } });
+            deliveryOrderItems = await prisma.deliveryOrderItem.findMany({ where: { DeliveryOrder: { companyId } } });
 
             salesInvoices = await prisma.salesInvoice.findMany({ where: { companyId } });
-            salesInvoiceItems = await prisma.salesInvoiceItem.findMany({ where: { invoice: { companyId } } });
+            salesInvoiceItems = await prisma.salesInvoiceItem.findMany({ where: { SalesInvoice: { companyId } } });
 
             salesReturns = await prisma.salesReturn.findMany({ where: { companyId } });
-            salesReturnItems = await prisma.salesReturnItem.findMany({ where: { return: { companyId } } });
+            salesReturnItems = await prisma.salesReturnItem.findMany({ where: { SalesReturn: { companyId } } });
 
             journalEntries = await prisma.journalEntry.findMany({ where: { companyId } });
             const journalEntryIds = journalEntries.map(j => j.id);
@@ -148,35 +148,35 @@ export class BackupService {
             // 1. DELETE EXISTING DATA (Reverse Order)
             // Stock & Journals
             await tx.stockLedger.deleteMany({ where: { companyId: targetCompanyId } });
-            await tx.journalLine.deleteMany({ where: { entry: { companyId: targetCompanyId } } });
+            await tx.journalLine.deleteMany({ where: { JournalEntry: { companyId: targetCompanyId } } });
             await tx.journalEntry.deleteMany({ where: { companyId: targetCompanyId } });
 
             // Sales
-            await tx.salesReturnItem.deleteMany({ where: { return: { companyId: targetCompanyId } } });
+            await tx.salesReturnItem.deleteMany({ where: { SalesReturn: { companyId: targetCompanyId } } });
             await tx.salesReturn.deleteMany({ where: { companyId: targetCompanyId } });
-            await tx.salesInvoiceItem.deleteMany({ where: { invoice: { companyId: targetCompanyId } } });
+            await tx.salesInvoiceItem.deleteMany({ where: { SalesInvoice: { companyId: targetCompanyId } } });
             await tx.salesInvoice.deleteMany({ where: { companyId: targetCompanyId } });
-            await tx.deliveryOrderItem.deleteMany({ where: { do: { companyId: targetCompanyId } } });
+            await tx.deliveryOrderItem.deleteMany({ where: { DeliveryOrder: { companyId: targetCompanyId } } });
             await tx.deliveryOrder.deleteMany({ where: { companyId: targetCompanyId } });
-            await tx.salesOrderItem.deleteMany({ where: { order: { companyId: targetCompanyId } } });
+            await tx.salesOrderItem.deleteMany({ where: { SalesOrder: { companyId: targetCompanyId } } });
             await tx.salesOrder.deleteMany({ where: { companyId: targetCompanyId } });
-            await tx.salesQuotationItem.deleteMany({ where: { quote: { companyId: targetCompanyId } } });
+            await tx.salesQuotationItem.deleteMany({ where: { SalesQuotation: { companyId: targetCompanyId } } });
             await tx.salesQuotation.deleteMany({ where: { companyId: targetCompanyId } });
 
             // Procurement
-            await tx.purchaseReturnItem.deleteMany({ where: { return: { companyId: targetCompanyId } } });
+            await tx.purchaseReturnItem.deleteMany({ where: { PurchaseReturn: { companyId: targetCompanyId } } });
             await tx.purchaseReturn.deleteMany({ where: { companyId: targetCompanyId } });
-            await tx.purchaseInvoiceItem.deleteMany({ where: { invoice: { companyId: targetCompanyId } } });
+            await tx.purchaseInvoiceItem.deleteMany({ where: { PurchaseInvoice: { companyId: targetCompanyId } } });
             await tx.purchaseInvoice.deleteMany({ where: { companyId: targetCompanyId } });
             await tx.gRNItem.deleteMany({ where: { grn: { companyId: targetCompanyId } } });
             await tx.gRN.deleteMany({ where: { companyId: targetCompanyId } });
             await tx.purchaseOrderItem.deleteMany({ where: { po: { companyId: targetCompanyId } } });
             await tx.purchaseOrder.deleteMany({ where: { companyId: targetCompanyId } });
-            await tx.purchaseRequestItem.deleteMany({ where: { request: { companyId: targetCompanyId } } });
+            await tx.purchaseRequestItem.deleteMany({ where: { PurchaseRequest: { companyId: targetCompanyId } } });
             await tx.purchaseRequest.deleteMany({ where: { companyId: targetCompanyId } });
 
             // Inventory & Settings
-            await tx.productVariant.deleteMany({ where: { product: { companyId: targetCompanyId } } });
+            await tx.productVariant.deleteMany({ where: { Product: { companyId: targetCompanyId } } });
             await tx.product.deleteMany({ where: { companyId: targetCompanyId } });
             await tx.customer.deleteMany({ where: { companyId: targetCompanyId } });
             await tx.supplier.deleteMany({ where: { companyId: targetCompanyId } });

@@ -12,13 +12,13 @@ export async function GET(req: Request) {
             orderBy: { createdAt: 'desc' },
             take: 100,
             include: {
-                user: {
+                User: {
                     select: { fullName: true, email: true }
                 }
             }
         });
 
-        return NextResponse.json({ success: true, data: maps });
+        return NextResponse.json({ success: true, data: maps.map(m => ({ ...m, user: m.User })) });
     } catch (error: any) {
         return NextResponse.json({ success: false, error: error.message }, { status: 500 });
     }

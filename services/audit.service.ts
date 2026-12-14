@@ -24,11 +24,12 @@ export class AuditService {
      * Get logs for a module or entity (scoped to company)
      */
     static async getLogs(companyId: string, module?: string, entityId?: string) {
-        return await prisma.auditLog.findMany({
+        const logs = await prisma.auditLog.findMany({
             where: { companyId, module, entityId },
-            include: { user: true },
+            include: { User: true },
             orderBy: { createdAt: 'desc' },
             take: 100
         });
+        return logs.map(l => ({ ...l, user: l.User }));
     }
 }

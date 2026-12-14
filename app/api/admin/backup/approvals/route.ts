@@ -14,12 +14,12 @@ export async function GET(req: NextRequest) {
 
         const approvals = await BackupSchedulerService.getPendingApprovals(null);
 
-        const serializable = approvals.map(a => ({
+        const serializable = approvals.map((a: any) => ({
             ...a,
             totalSizeBytes: a.totalSizeBytes ? a.totalSizeBytes.toString() : null,
-            log: a.log ? {
-                ...a.log,
-                fileSizeBytes: a.log.fileSizeBytes ? a.log.fileSizeBytes.toString() : null,
+            log: a.BackupLog ? {
+                ...a.BackupLog,
+                fileSizeBytes: a.BackupLog.fileSizeBytes ? a.BackupLog.fileSizeBytes.toString() : null,
             } : null,
         }));
 

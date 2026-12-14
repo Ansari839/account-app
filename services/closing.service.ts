@@ -18,7 +18,7 @@ export class ClosingService {
             const balances = await tx.journalLine.groupBy({
                 by: ['accountId'],
                 where: {
-                    entry: {
+                    JournalEntry: {
                         financialYearId: yearId,
                         status: true
                     }
@@ -38,7 +38,7 @@ export class ClosingService {
                 const account = await tx.account.findUnique({ where: { id: bal.accountId } });
                 if (!account) continue;
 
-                const netBalance = (bal._sum.debit?.toNumber() || 0) - (bal._sum.credit?.toNumber() || 0);
+                const netBalance = (bal._sum?.debit?.toNumber() || 0) - (bal._sum?.credit?.toNumber() || 0);
                 if (netBalance === 0) continue;
 
                 if (account.type === AccountType.INCOME) {
@@ -96,10 +96,10 @@ export class ClosingService {
             const netProfit = (Math.abs(totalIncomeNet) - totalExpenseNet);
 
             const pnlBalance = await tx.journalLine.aggregate({
-                where: { accountId: pnlAccountId, entry: { financialYearId: yearId } },
+                where: { accountId: pnlAccountId, JournalEntry: { financialYearId: yearId } },
                 _sum: { debit: true, credit: true }
             });
-            const pnlNet = (pnlBalance._sum.debit?.toNumber() || 0) - (pnlBalance._sum.credit?.toNumber() || 0);
+            const pnlNet = (pnlBalance._sum?.debit?.toNumber() || 0) - (pnlBalance._sum?.credit?.toNumber() || 0);
 
             if (pnlNet !== 0) {
                 await JournalService.createEntry({
@@ -132,7 +132,7 @@ export class ClosingService {
             const balances = await tx.journalLine.groupBy({
                 by: ['accountId'],
                 where: {
-                    entry: {
+                    JournalEntry: {
                         financialYearId: oldYearId,
                         status: true
                     }
@@ -151,7 +151,7 @@ export class ClosingService {
 
                 const bsTypes: string[] = [AccountType.ASSET, AccountType.LIABILITY, AccountType.EQUITY];
                 if (bsTypes.includes(account.type)) {
-                    const netBalance = (bal._sum.debit?.toNumber() || 0) - (bal._sum.credit?.toNumber() || 0);
+                    const netBalance = (bal._sum?.debit?.toNumber() || 0) - (bal._sum?.credit?.toNumber() || 0);
                     if (Math.abs(netBalance) < 0.01) continue;
 
                     openingLines.push({

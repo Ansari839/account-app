@@ -92,7 +92,7 @@ export class PurchaseService {
                 reqNo: data.reqNo,
                 date: data.date,
                 remarks: data.remarks,
-                items: {
+                PurchaseRequestItem: {
                     create: data.items.map(item => ({
                         productId: item.productId,
                         variantId: item.variantId || null,
@@ -101,7 +101,7 @@ export class PurchaseService {
                     }))
                 }
             },
-            include: { items: true }
+            include: { PurchaseRequestItem: true }
         });
     }
 
@@ -111,13 +111,13 @@ export class PurchaseService {
     private static async resolveSupplier(tx: any, supplierId: string) {
         let supplier = await tx.supplier.findUnique({
             where: { id: supplierId },
-            include: { payableAccount: true }
+            include: { Account: true }
         });
 
         if (!supplier) {
             supplier = await tx.supplier.findFirst({
                 where: { payableAccountId: supplierId },
-                include: { payableAccount: true }
+                include: { Account: true }
             });
         }
         return supplier;
@@ -464,7 +464,7 @@ export class PurchaseService {
                 invoice = await tx.purchaseInvoice.findUnique({
                     where: { id: data.purchaseInvoiceId },
                     include: {
-                        Supplier: { include: { payableAccount: true } },
+                        Supplier: { include: { Account: true } },
                         items: true
                     }
                 });
@@ -473,7 +473,7 @@ export class PurchaseService {
 
             let supplier = (invoice as any)?.Supplier || (invoice as any)?.supplier || await this.resolveSupplier(tx, data.supplierId);
             if (!supplier) throw new Error("Supplier not found.");
-            if (!supplier.payableAccount) throw new Error("Supplier Payable Account not configured.");
+            if (!supplier.payableAccountId && !supplier.Account?.id) throw new Error("Supplier Payable Account not configured.");
 
             const warehouse = await tx.warehouse.findUnique({ where: { id: data.warehouseId } });
             if (!warehouse) throw new Error("Warehouse not found.");
@@ -617,7 +617,7 @@ export class PurchaseService {
                     discountType: data.discountType || null,
                     journalEntryId: journalEntry.id,
                     remarks: data.remarks,
-                    items: {
+                    PurchaseReturnItem: {
                         create: returnItemsData
                     }
                 }

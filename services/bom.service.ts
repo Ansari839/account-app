@@ -7,13 +7,13 @@ export class BOMService {
     static async create(companyId: string, data: any, txClient?: Prisma.TransactionClient) {
         const client = txClient || prisma;
         
-        return await client.bOMTemplate.create({
+        const created = await client.bOMTemplate.create({
             data: {
                 companyId,
                 name: data.name,
                 outputProductId: data.outputProductId,
                 outputQuantity: data.outputQuantity,
-                inputs: {
+                BOMInputItem: {
                     create: data.inputs.map((item: any) => ({
                         productId: item.productId,
                         quantity: item.quantity
@@ -21,45 +21,61 @@ export class BOMService {
                 }
             },
             include: {
-                inputs: {
+                BOMInputItem: {
                     include: {
-                        product: true
+                        Product: true
                     }
                 },
-                outputProduct: true
+                Product: true
             }
         });
+        return {
+            ...created,
+            outputProduct: created.Product,
+            inputs: created.BOMInputItem.map(i => ({ ...i, product: i.Product }))
+        };
     }
 
     // Get all BOM Templates for a company
     static async getAll(companyId: string) {
-        return await prisma.bOMTemplate.findMany({
+        const list = await prisma.bOMTemplate.findMany({
             where: { companyId },
             include: {
-                outputProduct: true,
-                inputs: {
+                Product: true,
+                BOMInputItem: {
                     include: {
-                        product: true
+                        Product: true
                     }
                 }
             },
             orderBy: { createdAt: 'desc' }
         });
+        return list.map(b => ({
+            ...b,
+            outputProduct: b.Product,
+            inputs: b.BOMInputItem.map(i => ({ ...i, product: i.Product }))
+        }));
     }
 
     // Get a specific BOM Template
     static async getById(companyId: string, id: string) {
-        return await prisma.bOMTemplate.findUnique({
+        const b = await prisma.bOMTemplate.findUnique({
             where: { id },
             include: {
-                outputProduct: true,
-                inputs: {
+                Product: true,
+                BOMInputItem: {
                     include: {
-                        product: true
+                        Product: true
                     }
                 }
             }
         });
+        if (!b) return null;
+        return {
+            ...b,
+            outputProduct: b.Product,
+            inputs: b.BOMInputItem.map(i => ({ ...i, product: i.Product }))
+        };
     }
 
     // Update a BOM Template
@@ -71,13 +87,13 @@ export class BOMService {
             });
 
             // Update template and recreate inputs
-            return await tx.bOMTemplate.update({
+            const updated = await tx.bOMTemplate.update({
                 where: { id },
                 data: {
                     name: data.name,
                     outputProductId: data.outputProductId,
                     outputQuantity: data.outputQuantity,
-                    inputs: {
+                    BOMInputItem: {
                         create: data.inputs.map((item: any) => ({
                             productId: item.productId,
                             quantity: item.quantity
@@ -85,14 +101,19 @@ export class BOMService {
                     }
                 },
                 include: {
-                    outputProduct: true,
-                    inputs: {
+                    Product: true,
+                    BOMInputItem: {
                         include: {
-                            product: true
+                            Product: true
                         }
                     }
                 }
             });
+            return {
+                ...updated,
+                outputProduct: updated.Product,
+                inputs: updated.BOMInputItem.map(i => ({ ...i, product: i.Product }))
+            };
         });
     }
 

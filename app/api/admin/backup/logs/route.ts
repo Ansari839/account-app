@@ -18,12 +18,12 @@ export async function GET(req: NextRequest) {
         const logs = await BackupSchedulerService.getLogs({ companyId, scheduleId, limit });
 
         // Convert BigInt to string for JSON serialization
-        const serializable = logs.map(l => ({
+        const serializable = logs.map((l: any) => ({
             ...l,
             fileSizeBytes: l.fileSizeBytes ? l.fileSizeBytes.toString() : null,
-            approval: l.approval ? {
-                ...l.approval,
-                totalSizeBytes: l.approval.totalSizeBytes ? l.approval.totalSizeBytes.toString() : null,
+            approval: l.BackupApproval ? {
+                ...l.BackupApproval,
+                totalSizeBytes: l.BackupApproval.totalSizeBytes ? l.BackupApproval.totalSizeBytes.toString() : null,
             } : null,
         }));
 

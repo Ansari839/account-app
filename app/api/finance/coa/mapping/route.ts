@@ -12,7 +12,7 @@ export async function GET(request: NextRequest) {
         const mappings = await prisma.systemAccountMapping.findMany({
             where: { companyId },
             include: {
-                account: {
+                Account: {
                     select: { id: true, code: true, name: true, type: true }
                 }
             }
@@ -23,7 +23,7 @@ export async function GET(request: NextRequest) {
             accountId: string;
             account: { id: string; code: string; name: string; type: string }
         }>>((acc, m) => {
-            acc[m.key] = { accountId: m.accountId, account: m.account };
+            acc[m.key] = { accountId: m.accountId, account: m.Account };
             return acc;
         }, {});
 
@@ -61,11 +61,11 @@ export async function POST(request: NextRequest) {
             update: { accountId },
             create: { companyId, key, accountId },
             include: {
-                account: { select: { id: true, code: true, name: true, type: true } }
+                Account: { select: { id: true, code: true, name: true, type: true } }
             }
         });
 
-        return NextResponse.json({ success: true, data: mapping });
+        return NextResponse.json({ success: true, data: { ...mapping, account: mapping.Account } });
 
     } catch (error: any) {
         return NextResponse.json({ success: false, error: error.message }, { status: 500 });

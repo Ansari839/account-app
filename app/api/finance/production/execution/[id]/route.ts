@@ -830,13 +830,15 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
                 debitAccount = defInv?.id;
             }
 
-            const lines = [];
-            lines.push({
-                accountId: debitAccount,
-                debit: totalOutputCost,
-                credit: 0,
-                narration: `Produced ${outputQuantity} of ${outputProduct?.name} [Batch ${batchNo}${specSummary}]`
-            });
+            const lines: Array<{ accountId: string; debit: number; credit: number; narration: string }> = [];
+            if (debitAccount) {
+                lines.push({
+                    accountId: debitAccount,
+                    debit: totalOutputCost,
+                    credit: 0,
+                    narration: `Produced ${outputQuantity} of ${outputProduct?.name} [Batch ${batchNo}${specSummary}]`
+                });
+            }
 
             for (const input of (inputs || [])) {
                 const inputCost = Number(input.quantity) * Number(input.costRate);

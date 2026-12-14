@@ -9,8 +9,8 @@ export class BackupSchedulerService {
         return prisma.backupSchedule.findMany({
             where: companyId ? { companyId } : { companyId: null },
             include: {
-                company: { select: { name: true } },
-                _count: { select: { logs: true } }
+                Company: { select: { name: true } },
+                _count: { select: { BackupLog: true } }
             },
             orderBy: { createdAt: 'desc' }
         });
@@ -19,7 +19,7 @@ export class BackupSchedulerService {
     static async getScheduleById(id: string) {
         return prisma.backupSchedule.findUnique({
             where: { id },
-            include: { company: { select: { id: true, name: true } } }
+            include: { Company: { select: { id: true, name: true } } }
         });
     }
 
@@ -58,7 +58,7 @@ export class BackupSchedulerService {
     static async getAllActiveSchedules() {
         return prisma.backupSchedule.findMany({
             where: { isActive: true },
-            include: { company: { select: { id: true, name: true } } }
+            include: { Company: { select: { id: true, name: true } } }
         });
     }
 
@@ -72,7 +72,7 @@ export class BackupSchedulerService {
             },
             orderBy: { createdAt: 'desc' },
             take: options.limit ?? 50,
-            include: { approval: true }
+            include: { BackupApproval: true }
         });
     }
 
@@ -141,8 +141,8 @@ export class BackupSchedulerService {
                 ...(companyId !== undefined ? { companyId: companyId ?? null } : {})
             },
             include: {
-                schedule: { include: { company: { select: { name: true } } } },
-                log: true
+                BackupSchedule: { include: { Company: { select: { name: true } } } },
+                BackupLog: true
             },
             orderBy: { requestedAt: 'desc' }
         });

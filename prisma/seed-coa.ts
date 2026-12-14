@@ -142,7 +142,7 @@ async function main() {
         update: {
             passwordHash,
             mustChangePass: false,
-            company: { connect: { id: company.id } }
+            Company: { connect: { id: company.id } }
         },
         create: {
             email: 'admin@antigravity.erp',
@@ -150,7 +150,7 @@ async function main() {
             fullName: 'Antigravity Admin',
             isActive: true,
             mustChangePass: false,
-            company: { connect: { id: company.id } },
+            Company: { connect: { id: company.id } },
         }
     });
 

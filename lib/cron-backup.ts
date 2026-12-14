@@ -184,14 +184,14 @@ export async function executeRotation(approvalId: string) {
 
     const approval = await prisma.backupApproval.findUnique({
         where: { id: approvalId },
-        include: { schedule: true },
+        include: { BackupSchedule: true },
     });
 
     if (!approval || approval.status !== ApprovalStatus.PENDING) {
         throw new Error('Approval not found or already resolved');
     }
 
-    const schedule = approval.schedule;
+    const schedule = approval.BackupSchedule;
     const companyIds = schedule.companyId
         ? [await getCompanyById(schedule.companyId)].filter(Boolean) as { id: string; name: string }[]
         : await getAllCompanies();
