@@ -20,19 +20,19 @@ async function resolveCustomerId(companyId: string, id: string) {
 
     // It IS an account. Check for existing linked Customer.
     let customer = await prisma.customer.findFirst({
-        where: { receivableAccountId: account.id }
+        where: { companyId, receivableAccountId: account.id }
     });
 
     if (!customer) {
         // Check generic by name
         customer = await prisma.customer.findFirst({
-            where: { name: `Cash Customer - ${account.name}` }
+            where: { companyId, name: `Cash Customer - ${account.name}` }
         });
 
         if (!customer) {
             // Auto-Create
             const lastCustomer = await prisma.customer.findFirst({
-                where: { code: { startsWith: 'CUST-' } },
+                where: { companyId, code: { startsWith: 'CUST-' } },
                 orderBy: { code: 'desc' }
             });
             let nextSeq = 1;

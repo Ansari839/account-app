@@ -22,10 +22,10 @@ export default function ReportPrintFooter({
     });
 
     return (
-        <footer className={`report-print-footer mt-10 pt-4 border-t border-slate-300 text-slate-800 ${className}`}>
+        <footer className={`report-print-footer mt-8 pt-4 print:mt-5 print:pt-3 border-t border-slate-300 text-slate-800 break-inside-avoid ${className}`}>
             {/* Signature Block */}
             {showSignatures && (
-                <div className="grid grid-cols-3 gap-6 pt-10 pb-4 text-center text-xs">
+                <div className="grid grid-cols-3 gap-6 pt-8 pb-3 print:pt-6 print:pb-2 text-center text-xs">
                     <div>
                         <div className="border-t border-slate-400 mx-3 pt-1.5 font-bold text-slate-700 uppercase tracking-wider text-[11px]">
                             Prepared By

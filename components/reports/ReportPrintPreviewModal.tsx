@@ -61,7 +61,7 @@ export default function ReportPrintPreviewModal({
     const isLandscape = orientation === "landscape";
 
     return (
-        <div className="fixed inset-0 z-[9999] bg-slate-950/85 backdrop-blur-md overflow-y-auto flex flex-col items-center p-3 sm:p-6 print:p-0 print:bg-white print:static print:z-auto print:overflow-visible animate-in fade-in duration-200">
+        <div className="fixed inset-0 z-[9999] bg-slate-950/85 backdrop-blur-md overflow-y-auto flex flex-col items-center p-3 sm:p-6 print:p-0 print:!bg-white print:static print:z-auto print:overflow-visible animate-in fade-in duration-200">
             {/* Top Floating Control Bar - SCREEN ONLY */}
             <header className="sticky top-0 z-50 w-full max-w-4xl bg-slate-900/95 border border-slate-700/80 shadow-2xl rounded-2xl px-5 py-3.5 mb-5 flex flex-wrap items-center justify-between gap-3 text-white print:hidden">
                 <div className="flex items-center gap-3">
@@ -104,14 +104,15 @@ export default function ReportPrintPreviewModal({
 
             {/* A4 Paper Sheet Container */}
             <div
-                className={`w-full bg-white text-slate-900 shadow-2xl rounded-sm transition-all print:shadow-none print:rounded-none print:w-full print:max-w-none print:min-h-0 print:p-0 print:m-0 ${
+                className={`light w-full bg-white text-slate-900 shadow-2xl rounded-sm transition-all print:shadow-none print:rounded-none print:w-full print:max-w-none print:min-h-0 print:p-0 print:m-0 ${
                     isLandscape
                         ? "max-w-[297mm] min-h-[210mm] p-6 sm:p-10"
-                        : "max-w-[210mm] min-h-[297mm] p-6 sm:p-12"
+                        : "max-w-[210mm] min-h-[297mm] p-5 sm:p-8"
                 }`}
                 style={{
                     backgroundColor: "#ffffff",
-                    color: "#0f172a"
+                    color: "#0f172a",
+                    colorScheme: "light"
                 }}
             >
                 {/* Official Letterhead Header */}

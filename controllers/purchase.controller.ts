@@ -6,6 +6,35 @@ import { AccountType } from '@prisma/client';
 
 export class PurchaseController {
     /**
+     * Build a concise, informative narration from purchase invoice items, taxes, and notes.
+     */
+    private static buildPurchaseInvoiceNarration(
+        invoiceNo: string,
+        itemParts: Array<{ name: string; qty: number; rate: number; unit?: string | null }>,
+        taxNames: string[],
+        notes?: string | null,
+        supplierName?: string | null
+    ): string {
+        const shown = itemParts.slice(0, 3).map(it => {
+            const qtyStr = Number(it.qty).toLocaleString('en-US', { maximumFractionDigits: 4 });
+            const rateStr = Number(it.rate).toLocaleString('en-US', { maximumFractionDigits: 4 });
+            const unitPart = it.unit ? ` ${it.unit}` : '';
+            return `${it.name} (${qtyStr}${unitPart} @ ${rateStr})`;
+        });
+        if (itemParts.length > 3) {
+            shown.push(`+${itemParts.length - 3} more`);
+        }
+        const itemsText = shown.length > 0 ? shown.join(', ') : 'Items';
+        const taxText = taxNames.length > 0 ? ` + ${taxNames.join(', ')}` : '';
+        const cleanNotes = typeof notes === 'string' ? notes.trim() : '';
+        const notesText = cleanNotes ? ` | ${cleanNotes}` : '';
+        const header = supplierName
+            ? `Purchase Inv #${invoiceNo} (${supplierName})`
+            : `Purchase Inv #${invoiceNo}`;
+        return `${header} — ${itemsText}${taxText}${notesText}`;
+    }
+
+    /**
      * Helper to find a default account by name and type
      */
     private static async findDefaultAccount(companyId: string, name: string, type: AccountType) {
@@ -156,12 +185,12 @@ export class PurchaseController {
                         const account = await prisma.account.findUnique({ where: { id: supplierId } });
                         if (account) {
                             let supplier = await prisma.supplier.findFirst({
-                                where: { payableAccountId: account.id }
+                                where: { companyId, payableAccountId: account.id }
                             });
 
                             if (!supplier) {
                                 const lastSupplier = await prisma.supplier.findFirst({
-                                    where: { code: { startsWith: 'SUP-' } },
+                                    where: { companyId, code: { startsWith: 'SUP-' } },
                                     orderBy: { code: 'desc' }
                                 });
                                 let nextSupSeq = 1;
@@ -373,12 +402,12 @@ export class PurchaseController {
                         const account = await prisma.account.findUnique({ where: { id: supplierId } });
                         if (account) {
                             let supplier = await prisma.supplier.findFirst({
-                                where: { payableAccountId: account.id }
+                                where: { companyId, payableAccountId: account.id }
                             });
 
                             if (!supplier) {
                                 const lastSupplier = await prisma.supplier.findFirst({
-                                    where: { code: { startsWith: 'SUP-' } },
+                                    where: { companyId, code: { startsWith: 'SUP-' } },
                                     orderBy: { code: 'desc' }
                                 });
                                 let nextSupSeq = 1;
@@ -826,13 +855,13 @@ export class PurchaseController {
                 const account = await tx.account.findUnique({ where: { id: supplierId } });
                 if (account) {
                     let supplier = await tx.supplier.findFirst({
-                        where: { payableAccountId: account.id }
+                        where: { companyId, payableAccountId: account.id }
                     });
 
                     if (!supplier) {
                         // Try to find generic supplier first to avoid creating duplicates
                         supplier = await tx.supplier.findFirst({
-                            where: { name: account.name }
+                            where: { companyId, name: account.name }
                         });
 
                         if (!supplier) {
@@ -844,7 +873,7 @@ export class PurchaseController {
 
                             try {
                                 const lastSupplier = await tx.supplier.findFirst({
-                                    where: { code: { startsWith: 'SUP-' } },
+                                    where: { companyId, code: { startsWith: 'SUP-' } },
                                     orderBy: { code: 'desc' }
                                 });
                                 let nextSupSeq = 1;
@@ -1149,6 +1178,38 @@ export class PurchaseController {
 
                 const journalNo = `JV-${txInvoiceNo}`;
 
+                const productIds = Array.from(new Set(items.map((i: any) => i.productId).filter(Boolean)));
+                const unitIds = Array.from(new Set(items.map((i: any) => i.unitId).filter(Boolean)));
+                const [prodRows, unitRows] = await Promise.all([
+                    productIds.length > 0 ? tx.product.findMany({ where: { id: { in: productIds } }, select: { id: true, name: true } }) : [],
+                    unitIds.length > 0 ? tx.unit.findMany({ where: { id: { in: unitIds } }, select: { id: true, code: true, name: true } }) : [],
+                ]);
+                const prodNameMap = new Map<string, string>(prodRows.map((p: any) => [p.id, p.name]));
+                const unitLabelMap = new Map<string, string>(unitRows.map((u: any) => [u.id, u.code || u.name]));
+
+                const narrationItems = items.map((i: any) => ({
+                    name: prodNameMap.get(i.productId) || 'Item',
+                    qty: Number(i.qty || 0),
+                    rate: Number(i.rate || 0),
+                    unit: i.unitId ? unitLabelMap.get(i.unitId) : null
+                }));
+                const appliedTaxNames = calculatedTaxes
+                    .filter((t: any) => Number(t.taxAmount || 0) > 0 && t.taxName)
+                    .map((t: any) => t.taxName);
+                const payableNarration = PurchaseController.buildPurchaseInvoiceNarration(
+                    txInvoiceNo,
+                    narrationItems,
+                    appliedTaxNames,
+                    body.notes
+                );
+                const entryNarration = PurchaseController.buildPurchaseInvoiceNarration(
+                    txInvoiceNo,
+                    narrationItems,
+                    appliedTaxNames,
+                    body.notes,
+                    supplier.name
+                );
+
                 // Group items by their purchase account
                 const lines = [];
                 // Credit Supplier (Payable) with grand total
@@ -1156,7 +1217,7 @@ export class PurchaseController {
                     accountId: supplier.payableAccountId,
                     credit: grandTotal,
                     debit: 0,
-                    narration: `Purchase Invoice ${txInvoiceNo} - Total payable to ${supplier.name}`
+                    narration: payableNarration
                 });
 
                 // Credit Purchase Discount if applicable
@@ -1421,7 +1482,7 @@ export class PurchaseController {
                         date: new Date(date),
                         type: 'PURCHASE',
                         reference: txInvoiceNo,
-                        narration: `Purchase Invoice ${txInvoiceNo} for ${supplier.name} ${poId ? 'against PO' : ''}`,
+                        narration: `${entryNarration}${poId ? ' [PO]' : ''}`,
                         lines: { create: lines },
                         PurchaseInvoice: { connect: { id: invoice.id } }
                     }

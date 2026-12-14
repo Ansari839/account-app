@@ -208,7 +208,7 @@ export default function ReportViewer() {
         }
     };
 
-    const renderReportContent = () => {
+    const renderReportContent = (isPrintView = false) => {
         if (loading) return (
             <div className="p-32 flex flex-col items-center justify-center">
                 <div className="relative w-16 h-16 mb-6">
@@ -244,18 +244,77 @@ export default function ReportViewer() {
             </div>
         );
 
+        const fmtAmt = (val: any) => Number(val || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
         // --- TRIAL BALANCE ---
         if (reportPath === 'trial-balance') {
             const rowWithIds = data.map((r: any, i: number) => ({ ...r, id: `tb-${i}` }));
+            const totalDebit = rowWithIds.reduce((s: number, r: any) => s + Number(r.debit || 0), 0);
+            const totalCredit = rowWithIds.reduce((s: number, r: any) => s + Number(r.credit || 0), 0);
+
+            if (isPrintView) {
+                return (
+                    <div className="space-y-4 text-slate-900 bg-white">
+                        <div className="grid grid-cols-3 gap-3 p-3 bg-slate-50 border border-slate-300 rounded-lg text-slate-900">
+                            <div>
+                                <p className="text-[9px] uppercase font-bold tracking-wider text-slate-500">Total Accounts</p>
+                                <p className="text-sm font-black font-mono mt-0.5">{rowWithIds.length}</p>
+                            </div>
+                            <div className="text-right">
+                                <p className="text-[9px] uppercase font-bold tracking-wider text-slate-500">Total Debit</p>
+                                <p className="text-sm font-black font-mono text-indigo-700 mt-0.5">{fmtAmt(totalDebit)}</p>
+                            </div>
+                            <div className="text-right">
+                                <p className="text-[9px] uppercase font-bold tracking-wider text-slate-500">Total Credit</p>
+                                <p className="text-sm font-black font-mono text-slate-900 mt-0.5">{fmtAmt(totalCredit)}</p>
+                            </div>
+                        </div>
+                        <table className="w-full border-collapse border border-slate-300 text-[9.5px] text-slate-900 bg-white">
+                            <thead>
+                                <tr className="bg-slate-100 border-b border-slate-300 text-slate-700">
+                                    <th className="px-2 py-1.5 text-left font-bold uppercase tracking-wider w-[1%] whitespace-nowrap border-r border-slate-200">Code</th>
+                                    <th className="px-2 py-1.5 text-left font-bold uppercase tracking-wider border-r border-slate-200">Account Name</th>
+                                    <th className="px-2 py-1.5 text-left font-bold uppercase tracking-wider w-[1%] whitespace-nowrap border-r border-slate-200">Type</th>
+                                    <th className="px-2 py-1.5 text-right font-bold uppercase tracking-wider w-[1%] whitespace-nowrap border-r border-slate-200">Debit</th>
+                                    <th className="px-2 py-1.5 text-right font-bold uppercase tracking-wider w-[1%] whitespace-nowrap">Credit</th>
+                                </tr>
+                            </thead>
+                            <tbody className="divide-y divide-slate-200">
+                                {rowWithIds.map((row: any) => (
+                                    <tr key={row.id} className="break-inside-avoid bg-white">
+                                        <td className="px-2 py-1.5 font-mono whitespace-nowrap text-slate-600 border-r border-slate-200">{row.accountCode}</td>
+                                        <td className="px-2 py-1.5 font-semibold text-slate-900 border-r border-slate-200">{row.accountName}</td>
+                                        <td className="px-2 py-1.5 whitespace-nowrap border-r border-slate-200">
+                                            <span className="text-[8px] uppercase font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-300">{row.type}</span>
+                                        </td>
+                                        <td className="px-2 py-1.5 text-right font-mono font-semibold whitespace-nowrap text-indigo-700 border-r border-slate-200">
+                                            {Number(row.debit) > 0 ? fmtAmt(row.debit) : '-'}
+                                        </td>
+                                        <td className="px-2 py-1.5 text-right font-mono font-semibold whitespace-nowrap text-slate-800">
+                                            {Number(row.credit) > 0 ? fmtAmt(row.credit) : '-'}
+                                        </td>
+                                    </tr>
+                                ))}
+                                <tr className="bg-slate-100 border-t-2 border-slate-400 font-bold text-slate-900 break-inside-avoid">
+                                    <td colSpan={3} className="px-2 py-2 text-right uppercase tracking-wider text-[9px] border-r border-slate-200">Total</td>
+                                    <td className="px-2 py-2 text-right font-mono font-black whitespace-nowrap text-indigo-800 border-r border-slate-200">{fmtAmt(totalDebit)}</td>
+                                    <td className="px-2 py-2 text-right font-mono font-black whitespace-nowrap text-slate-950">{fmtAmt(totalCredit)}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                );
+            }
+
             const columns: Column<any>[] = [
                 { header: 'Code', accessor: (row: any) => <span className="font-mono text-slate-500">{row.accountCode}</span> },
                 { header: 'Account Name', accessor: (row: any) => <span className="font-bold">{row.accountName}</span> },
                 { header: 'Type', accessor: (row: any) => <span className="text-[10px] uppercase font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 px-2 py-1 rounded-full">{row.type}</span> },
-                { header: 'Debit', accessor: (row: any) => row.debit > 0 ? <span className="font-mono font-bold text-indigo-600 dark:text-indigo-400">{Number(row.debit).toLocaleString(undefined, { minimumFractionDigits: 2 })}</span> : '-' },
-                { header: 'Credit', accessor: (row: any) => row.credit > 0 ? <span className="font-mono font-bold text-slate-700 dark:text-slate-300">{Number(row.credit).toLocaleString(undefined, { minimumFractionDigits: 2 })}</span> : '-' },
+                { header: 'Debit', accessor: (row: any) => row.debit > 0 ? <span className="font-mono font-bold text-indigo-600 dark:text-indigo-400 block text-right">{fmtAmt(row.debit)}</span> : <span className="block text-right text-slate-400">-</span> },
+                { header: 'Credit', accessor: (row: any) => row.credit > 0 ? <span className="font-mono font-bold text-slate-700 dark:text-slate-300 block text-right">{fmtAmt(row.credit)}</span> : <span className="block text-right text-slate-400">-</span> },
             ];
             return (
-                <div className="bg-white dark:bg-slate-900 rounded-[2rem] border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+                <div className="bg-white dark:bg-slate-900 rounded-[2rem] border border-slate-200 dark:border-slate-800 shadow-sm p-4 overflow-hidden">
                     <DataTable data={rowWithIds} columns={columns} />
                 </div>
             );
@@ -265,12 +324,60 @@ export default function ReportViewer() {
         if (reportPath === 'cash-flow') {
             const inflows = (data.inflows || []).map((r: any, i: number) => ({ ...r, id: `in-${i}` }));
             const outflows = (data.outflows || []).map((r: any, i: number) => ({ ...r, id: `out-${i}` }));
+            const totalInflows = inflows.reduce((s: number, x: any) => s + Number(x.amount), 0);
+            const totalOutflows = outflows.reduce((s: number, x: any) => s + Number(x.amount), 0);
+
+            if (isPrintView) {
+                const renderCfTable = (title: string, list: any[], total: number, accent: string) => (
+                    <div className="space-y-2 break-inside-avoid">
+                        <h3 className={`text-xs font-black uppercase tracking-wider ${accent}`}>{title}</h3>
+                        <table className="w-full border-collapse border border-slate-300 text-[9.5px] text-slate-900 bg-white">
+                            <thead>
+                                <tr className="bg-slate-100 border-b border-slate-300 text-slate-700">
+                                    <th className="px-2 py-1.5 text-left font-bold uppercase w-[1%] whitespace-nowrap border-r border-slate-200">Date</th>
+                                    <th className="px-2 py-1.5 text-left font-bold uppercase w-[1%] whitespace-nowrap border-r border-slate-200">Ref</th>
+                                    <th className="px-2 py-1.5 text-left font-bold uppercase border-r border-slate-200">Category</th>
+                                    <th className="px-2 py-1.5 text-right font-bold uppercase w-[1%] whitespace-nowrap">Amount</th>
+                                </tr>
+                            </thead>
+                            <tbody className="divide-y divide-slate-200">
+                                {list.length === 0 ? (
+                                    <tr><td colSpan={4} className="px-2 py-3 text-center text-slate-400">No records</td></tr>
+                                ) : list.map((r: any) => (
+                                    <tr key={r.id} className="bg-white">
+                                        <td className="px-2 py-1 font-mono whitespace-nowrap border-r border-slate-200">{new Date(r.date).toLocaleDateString('en-GB')}</td>
+                                        <td className="px-2 py-1 font-mono whitespace-nowrap border-r border-slate-200">{r.ref || '-'}</td>
+                                        <td className="px-2 py-1 border-r border-slate-200">{r.category}</td>
+                                        <td className="px-2 py-1 text-right font-mono font-semibold whitespace-nowrap">{fmtAmt(r.amount)}</td>
+                                    </tr>
+                                ))}
+                                <tr className="bg-slate-100 border-t-2 border-slate-400 font-bold">
+                                    <td colSpan={3} className="px-2 py-1.5 text-right uppercase text-[9px] border-r border-slate-200">Total</td>
+                                    <td className="px-2 py-1.5 text-right font-mono font-black whitespace-nowrap">{fmtAmt(total)}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                );
+                return (
+                    <div className="space-y-4 text-slate-900 bg-white">
+                        <div className="grid grid-cols-2 gap-4">
+                            {renderCfTable('Inflows (Cash In)', inflows, totalInflows, 'text-emerald-700')}
+                            {renderCfTable('Outflows (Cash Out)', outflows, totalOutflows, 'text-rose-700')}
+                        </div>
+                        <div className="p-3 bg-slate-100 border border-slate-400 rounded-lg flex justify-between items-center text-slate-950">
+                            <span className="text-xs font-black uppercase tracking-wider">Net Cash Flow</span>
+                            <span className="text-base font-black font-mono">{fmtAmt(data.netCashFlow)}</span>
+                        </div>
+                    </div>
+                );
+            }
 
             const columns: Column<any>[] = [
                 { header: 'Date', accessor: (r: any) => new Date(r.date).toLocaleDateString() },
                 { header: 'Ref', accessor: (r: any) => <span className="font-mono">{r.ref || '-'}</span> },
                 { header: 'Category', accessor: (r: any) => r.category },
-                { header: 'Amount', accessor: (r: any) => <span className="font-mono">{Number(r.amount).toLocaleString(undefined, { minimumFractionDigits: 2 })}</span> },
+                { header: 'Amount', accessor: (r: any) => <span className="font-mono block text-right">{fmtAmt(r.amount)}</span> },
             ];
 
             return (
@@ -280,12 +387,12 @@ export default function ReportViewer() {
                             <TrendingUp className="text-emerald-500" />
                             <h3 className="text-lg font-black text-emerald-500 uppercase tracking-tight">Inflows (Cash In)</h3>
                         </div>
-                        <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
+                        <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm p-4">
                             <DataTable data={inflows} columns={columns} />
                         </div>
                         <div className="p-6 bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-200 dark:border-emerald-900/50 rounded-2xl flex justify-between font-black text-emerald-700 dark:text-emerald-400">
                             <span>Total Inflows</span>
-                            <span className="font-mono">{inflows.reduce((s: number, x: any) => s + Number(x.amount), 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
+                            <span className="font-mono">{fmtAmt(totalInflows)}</span>
                         </div>
                     </div>
                     <div className="space-y-4">
@@ -293,22 +400,22 @@ export default function ReportViewer() {
                             <TrendingDown className="text-rose-500" />
                             <h3 className="text-lg font-black text-rose-500 uppercase tracking-tight">Outflows (Cash Out)</h3>
                         </div>
-                        <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
+                        <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm p-4">
                             <DataTable data={outflows} columns={columns} />
                         </div>
                         <div className="p-6 bg-rose-50 dark:bg-rose-900/20 border border-rose-200 dark:border-rose-900/50 rounded-2xl flex justify-between font-black text-rose-700 dark:text-rose-400">
                             <span>Total Outflows</span>
-                            <span className="font-mono">{outflows.reduce((s: number, x: any) => s + Number(x.amount), 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
+                            <span className="font-mono">{fmtAmt(totalOutflows)}</span>
                         </div>
                     </div>
-                    <div className="md:col-span-2 p-6 sm:p-8 bg-slate-950 dark:bg-slate-950 print:bg-slate-100 print:text-black rounded-3xl flex justify-between items-center shadow-2xl print:shadow-none relative overflow-hidden border border-slate-800 print:border-slate-300">
-                        <div className="absolute inset-0 bg-indigo-500/10 rounded-full blur-3xl scale-150 pointer-events-none print:hidden"></div>
-                        <span className="text-2xl font-bold text-slate-300 print:text-slate-700 relative z-10">Net Cash Flow</span>
+                    <div className="md:col-span-2 p-6 sm:p-8 bg-slate-950 dark:bg-slate-950 rounded-3xl flex justify-between items-center shadow-2xl relative overflow-hidden border border-slate-800">
+                        <div className="absolute inset-0 bg-indigo-500/10 rounded-full blur-3xl scale-150 pointer-events-none"></div>
+                        <span className="text-2xl font-bold text-slate-300 relative z-10">Net Cash Flow</span>
                         <span className={cn(
-                            "text-4xl sm:text-5xl font-black relative z-10 font-mono tracking-tight print:text-slate-950",
+                            "text-4xl sm:text-5xl font-black relative z-10 font-mono tracking-tight",
                             Number(data.netCashFlow) >= 0 ? "text-emerald-400" : "text-rose-400"
                         )}>
-                            {Number(data.netCashFlow || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}
+                            {fmtAmt(data.netCashFlow)}
                         </span>
                     </div>
                 </div>
@@ -323,52 +430,96 @@ export default function ReportViewer() {
             const incomeWithIds = income.map((r: any, i: number) => ({ ...r, id: `inc-${i}` }));
             const expenseWithIds = expense.map((r: any, i: number) => ({ ...r, id: `exp-${i}` }));
 
+            if (isPrintView) {
+                const renderPlTable = (title: string, list: any[], total: any, accent: string) => (
+                    <div className="space-y-2 break-inside-avoid">
+                        <h3 className={`text-xs font-black uppercase tracking-wider ${accent}`}>{title}</h3>
+                        <table className="w-full border-collapse border border-slate-300 text-[9.5px] text-slate-900 bg-white">
+                            <thead>
+                                <tr className="bg-slate-100 border-b border-slate-300 text-slate-700">
+                                    <th className="px-2 py-1.5 text-left font-bold uppercase border-r border-slate-200">Account</th>
+                                    <th className="px-2 py-1.5 text-right font-bold uppercase w-[1%] whitespace-nowrap">Amount</th>
+                                </tr>
+                            </thead>
+                            <tbody className="divide-y divide-slate-200">
+                                {list.length === 0 ? (
+                                    <tr><td colSpan={2} className="px-2 py-3 text-center text-slate-400">No records</td></tr>
+                                ) : list.map((r: any) => (
+                                    <tr key={r.id} className="bg-white">
+                                        <td className="px-2 py-1.5 font-semibold border-r border-slate-200">{r.name}</td>
+                                        <td className="px-2 py-1.5 text-right font-mono font-semibold whitespace-nowrap">{fmtAmt(r.amount)}</td>
+                                    </tr>
+                                ))}
+                                <tr className="bg-slate-100 border-t-2 border-slate-400 font-bold">
+                                    <td className="px-2 py-1.5 text-right uppercase text-[9px] border-r border-slate-200">Total {title}</td>
+                                    <td className="px-2 py-1.5 text-right font-mono font-black whitespace-nowrap">{fmtAmt(total)}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                );
+                return (
+                    <div className="space-y-4 text-slate-900 bg-white">
+                        <div className="grid grid-cols-2 gap-4">
+                            {renderPlTable('Income', incomeWithIds, data.totalIncome, 'text-emerald-700')}
+                            {renderPlTable('Expenses', expenseWithIds, data.totalExpense, 'text-rose-700')}
+                        </div>
+                        <div className="p-3 bg-slate-100 border border-slate-400 rounded-lg flex justify-between items-center text-slate-950">
+                            <span className="text-xs font-black uppercase tracking-wider">Net Profit / (Loss)</span>
+                            <span className={`text-base font-black font-mono ${Number(data.netProfit) >= 0 ? 'text-emerald-700' : 'text-rose-700'}`}>
+                                {fmtAmt(data.netProfit)}
+                            </span>
+                        </div>
+                    </div>
+                );
+            }
+
             return (
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                     <div className="space-y-4">
                         <h3 className="text-lg font-black text-emerald-500 uppercase tracking-tight flex items-center gap-2">
                             <TrendingUp /> Income
                         </h3>
-                        <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
+                        <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm p-4">
                             <DataTable
                                 data={incomeWithIds}
                                 columns={[
                                     { header: 'Account', accessor: (r: any) => <span className="font-bold">{r.name}</span> },
-                                    { header: 'Amount', accessor: (r: any) => <span className="font-mono">{Number(r.amount).toLocaleString(undefined, { minimumFractionDigits: 2 })}</span> }
+                                    { header: 'Amount', accessor: (r: any) => <span className="font-mono block text-right">{fmtAmt(r.amount)}</span> }
                                 ]}
                             />
                         </div>
                         <div className="p-6 bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-200 dark:border-emerald-900/50 rounded-2xl flex justify-between font-black text-emerald-700 dark:text-emerald-400">
                             <span>Total Income</span>
-                            <span className="font-mono">{Number(data.totalIncome || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
+                            <span className="font-mono">{fmtAmt(data.totalIncome)}</span>
                         </div>
                     </div>
                     <div className="space-y-4">
                         <h3 className="text-lg font-black text-rose-500 uppercase tracking-tight flex items-center gap-2">
                             <TrendingDown /> Expenses
                         </h3>
-                        <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
+                        <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm p-4">
                             <DataTable
                                 data={expenseWithIds}
                                 columns={[
                                     { header: 'Account', accessor: (r: any) => <span className="font-bold">{r.name}</span> },
-                                    { header: 'Amount', accessor: (r: any) => <span className="font-mono">{Number(r.amount).toLocaleString(undefined, { minimumFractionDigits: 2 })}</span> }
+                                    { header: 'Amount', accessor: (r: any) => <span className="font-mono block text-right">{fmtAmt(r.amount)}</span> }
                                 ]}
                             />
                         </div>
                         <div className="p-6 bg-rose-50 dark:bg-rose-900/20 border border-rose-200 dark:border-rose-900/50 rounded-2xl flex justify-between font-black text-rose-700 dark:text-rose-400">
                             <span>Total Expense</span>
-                            <span className="font-mono">{Number(data.totalExpense || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
+                            <span className="font-mono">{fmtAmt(data.totalExpense)}</span>
                         </div>
                     </div>
-                    <div className="md:col-span-2 p-6 sm:p-8 bg-slate-950 dark:bg-slate-950 print:bg-slate-100 print:text-black rounded-3xl flex justify-between items-center shadow-2xl print:shadow-none relative overflow-hidden border border-slate-800 print:border-slate-300">
-                        <div className="absolute inset-0 bg-indigo-500/10 rounded-full blur-3xl scale-150 pointer-events-none print:hidden"></div>
-                        <span className="text-2xl font-bold text-slate-300 print:text-slate-700 relative z-10">Net Profit / (Loss)</span>
+                    <div className="md:col-span-2 p-6 sm:p-8 bg-slate-950 dark:bg-slate-950 rounded-3xl flex justify-between items-center shadow-2xl relative overflow-hidden border border-slate-800">
+                        <div className="absolute inset-0 bg-indigo-500/10 rounded-full blur-3xl scale-150 pointer-events-none"></div>
+                        <span className="text-2xl font-bold text-slate-300 relative z-10">Net Profit / (Loss)</span>
                         <span className={cn(
-                            "text-4xl sm:text-5xl font-black relative z-10 font-mono tracking-tight print:text-slate-950",
+                            "text-4xl sm:text-5xl font-black relative z-10 font-mono tracking-tight",
                             Number(data.netProfit) >= 0 ? "text-emerald-400" : "text-rose-400"
                         )}>
-                            {Number(data.netProfit || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}
+                            {fmtAmt(data.netProfit)}
                         </span>
                     </div>
                 </div>
@@ -384,6 +535,58 @@ export default function ReportViewer() {
             const totalAssets = Number(data.totalAssets || 0);
             const totalLiabilities = Number(data.totalLiabilities || 0);
             const totalEquity = Number(data.totalEquity || 0);
+
+            if (isPrintView) {
+                const renderPrintBsGroup = (group: any, idx: number) => (
+                    <div key={idx} className="mb-3 break-inside-avoid">
+                        <table className="w-full border-collapse border border-slate-300 text-[9.5px] text-slate-900 bg-white">
+                            <thead>
+                                <tr className="bg-slate-100 border-b border-slate-300 text-slate-700">
+                                    <th className="px-2 py-1.5 text-left font-bold uppercase tracking-wider border-r border-slate-200">{group.name}</th>
+                                    <th className="px-2 py-1.5 text-right font-bold uppercase tracking-wider w-[1%] whitespace-nowrap">Amount</th>
+                                </tr>
+                            </thead>
+                            <tbody className="divide-y divide-slate-200">
+                                {(group.items || []).map((r: any, i: number) => (
+                                    <tr key={i} className="bg-white">
+                                        <td className="px-2 py-1 font-medium border-r border-slate-200">{r.name}</td>
+                                        <td className="px-2 py-1 text-right font-mono font-semibold whitespace-nowrap">{fmtAmt(r.amount)}</td>
+                                    </tr>
+                                ))}
+                                <tr className="bg-slate-50 border-t border-slate-300 font-bold">
+                                    <td className="px-2 py-1.5 text-right text-[9px] uppercase border-r border-slate-200">Total {group.name}</td>
+                                    <td className="px-2 py-1.5 text-right font-mono font-black whitespace-nowrap">{fmtAmt(group.total)}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                );
+                return (
+                    <div className="grid grid-cols-2 gap-4 text-slate-900 bg-white">
+                        <div className="space-y-3">
+                            <div className="px-3 py-2 bg-slate-100 border border-slate-300 rounded text-center text-xs font-black uppercase tracking-widest">ASSETS</div>
+                            {assetGroups.map((g: any, i: number) => renderPrintBsGroup(g, i))}
+                            <div className="px-3 py-2 bg-slate-200 border border-slate-400 rounded flex justify-between items-center text-xs font-black">
+                                <span>TOTAL ASSETS</span>
+                                <span className="font-mono">{fmtAmt(totalAssets)}</span>
+                            </div>
+                        </div>
+                        <div className="space-y-3">
+                            <div className="px-3 py-2 bg-slate-100 border border-slate-300 rounded text-center text-xs font-black uppercase tracking-widest">LIABILITIES &amp; EQUITY</div>
+                            {liabilityGroups.map((g: any, i: number) => renderPrintBsGroup(g, i))}
+                            <div className="px-3 py-1.5 bg-slate-50 border border-slate-300 rounded flex justify-between text-[10px] font-bold">
+                                <span>Total Liabilities</span>
+                                <span className="font-mono">{fmtAmt(totalLiabilities)}</span>
+                            </div>
+                            {renderPrintBsGroup({ name: "Shareholders' Equity", items: equityItems, total: totalEquity }, 999)}
+                            <div className="px-3 py-2 bg-slate-200 border border-slate-400 rounded flex justify-between items-center text-xs font-black">
+                                <span>TOTAL LIAB. &amp; EQUITY</span>
+                                <span className="font-mono">{fmtAmt(totalLiabilities + totalEquity)}</span>
+                            </div>
+                        </div>
+                    </div>
+                );
+            }
 
             const renderGroup = (group: any, idx: number, prefix: string) => (
                 <div key={idx} className="mb-6">
@@ -674,6 +877,70 @@ export default function ReportViewer() {
 
                 return cols;
             };
+
+            if (isPrintView) {
+                return (
+                    <div className="space-y-4 text-slate-900 bg-white">
+                        <div className="grid grid-cols-3 gap-3 p-3 bg-slate-50 border border-slate-300 rounded-lg text-slate-900">
+                            <div>
+                                <p className="text-[9px] uppercase font-bold tracking-wider text-slate-500">Total Stock Valuation</p>
+                                <p className="text-sm font-black font-mono text-indigo-700 mt-0.5">Rs. {fmtAmt(totalVal)}</p>
+                            </div>
+                            <div>
+                                <p className="text-[9px] uppercase font-bold tracking-wider text-slate-500">Total Stock Qty</p>
+                                <p className="text-sm font-black font-mono text-emerald-700 mt-0.5">{totalQty.toLocaleString(undefined, { maximumFractionDigits: 2 })}</p>
+                            </div>
+                            <div className="text-right">
+                                <p className="text-[9px] uppercase font-bold tracking-wider text-slate-500">Categories / Items</p>
+                                <p className="text-sm font-black font-mono mt-0.5">{Object.keys(categoryGroups).length} / {filteredRows.length}</p>
+                            </div>
+                        </div>
+
+                        <table className="w-full border-collapse border border-slate-300 text-[9px] text-slate-900 bg-white">
+                            <thead>
+                                <tr className="bg-slate-100 border-b border-slate-300 text-slate-700">
+                                    <th className="px-1.5 py-1.5 text-left font-bold uppercase w-[1%] whitespace-nowrap border-r border-slate-200">SKU / HS</th>
+                                    <th className="px-1.5 py-1.5 text-left font-bold uppercase border-r border-slate-200">Product</th>
+                                    <th className="px-1.5 py-1.5 text-left font-bold uppercase w-[1%] whitespace-nowrap border-r border-slate-200">Warehouse</th>
+                                    <th className="px-1.5 py-1.5 text-left font-bold uppercase w-[1%] whitespace-nowrap border-r border-slate-200">Origin / Lot</th>
+                                    <th className="px-1.5 py-1.5 text-right font-bold uppercase w-[1%] whitespace-nowrap border-r border-slate-200">Qty</th>
+                                    <th className="px-1.5 py-1.5 text-right font-bold uppercase w-[1%] whitespace-nowrap border-r border-slate-200">Avg Rate</th>
+                                    <th className="px-1.5 py-1.5 text-right font-bold uppercase w-[1%] whitespace-nowrap">Amount</th>
+                                </tr>
+                            </thead>
+                            <tbody className="divide-y divide-slate-200">
+                                {filteredRows.map((row: any, idx: number) => (
+                                    <tr key={idx} className="break-inside-avoid bg-white">
+                                        <td className="px-1.5 py-1 font-mono whitespace-nowrap border-r border-slate-200">
+                                            <div>{row.sku || '-'}</div>
+                                            {row.hsCode && <div className="text-[8px] text-slate-500">HS: {row.hsCode}</div>}
+                                        </td>
+                                        <td className="px-1.5 py-1 font-semibold border-r border-slate-200">
+                                            {row.name}
+                                            {row.categoryName && <span className="ml-1 text-[8px] text-slate-500">({row.categoryName})</span>}
+                                        </td>
+                                        <td className="px-1.5 py-1 whitespace-nowrap border-r border-slate-200">{row.warehouse || '-'}</td>
+                                        <td className="px-1.5 py-1 whitespace-nowrap border-r border-slate-200">{row.originType || row.lotNo || '-'}</td>
+                                        <td className="px-1.5 py-1 text-right font-mono font-bold whitespace-nowrap border-r border-slate-200">
+                                            {Number(row.stock || 0).toLocaleString(undefined, { maximumFractionDigits: 2 })} {row.unit || ''}
+                                        </td>
+                                        <td className="px-1.5 py-1 text-right font-mono whitespace-nowrap border-r border-slate-200">{fmtAmt(row.avgRate)}</td>
+                                        <td className="px-1.5 py-1 text-right font-mono font-bold whitespace-nowrap">{fmtAmt(row.totalAmount)}</td>
+                                    </tr>
+                                ))}
+                                <tr className="bg-slate-100 border-t-2 border-slate-400 font-bold text-slate-900 break-inside-avoid">
+                                    <td colSpan={4} className="px-1.5 py-1.5 text-right uppercase text-[9px] border-r border-slate-200">Totals</td>
+                                    <td className="px-1.5 py-1.5 text-right font-mono font-black whitespace-nowrap border-r border-slate-200">
+                                        {totalQty.toLocaleString(undefined, { maximumFractionDigits: 2 })}
+                                    </td>
+                                    <td className="px-1.5 py-1.5 border-r border-slate-200"></td>
+                                    <td className="px-1.5 py-1.5 text-right font-mono font-black whitespace-nowrap">Rs. {fmtAmt(totalVal)}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                );
+            }
 
             return (
                 <div className="space-y-6">
@@ -990,6 +1257,8 @@ export default function ReportViewer() {
         // --- GENERAL LEDGER ---
         if (reportPath === 'ledger') {
             let balance = Number(data.openingBalance) || 0;
+            let totalDebit = 0;
+            let totalCredit = 0;
             const rows = [
                 {
                     id: 'opening',
@@ -1004,35 +1273,130 @@ export default function ReportViewer() {
                 ...(data.transactions || []).map((t: any) => {
                     const debit = Number(t.debit) || 0;
                     const credit = Number(t.credit) || 0;
+                    totalDebit += debit;
+                    totalCredit += credit;
                     balance += (debit - credit);
-                    return { ...t, balance };
+                    return { ...t, debit, credit, balance };
                 })
             ];
 
+            const fmtAmt = (val: number) => val.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+            if (isPrintView) {
+                return (
+                    <div className="space-y-4 text-slate-900 bg-white">
+                        {/* Fixed Light-Paper Summary Strip */}
+                        <div className="grid grid-cols-4 gap-3 p-3 bg-slate-50 border border-slate-300 rounded-lg text-slate-900">
+                            <div>
+                                <p className="text-[9px] uppercase font-bold tracking-wider text-slate-500">Opening Balance</p>
+                                <p className="text-sm font-black font-mono text-slate-900 mt-0.5">{fmtAmt(Number(data.openingBalance || 0))}</p>
+                            </div>
+                            <div>
+                                <p className="text-[9px] uppercase font-bold tracking-wider text-slate-500">Total Debit</p>
+                                <p className="text-sm font-black font-mono text-emerald-700 mt-0.5">{fmtAmt(totalDebit)}</p>
+                            </div>
+                            <div>
+                                <p className="text-[9px] uppercase font-bold tracking-wider text-slate-500">Total Credit</p>
+                                <p className="text-sm font-black font-mono text-rose-700 mt-0.5">{fmtAmt(totalCredit)}</p>
+                            </div>
+                            <div className="text-right">
+                                <p className="text-[9px] uppercase font-bold tracking-wider text-slate-500">Closing Balance</p>
+                                <p className="text-sm font-black font-mono text-slate-950 mt-0.5">{fmtAmt(balance)}</p>
+                            </div>
+                        </div>
+
+                        {/* A4-Fitted Table (Zero Overflow, Always Light Paper) */}
+                        <table className="w-full border-collapse border border-slate-300 text-[9.5px] text-slate-900 bg-white">
+                            <thead>
+                                <tr className="bg-slate-100 border-b border-slate-300 text-slate-700">
+                                    <th className="px-2 py-1.5 text-left font-bold uppercase tracking-wider w-[1%] whitespace-nowrap border-r border-slate-200">Date</th>
+                                    <th className="px-2 py-1.5 text-left font-bold uppercase tracking-wider w-[1%] whitespace-nowrap border-r border-slate-200">Voucher</th>
+                                    <th className="px-2 py-1.5 text-left font-bold uppercase tracking-wider w-[1%] whitespace-nowrap border-r border-slate-200">Type</th>
+                                    <th className="px-2 py-1.5 text-left font-bold uppercase tracking-wider border-r border-slate-200">Narration</th>
+                                    <th className="px-2 py-1.5 text-right font-bold uppercase tracking-wider w-[1%] whitespace-nowrap border-r border-slate-200">Debit</th>
+                                    <th className="px-2 py-1.5 text-right font-bold uppercase tracking-wider w-[1%] whitespace-nowrap border-r border-slate-200">Credit</th>
+                                    <th className="px-2 py-1.5 text-right font-bold uppercase tracking-wider w-[1%] whitespace-nowrap">Balance</th>
+                                </tr>
+                            </thead>
+                            <tbody className="divide-y divide-slate-200">
+                                {rows.map((r: any) => (
+                                    <tr key={r.id} className="break-inside-avoid bg-white">
+                                        <td className="px-2 py-1.5 font-mono whitespace-nowrap text-slate-700 border-r border-slate-200 align-top">
+                                            {new Date(r.date).toLocaleDateString('en-GB')}
+                                        </td>
+                                        <td className="px-2 py-1.5 font-mono font-bold whitespace-nowrap text-slate-900 border-r border-slate-200 align-top">
+                                            {r.voucherNo}
+                                        </td>
+                                        <td className="px-2 py-1.5 whitespace-nowrap border-r border-slate-200 align-top">
+                                            <span className="text-[8px] uppercase font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-300">
+                                                {r.type}
+                                            </span>
+                                        </td>
+                                        <td className="px-2 py-1.5 text-slate-700 leading-snug border-r border-slate-200 align-top">
+                                            {r.narration}
+                                        </td>
+                                        <td className="px-2 py-1.5 text-right font-mono whitespace-nowrap text-emerald-700 font-semibold border-r border-slate-200 align-top">
+                                            {r.debit > 0 ? fmtAmt(r.debit) : '-'}
+                                        </td>
+                                        <td className="px-2 py-1.5 text-right font-mono whitespace-nowrap text-rose-700 font-semibold border-r border-slate-200 align-top">
+                                            {r.credit > 0 ? fmtAmt(r.credit) : '-'}
+                                        </td>
+                                        <td className="px-2 py-1.5 text-right font-mono font-bold whitespace-nowrap text-slate-900 align-top">
+                                            {fmtAmt(r.balance)}
+                                        </td>
+                                    </tr>
+                                ))}
+                                <tr className="bg-slate-100 border-t-2 border-slate-400 font-bold text-slate-900 break-inside-avoid">
+                                    <td colSpan={4} className="px-2 py-2 text-right uppercase tracking-wider text-[9px] border-r border-slate-200">
+                                        Period Totals / Closing Balance
+                                    </td>
+                                    <td className="px-2 py-2 text-right font-mono whitespace-nowrap text-emerald-800 border-r border-slate-200">
+                                        {fmtAmt(totalDebit)}
+                                    </td>
+                                    <td className="px-2 py-2 text-right font-mono whitespace-nowrap text-rose-800 border-r border-slate-200">
+                                        {fmtAmt(totalCredit)}
+                                    </td>
+                                    <td className="px-2 py-2 text-right font-mono font-black whitespace-nowrap text-slate-950">
+                                        {fmtAmt(balance)}
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                );
+            }
+
             const columns: Column<any>[] = [
-                { header: 'Date', accessor: (r: any) => <span className="font-mono text-sm">{new Date(r.date).toLocaleDateString()}</span> },
-                { header: 'Voucher No', accessor: (r: any) => <span className="font-mono font-bold text-slate-700 dark:text-slate-300">{r.voucherNo}</span> },
-                { header: 'Type', accessor: (r: any) => <span className="text-[10px] uppercase font-black bg-indigo-50 text-indigo-600 dark:bg-indigo-900/30 dark:text-indigo-400 px-2 py-1 rounded-full">{r.type}</span> },
-                { header: 'Narration', accessor: (r: any) => <span className="text-slate-500 text-xs font-medium">{r.narration}</span> },
-                { header: 'Debit', accessor: (r: any) => r.debit > 0 ? <span className="text-emerald-600 dark:text-emerald-400 font-black font-mono">{Number(r.debit).toLocaleString(undefined, { minimumFractionDigits: 2 })}</span> : '-' },
-                { header: 'Credit', accessor: (r: any) => r.credit > 0 ? <span className="text-rose-600 dark:text-rose-400 font-black font-mono">{Number(r.credit).toLocaleString(undefined, { minimumFractionDigits: 2 })}</span> : '-' },
-                { header: 'Balance', accessor: (r: any) => <span className="font-mono font-black text-slate-800 dark:text-white">{r.balance.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span> },
+                { header: 'Date', accessor: (r: any) => <span className="font-mono text-xs whitespace-nowrap text-slate-700 dark:text-slate-300">{new Date(r.date).toLocaleDateString('en-GB')}</span> },
+                { header: 'Voucher No', accessor: (r: any) => <span className="font-mono text-xs font-bold whitespace-nowrap text-slate-800 dark:text-slate-200">{r.voucherNo}</span> },
+                { header: 'Type', accessor: (r: any) => <span className="text-[10px] uppercase font-black bg-indigo-50 text-indigo-700 dark:bg-indigo-900/40 dark:text-indigo-300 px-2.5 py-0.5 rounded-full whitespace-nowrap">{r.type}</span> },
+                { header: 'Narration', accessor: (r: any) => <span className="text-slate-700 dark:text-slate-300 text-xs font-medium leading-relaxed">{r.narration}</span> },
+                { header: 'Debit', accessor: (r: any) => r.debit > 0 ? <span className="text-emerald-600 dark:text-emerald-400 font-bold font-mono text-xs whitespace-nowrap block text-right">{fmtAmt(r.debit)}</span> : <span className="text-slate-400 block text-right">-</span> },
+                { header: 'Credit', accessor: (r: any) => r.credit > 0 ? <span className="text-rose-600 dark:text-rose-400 font-bold font-mono text-xs whitespace-nowrap block text-right">{fmtAmt(r.credit)}</span> : <span className="text-slate-400 block text-right">-</span> },
+                { header: 'Balance', accessor: (r: any) => <span className="font-mono font-black text-xs whitespace-nowrap text-slate-900 dark:text-white block text-right">{fmtAmt(r.balance)}</span> },
             ];
 
             return (
                 <div className="space-y-6">
-                    <div className="flex flex-col md:flex-row gap-4 p-6 bg-slate-950 dark:bg-slate-950 print:bg-slate-100 print:text-black rounded-3xl border border-slate-800 print:border-slate-300 shadow-xl print:shadow-none relative overflow-hidden">
-                        <div className="absolute top-0 right-0 w-64 h-64 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none print:hidden"></div>
-                        <div className="flex-1 relative z-10">
-                            <p className="text-xs uppercase font-black tracking-widest text-slate-500 print:text-slate-600">Opening Balance</p>
-                            <p className="text-2xl font-black text-slate-300 print:text-slate-900 font-mono mt-1">{Number(data.openingBalance || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}</p>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                        <div className="p-5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+                            <p className="text-[10px] uppercase font-black tracking-widest text-slate-500 dark:text-slate-400">Opening Balance</p>
+                            <p className="text-2xl font-black text-slate-900 dark:text-white font-mono mt-1">{fmtAmt(Number(data.openingBalance || 0))}</p>
                         </div>
-                        <div className="flex-1 md:text-right relative z-10">
-                            <p className="text-xs uppercase font-black tracking-widest text-slate-500 print:text-slate-600">Closing Balance</p>
-                            <p className="text-4xl font-black text-indigo-400 print:text-indigo-800 font-mono tracking-tight mt-1">{balance.toLocaleString(undefined, { minimumFractionDigits: 2 })}</p>
+                        <div className="p-5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+                            <p className="text-[10px] uppercase font-black tracking-widest text-slate-500 dark:text-slate-400">Total Debit</p>
+                            <p className="text-2xl font-black text-emerald-600 dark:text-emerald-400 font-mono mt-1">{fmtAmt(totalDebit)}</p>
+                        </div>
+                        <div className="p-5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+                            <p className="text-[10px] uppercase font-black tracking-widest text-slate-500 dark:text-slate-400">Total Credit</p>
+                            <p className="text-2xl font-black text-rose-600 dark:text-rose-400 font-mono mt-1">{fmtAmt(totalCredit)}</p>
+                        </div>
+                        <div className="p-5 bg-indigo-50 dark:bg-indigo-950/40 rounded-2xl border border-indigo-200 dark:border-indigo-800/60 shadow-sm lg:text-right">
+                            <p className="text-[10px] uppercase font-black tracking-widest text-indigo-600 dark:text-indigo-400">Closing Balance</p>
+                            <p className="text-2xl font-black text-indigo-700 dark:text-indigo-300 font-mono tracking-tight mt-1">{fmtAmt(balance)}</p>
                         </div>
                     </div>
-                    <div className="bg-white dark:bg-slate-900 rounded-[2rem] border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+                    <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-4">
                         <DataTable data={rows} columns={columns} />
                     </div>
                 </div>
@@ -1118,6 +1482,60 @@ export default function ReportViewer() {
                 { header: 'Outward', accessor: (row: any) => row.qtyOut > 0 ? <span className="font-black text-rose-500 dark:text-rose-400 font-mono text-sm">-{row.qtyOut}</span> : '-' },
                 { header: 'Running Balance', accessor: (row: any) => <span className="font-black font-mono text-slate-800 dark:text-white text-sm">{row.balance}</span> },
             ];
+
+            if (isPrintView) {
+                return (
+                    <div className="space-y-4 text-slate-900 bg-white">
+                        <div className="grid grid-cols-3 gap-3 p-3 bg-slate-50 border border-slate-300 rounded-lg text-slate-900">
+                            <div>
+                                <p className="text-[9px] uppercase font-bold tracking-wider text-slate-500">Total Inward</p>
+                                <p className="text-sm font-black font-mono text-emerald-700 mt-0.5">+{totalIn.toLocaleString(undefined, { maximumFractionDigits: 2 })}</p>
+                            </div>
+                            <div>
+                                <p className="text-[9px] uppercase font-bold tracking-wider text-slate-500">Total Outward</p>
+                                <p className="text-sm font-black font-mono text-rose-700 mt-0.5">-{totalOut.toLocaleString(undefined, { maximumFractionDigits: 2 })}</p>
+                            </div>
+                            <div className="text-right">
+                                <p className="text-[9px] uppercase font-bold tracking-wider text-slate-500">Current Balance</p>
+                                <p className="text-sm font-black font-mono text-slate-950 mt-0.5">{Number(latestBalance || 0).toLocaleString(undefined, { maximumFractionDigits: 2 })}</p>
+                            </div>
+                        </div>
+
+                        <table className="w-full border-collapse border border-slate-300 text-[9.5px] text-slate-900 bg-white">
+                            <thead>
+                                <tr className="bg-slate-100 border-b border-slate-300 text-slate-700">
+                                    <th className="px-2 py-1.5 text-left font-bold uppercase w-[1%] whitespace-nowrap border-r border-slate-200">Date</th>
+                                    <th className="px-2 py-1.5 text-left font-bold uppercase w-[1%] whitespace-nowrap border-r border-slate-200">Ref Type</th>
+                                    <th className="px-2 py-1.5 text-left font-bold uppercase w-[1%] whitespace-nowrap border-r border-slate-200">Ref #</th>
+                                    <th className="px-2 py-1.5 text-left font-bold uppercase border-r border-slate-200">Warehouse</th>
+                                    <th className="px-2 py-1.5 text-right font-bold uppercase w-[1%] whitespace-nowrap border-r border-slate-200">Inward</th>
+                                    <th className="px-2 py-1.5 text-right font-bold uppercase w-[1%] whitespace-nowrap border-r border-slate-200">Outward</th>
+                                    <th className="px-2 py-1.5 text-right font-bold uppercase w-[1%] whitespace-nowrap">Balance</th>
+                                </tr>
+                            </thead>
+                            <tbody className="divide-y divide-slate-200">
+                                {rowWithIds.map((row: any) => (
+                                    <tr key={row.id} className="break-inside-avoid bg-white">
+                                        <td className="px-2 py-1 font-mono whitespace-nowrap border-r border-slate-200">{new Date(row.date).toLocaleDateString('en-GB')}</td>
+                                        <td className="px-2 py-1 whitespace-nowrap border-r border-slate-200">
+                                            <span className="text-[8px] uppercase font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-300">{row.refType}</span>
+                                        </td>
+                                        <td className="px-2 py-1 font-mono font-bold whitespace-nowrap border-r border-slate-200">{row.refNo || row.refId || '-'}</td>
+                                        <td className="px-2 py-1 border-r border-slate-200">{row.warehouse?.name || '-'}</td>
+                                        <td className="px-2 py-1 text-right font-mono font-semibold whitespace-nowrap text-emerald-700 border-r border-slate-200">
+                                            {row.qtyIn > 0 ? `+${row.qtyIn}` : '-'}
+                                        </td>
+                                        <td className="px-2 py-1 text-right font-mono font-semibold whitespace-nowrap text-rose-700 border-r border-slate-200">
+                                            {row.qtyOut > 0 ? `-${row.qtyOut}` : '-'}
+                                        </td>
+                                        <td className="px-2 py-1 text-right font-mono font-bold whitespace-nowrap">{row.balance}</td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
+                );
+            }
 
             return (
                 <div className="space-y-6">
@@ -1362,7 +1780,7 @@ export default function ReportViewer() {
 
                 {/* REPORT CONTENT AREA */}
                 <div className={cn("min-h-[400px]", isPrintPreviewOpen && "print:hidden")}>
-                    <div className="print:block print:w-full">
+                    <div className="print:block print:w-full print:!bg-white print:!text-slate-900 print:px-2 print:py-1">
                         {/* PRINT ONLY LETTERHEAD HEADER */}
                         <div className="hidden print:block">
                             <ReportPrintHeader
@@ -1376,7 +1794,8 @@ export default function ReportViewer() {
                             />
                         </div>
 
-                        {renderReportContent()}
+                        <div className="print:hidden">{renderReportContent(false)}</div>
+                        <div className="hidden print:block">{renderReportContent(true)}</div>
 
                         {/* PRINT ONLY SIGNATURE FOOTER */}
                         <div className="hidden print:block">
@@ -1397,7 +1816,7 @@ export default function ReportViewer() {
                     period={dateRange.start && dateRange.end ? `Period: ${new Date(dateRange.start).toLocaleDateString()} - ${new Date(dateRange.end).toLocaleDateString()}` : undefined}
                     filters={currentPrintFilters}
                 >
-                    {renderReportContent()}
+                    {renderReportContent(true)}
                 </ReportPrintPreviewModal>
             </div>
         </MainLayout>

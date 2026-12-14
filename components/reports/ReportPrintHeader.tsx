@@ -41,7 +41,7 @@ export default function ReportPrintHeader({
     });
 
     return (
-        <div className={`report-print-header text-slate-900 border-b-2 border-slate-900 pb-5 mb-6 ${className}`}>
+        <div className={`report-print-header bg-white text-slate-900 border-b-2 border-slate-900 pb-4 mb-4 print:pb-3 print:mb-4 ${className}`}>
             {/* Top Row: Company Letterhead */}
             <div className="flex flex-col sm:flex-row justify-between items-start gap-4">
                 <div className="space-y-1">

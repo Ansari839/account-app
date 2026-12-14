@@ -15,6 +15,7 @@ export class ReportService {
                     { accountId, Account: { companyId: null } }
                 ],
                 JournalEntry: {
+                    companyId,
                     date: { lt: startDate },
                     status: true
                 }
@@ -37,6 +38,7 @@ export class ReportService {
                     { accountId, Account: { companyId: null } }
                 ],
                 JournalEntry: {
+                    companyId,
                     date: { gte: startDate, lte: endDate },
                     status: true
                 }

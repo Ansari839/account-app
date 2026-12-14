@@ -18,7 +18,7 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
     }, [router]);
 
     return (
-        <div className="flex min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-50 font-sans antialiased print:block print:min-h-0 print:bg-white print:text-black">
+        <div className="flex min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-50 font-sans antialiased print:block print:min-h-0 print:!bg-white print:!text-black">
             {/* Sidebar */}
             <div className="print:hidden">
                 <Sidebar />
