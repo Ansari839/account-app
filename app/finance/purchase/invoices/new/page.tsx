@@ -188,6 +188,7 @@ export default function NewPurchaseInvoicePage() {
     const [viewingSettlement, setViewingSettlement] = useState<any>(null);
     const [editingSettlement, setEditingSettlement] = useState<any>(null);
     const [editSettlementQty, setEditSettlementQty] = useState<number | string>("");
+    const [postedInvoice, setPostedInvoice] = useState<{ id: string; invoiceNo?: string } | null>(null);
     const [editSettlementRate, setEditSettlementRate] = useState<number | string>("");
     const [editSettlementWarehouseId, setEditSettlementWarehouseId] = useState("");
     const [editSettlementProductId, setEditSettlementProductId] = useState("");
@@ -1253,8 +1254,12 @@ export default function NewPurchaseInvoicePage() {
             });
 
             if (res.ok) {
+                const json = await res.json().catch(() => ({}));
                 showNotification('success', 'Purchase Invoice created successfully!');
-                router.push('/finance/purchase/invoices');
+                setPostedInvoice({
+                    id: json?.data?.id || "",
+                    invoiceNo: json?.data?.invoiceNo || formData.invoiceNo || ""
+                });
             } else {
                 const json = await res.json();
                 showNotification('error', json.error || 'Failed to create invoice.');
@@ -1607,11 +1612,11 @@ export default function NewPurchaseInvoicePage() {
                                                         </span>
                                                     </div>
                                                     <Combobox
-                                                        options={products.map(p => ({ value: p.id, label: `${p.name} (${p.code})` }))}
+                                                        options={products.map(p => ({ value: p.id, label: `${p.name} (${p.code})${p.hsCode ? ` [HS: ${p.hsCode}]` : ''}` }))}
                                                         value={item.productId}
                                                         onChange={(val) => updateItem(item.id, 'productId', val)}
                                                         placeholder="Select product..."
-                                                        searchPlaceholder="Search products..."
+                                                        searchPlaceholder="Search by name, code, or HS code..."
                                                         className="w-full bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-xs font-bold"
                                                     />
                                                     {item.notes && (
@@ -1626,11 +1631,11 @@ export default function NewPurchaseInvoicePage() {
                                                 </div>
                                             ) : (
                                                 <Combobox
-                                                    options={products.map(p => ({ value: p.id, label: `${p.name} (${p.code})` }))}
+                                                    options={products.map(p => ({ value: p.id, label: `${p.name} (${p.code})${p.hsCode ? ` [HS: ${p.hsCode}]` : ''}` }))}
                                                     value={item.productId}
                                                     onChange={(val) => updateItem(item.id, 'productId', val)}
                                                     placeholder="Select product..."
-                                                    searchPlaceholder="Search products..."
+                                                    searchPlaceholder="Search by name, code, or HS code..."
                                                     className="w-full bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200"
                                                 />
                                             )}
@@ -3684,6 +3689,48 @@ export default function NewPurchaseInvoicePage() {
                                         <span>Create & Select Supplier</span>
                                     </>
                                 )}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
+            {postedInvoice && (
+                <div className="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+                    <div className="w-full max-w-md bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl p-6 space-y-5 animate-in fade-in zoom-in-95 duration-200">
+                        <div className="flex items-center gap-3">
+                            <div className="w-12 h-12 rounded-2xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 flex items-center justify-center shrink-0">
+                                <CheckCircle2 size={26} />
+                            </div>
+                            <div>
+                                <h3 className="text-lg font-black text-slate-900 dark:text-white">Invoice Posted!</h3>
+                                <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">
+                                    {postedInvoice.invoiceNo ? `Purchase Invoice #${postedInvoice.invoiceNo}` : 'Purchase Invoice'} has been saved &amp; posted.
+                                </p>
+                            </div>
+                        </div>
+                        <div className="flex flex-col sm:flex-row gap-2.5 pt-2">
+                            {postedInvoice.id && (
+                                <button
+                                    type="button"
+                                    onClick={() => router.push(`/finance/purchase/invoices/${postedInvoice.id}`)}
+                                    className="flex-1 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-colors"
+                                >
+                                    <Eye size={15} /> View Invoice
+                                </button>
+                            )}
+                            <button
+                                type="button"
+                                onClick={() => router.push('/finance/purchase/invoices')}
+                                className="flex-1 px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-colors border border-slate-200 dark:border-slate-700"
+                            >
+                                <ArrowLeft size={15} /> Back to List
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => setPostedInvoice(null)}
+                                className="px-4 py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-500/10 dark:hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 font-bold text-xs uppercase tracking-wider border border-emerald-200 dark:border-emerald-500/30 transition-colors"
+                            >
+                                Stay Here
                             </button>
                         </div>
                     </div>
