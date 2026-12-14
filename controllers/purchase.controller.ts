@@ -1737,18 +1737,22 @@ export class PurchaseController {
                         totalAmount: grandTotal,
                         hasDiscount: Boolean(hasDiscount),
                         discountAmount: Number(discountAmount || 0),
-                        discountType: discountType || 'FIXED',
-                        taxes: calculatedTaxes.length > 0 ? {
-                            create: calculatedTaxes.map(t => ({
-                                taxCodeId: t.taxCodeId,
-                                taxName: t.taxName,
-                                taxRate: t.taxRate,
-                                baseAmount: t.baseAmount,
-                                taxAmount: t.taxAmount
-                            }))
-                        } : undefined
+                        discountType: discountType || 'FIXED'
                     }
                 });
+
+                if (calculatedTaxes.length > 0) {
+                    await tx.purchaseInvoiceTax.createMany({
+                        data: calculatedTaxes.map(t => ({
+                            invoiceId: id,
+                            taxCodeId: t.taxCodeId,
+                            taxName: t.taxName,
+                            taxRate: t.taxRate,
+                            baseAmount: t.baseAmount,
+                            taxAmount: t.taxAmount
+                        }))
+                    });
+                }
 
                 // 5. Create New Items & Stock Ledger
                 const productIds = Array.from(new Set(items.map((i: any) => i.productId).filter(Boolean)));
