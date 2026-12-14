@@ -2116,7 +2116,44 @@ function ImportInvoiceForm() {
                             </button>
                             <button
                                 type="button"
-                                onClick={() => setPostedInvoice(null)}
+                                onClick={() => {
+                                    setPostedInvoice(null);
+                                    setOtherExpenses([]);
+                                    setFormData((prev: any) => ({
+                                        ...prev,
+                                        supplierId: "",
+                                        beneficiaryName: "",
+                                        gdNumber: "",
+                                        blNumber: "",
+                                        dueDate: "",
+                                        hasDiscount: false,
+                                        discountAmount: 0,
+                                        discountType: "FIXED",
+                                        foreignTotal: 0,
+                                        items: [
+                                            {
+                                                id: Date.now().toString(),
+                                                productId: "",
+                                                productName: "",
+                                                unitId: "",
+                                                qty: 1,
+                                                foreignRate: 0,
+                                                rate: 0,
+                                                foreignAmount: 0,
+                                                total: 0,
+                                                isEFS: false,
+                                                isAutoDuties: true,
+                                                assessedRate: 0,
+                                                cdAmount: '',
+                                                rdAmount: '',
+                                                acdAmount: '',
+                                                itpRate: 0,
+                                                assessedValuePKR: 0
+                                            }
+                                        ],
+                                        gdTaxes: [],
+                                    }));
+                                }}
                                 className="px-4 py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-500/10 dark:hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 font-bold text-xs uppercase tracking-wider border border-emerald-200 dark:border-emerald-500/30 transition-colors"
                             >
                                 Stay Here

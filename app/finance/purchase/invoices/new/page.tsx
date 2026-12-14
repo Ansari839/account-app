@@ -3727,7 +3727,24 @@ export default function NewPurchaseInvoicePage() {
                             </button>
                             <button
                                 type="button"
-                                onClick={() => setPostedInvoice(null)}
+                                onClick={() => {
+                                    setPostedInvoice(null);
+                                    setBulkAllocations({});
+                                    setFormData((prev: any) => ({
+                                        ...prev,
+                                        sourceId: "",
+                                        invoiceNo: "",
+                                        supplierId: "",
+                                        dueDate: "",
+                                        hasDiscount: false,
+                                        discountAmount: 0,
+                                        discountType: "FIXED",
+                                        items: prev.sourceType === "DIRECT"
+                                            ? [{ id: Date.now().toString(), productId: "", productName: "", unitId: "", qty: 1, rate: 0, total: 0 }]
+                                            : [],
+                                        taxes: [],
+                                    }));
+                                }}
                                 className="px-4 py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-500/10 dark:hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 font-bold text-xs uppercase tracking-wider border border-emerald-200 dark:border-emerald-500/30 transition-colors"
                             >
                                 Stay Here
