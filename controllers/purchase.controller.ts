@@ -1613,20 +1613,67 @@ export class PurchaseController {
             if (error) return error;
 
             const body = await req.json();
-            const { date, dueDate, warehouseId, items } = body;
+            const {
+                invoiceNo,
+                supplierId: rawSupplierId,
+                date,
+                dueDate,
+                warehouseId,
+                notes,
+                items = [],
+                taxes = [],
+                hasDiscount = false,
+                discountAmount = 0,
+                discountType = 'FIXED'
+            } = body;
 
             const existing = await prisma.purchaseInvoice.findUnique({
                 where: { id },
-                include: { items: true, journalEntry: true }
+                include: { items: true, JournalEntry: true, taxes: true }
             });
 
             if (!existing) return NextResponse.json({ success: false, error: "Invoice not found" }, { status: 404 });
+            if (existing.companyId !== companyId) return NextResponse.json({ success: false, error: "Unauthorized" }, { status: 403 });
 
             if (existing.isImport) {
                 return this.updateImportInvoice(req, { params }, body);
             }
 
             const result = await prisma.$transaction(async (tx) => {
+                // Resolve Supplier (accepts Supplier ID or Account ID, scoped to companyId)
+                let resolvedSupplierId = rawSupplierId || existing.supplierId;
+                if (resolvedSupplierId && typeof resolvedSupplierId === 'string') {
+                    const existingSup = await tx.supplier.findUnique({ where: { id: resolvedSupplierId } });
+                    if (!existingSup) {
+                        const account = await tx.account.findUnique({ where: { id: resolvedSupplierId } });
+                        if (account) {
+                            let sup = await tx.supplier.findFirst({
+                                where: { companyId, payableAccountId: account.id }
+                            });
+                            if (!sup) {
+                                sup = await tx.supplier.findFirst({
+                                    where: { companyId, name: account.name }
+                                });
+                            }
+                            if (!sup) {
+                                const baseCurr = await tx.currency.findFirst({ where: { companyId, isBase: true } })
+                                    || await tx.currency.findFirst({ where: { companyId } });
+                                if (!baseCurr) throw new Error("No currency found.");
+                                sup = await tx.supplier.create({
+                                    data: {
+                                        companyId,
+                                        code: `SUP-${Date.now()}`,
+                                        name: account.name,
+                                        currencyCode: baseCurr.id,
+                                        payableAccountId: account.id
+                                    }
+                                });
+                            }
+                            resolvedSupplierId = sup.id;
+                        }
+                    }
+                }
+
                 // 1. Revert PO Invoiced Quantities
                 for (const item of existing.items) {
                     if (item.poItemId) {
@@ -1637,8 +1684,9 @@ export class PurchaseController {
                     }
                 }
 
-                // 2. Delete old items & stock ledger (if direct)
+                // 2. Delete old items, taxes & stock ledger
                 await tx.purchaseInvoiceItem.deleteMany({ where: { invoiceId: id } });
+                await tx.purchaseInvoiceTax.deleteMany({ where: { invoiceId: id } });
                 await tx.stockLedger.deleteMany({
                     where: {
                         refType: { in: ['INVOICE', 'PURCHASE'] },
@@ -1646,20 +1694,74 @@ export class PurchaseController {
                     }
                 });
 
-                // 3. Update Header
-                const totalAmount = items.reduce((sum: number, item: any) => sum + (Number(item.qty || 0) * Number(item.rate || 0)), 0);
+                // 3. Calculate Totals & Taxes
+                const subtotal = items.reduce((sum: number, item: any) => sum + (Number(item.qty || 0) * Number(item.rate || 0)), 0);
+                let discount = 0;
+                if (hasDiscount) {
+                    const discVal = Number(discountAmount || 0);
+                    discount = discountType === 'PERCENTAGE' ? (subtotal * discVal) / 100 : discVal;
+                }
+                const netSubtotal = Math.max(0, subtotal - discount);
+
+                const calculatedTaxes: Array<{ taxCodeId: string | null; taxName: string; taxRate: number; baseAmount: number; taxAmount: number }> = [];
+                let totalTax = 0;
+                for (const t of (taxes || [])) {
+                    const rate = Number(t.taxRate || 0);
+                    const taxAmt = t.taxAmount !== undefined && t.taxAmount !== ''
+                        ? Number(t.taxAmount)
+                        : (netSubtotal * rate) / 100;
+                    totalTax += taxAmt;
+                    calculatedTaxes.push({
+                        taxCodeId: t.taxCodeId || null,
+                        taxName: t.taxName || 'Tax',
+                        taxRate: rate,
+                        baseAmount: netSubtotal,
+                        taxAmount: taxAmt
+                    });
+                }
+                const grandTotal = netSubtotal + totalTax;
+                const nextInvoiceNo = (invoiceNo && String(invoiceNo).trim()) ? String(invoiceNo).trim() : existing.invoiceNo;
+
+                // 4. Update Header
                 const invoice = await tx.purchaseInvoice.update({
                     where: { id },
                     data: {
+                        invoiceNo: nextInvoiceNo,
+                        supplierId: resolvedSupplierId,
                         date: new Date(date),
                         dueDate: dueDate ? new Date(dueDate) : null,
                         warehouseId: warehouseId || null,
-                        totalAmount
+                        notes: notes ?? existing.notes,
+                        subtotal,
+                        taxAmount: totalTax,
+                        totalAmount: grandTotal,
+                        hasDiscount: Boolean(hasDiscount),
+                        discountAmount: Number(discountAmount || 0),
+                        discountType: discountType || 'FIXED',
+                        taxes: calculatedTaxes.length > 0 ? {
+                            create: calculatedTaxes.map(t => ({
+                                taxCodeId: t.taxCodeId,
+                                taxName: t.taxName,
+                                taxRate: t.taxRate,
+                                baseAmount: t.baseAmount,
+                                taxAmount: t.taxAmount
+                            }))
+                        } : undefined
                     }
                 });
 
-                // 4. Create New Items
+                // 5. Create New Items & Stock Ledger
+                const productIds = Array.from(new Set(items.map((i: any) => i.productId).filter(Boolean)));
+                const unitIds = Array.from(new Set(items.map((i: any) => i.unitId).filter(Boolean)));
+                const [prodRows, unitRows] = await Promise.all([
+                    productIds.length > 0 ? tx.product.findMany({ where: { id: { in: productIds } }, select: { id: true, name: true, stage: true, isService: true, inventoryAccountId: true, purchaseAccountId: true, Category: { select: { isService: true, wipAccountId: true } } } }) : [],
+                    unitIds.length > 0 ? tx.unit.findMany({ where: { id: { in: unitIds } }, select: { id: true, code: true, name: true } }) : [],
+                ]);
+                const prodMap = new Map<string, any>(prodRows.map((p: any) => [p.id, p]));
+                const unitMap = new Map<string, string>(unitRows.map((u: any) => [u.id, u.code || u.name]));
+
                 for (const item of items) {
+                    const lineTotal = Number(item.qty || 0) * Number(item.rate || 0);
                     await tx.purchaseInvoiceItem.create({
                         data: {
                             invoiceId: id,
@@ -1670,7 +1772,7 @@ export class PurchaseController {
                             grnItemId: item.grnItemId || null,
                             qty: item.qty,
                             rate: item.rate,
-                            total: Number(item.qty) * Number(item.rate)
+                            total: lineTotal
                         }
                     });
 
@@ -1680,11 +1782,9 @@ export class PurchaseController {
                             data: { invoicedQty: { increment: item.qty } }
                         });
                     }
-                }
 
-                // 4.1 Handle Stock for Direct Invoices (No GRN)
-                if (!existing.grnId && warehouseId) {
-                    for (const item of items) {
+                    const prod = prodMap.get(item.productId);
+                    if (!existing.grnId && warehouseId && !prod?.isService) {
                         await tx.stockLedger.create({
                             data: {
                                 companyId,
@@ -1694,6 +1794,8 @@ export class PurchaseController {
                                 date: new Date(date),
                                 qtyIn: item.qty,
                                 qtyOut: 0,
+                                costRate: Number(item.rate || 0),
+                                stage: prod?.stage || 'RAW',
                                 refType: 'INVOICE',
                                 refId: id
                             }
@@ -1701,35 +1803,91 @@ export class PurchaseController {
                     }
                 }
 
-                // 5. Update Journal Entry
+                // 6. Update Journal Entry
                 if (existing.journalEntryId) {
                     await tx.journalLine.deleteMany({ where: { entryId: existing.journalEntryId } });
 
-                    const supplier = await tx.supplier.findUnique({ where: { id: existing.supplierId } });
-                    const lines = [];
-                    lines.push({ accountId: supplier?.payableAccountId || '', credit: totalAmount, debit: 0 });
+                    const supplier = await tx.supplier.findUnique({ where: { id: resolvedSupplierId } });
+                    if (!supplier?.payableAccountId) {
+                        throw new Error(`Supplier '${supplier?.name || resolvedSupplierId}' is not linked to a Payable Account.`);
+                    }
+
+                    const narrationItems = items.map((i: any) => ({
+                        name: prodMap.get(i.productId)?.name || 'Item',
+                        qty: Number(i.qty || 0),
+                        rate: Number(i.rate || 0),
+                        unit: i.unitId ? unitMap.get(i.unitId) : null
+                    }));
+                    const appliedTaxNames = calculatedTaxes.filter(t => t.taxAmount > 0).map(t => t.taxName);
+                    const payableNarration = PurchaseController.buildPurchaseInvoiceNarration(nextInvoiceNo, narrationItems, appliedTaxNames, notes);
+                    const entryNarration = PurchaseController.buildPurchaseInvoiceNarration(nextInvoiceNo, narrationItems, appliedTaxNames, notes, supplier.name);
+
+                    const lines: any[] = [];
+                    lines.push({
+                        accountId: supplier.payableAccountId,
+                        credit: grandTotal,
+                        debit: 0,
+                        narration: payableNarration
+                    });
+
+                    if (discount > 0) {
+                        const discountAcc = await tx.account.findFirst({
+                            where: { companyId, name: { contains: 'Purchase Discount', mode: 'insensitive' }, type: 'INCOME', isPosting: true }
+                        });
+                        if (discountAcc) {
+                            lines.push({ accountId: discountAcc.id, credit: discount, debit: 0, narration: `Discount on Purchase Invoice ${nextInvoiceNo}` });
+                        }
+                    }
 
                     for (const item of items) {
-                        const product = await tx.product.findUnique({ where: { id: item.productId } });
-                        let pAcc = product?.purchaseAccountId || product?.inventoryAccountId;
-
+                        const product = prodMap.get(item.productId);
+                        let pAcc = product?.inventoryAccountId || product?.purchaseAccountId;
+                        if (!pAcc && product?.Category?.isService && product.Category.wipAccountId) {
+                            pAcc = product.Category.wipAccountId;
+                        }
                         if (!pAcc) {
                             const defInv = await this.findDefaultAccount(companyId, 'Inventory', 'ASSET');
                             const defPur = await this.findDefaultAccount(companyId, 'Purchase', 'EXPENSE');
                             pAcc = defInv?.id || defPur?.id || '';
                         }
-
                         lines.push({
                             accountId: pAcc,
                             credit: 0,
-                            debit: Number(item.qty) * Number(item.rate)
+                            debit: Number(item.qty || 0) * Number(item.rate || 0),
+                            narration: `Purchase of ${product?.name || 'Item'} (${item.qty} @ ${item.rate})`
                         });
+                    }
+
+                    for (const tax of calculatedTaxes) {
+                        if (tax.taxAmount > 0) {
+                            let taxAccId: string | null = null;
+                            if (tax.taxCodeId) {
+                                const tc = await tx.taxCode.findUnique({ where: { id: tax.taxCodeId } });
+                                taxAccId = tc?.accountId || null;
+                            }
+                            if (!taxAccId) {
+                                const defTax = await tx.account.findFirst({
+                                    where: { companyId, name: { contains: 'Tax', mode: 'insensitive' }, type: 'ASSET', isPosting: true }
+                                });
+                                taxAccId = defTax?.id || null;
+                            }
+                            if (taxAccId) {
+                                lines.push({
+                                    accountId: taxAccId,
+                                    credit: 0,
+                                    debit: tax.taxAmount,
+                                    narration: `Tax applied: ${tax.taxName} on Invoice ${nextInvoiceNo}`
+                                });
+                            }
+                        }
                     }
 
                     await tx.journalEntry.update({
                         where: { id: existing.journalEntryId },
                         data: {
                             date: new Date(date),
+                            reference: nextInvoiceNo,
+                            narration: entryNarration,
                             lines: { create: lines }
                         }
                     });
