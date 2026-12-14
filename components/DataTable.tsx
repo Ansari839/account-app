@@ -5,7 +5,7 @@ import { Search, ChevronLeft, ChevronRight, Inbox } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 export interface Column<T> {
-    header: string;
+    header: React.ReactNode;
     accessor: keyof T | ((item: T) => React.ReactNode);
     className?: string;
 }

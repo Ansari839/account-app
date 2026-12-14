@@ -3,6 +3,7 @@ import { NextResponse } from 'next/server';
 import prisma from "@/lib/prisma";
 import { AuthUtils } from '@/lib/auth-utils';
 import { AccountType } from '@prisma/client';
+import { VoucherService } from '@/services/voucher.service';
 
 export class PurchaseController {
     /**
@@ -62,6 +63,7 @@ export class PurchaseController {
                     Warehouse: true,
                     PurchaseOrder: { select: { poNo: true } },
                     GRN: { select: { grnNo: true } },
+                    JournalEntry: { select: { id: true, number: true } },
                     items: {
                         include: { Product: true, Unit: true }
                     }
@@ -75,6 +77,7 @@ export class PurchaseController {
                 warehouse: inv.Warehouse,
                 po: inv.PurchaseOrder,
                 grn: inv.GRN,
+                voucherNo: inv.JournalEntry?.number || null,
                 items: (inv.items || []).map(it => ({
                     ...it,
                     product: it.Product,
@@ -1176,7 +1179,7 @@ export class PurchaseController {
                     throw new Error(`Supplier '${supplier?.name || supplierId}' is not linked to a Payable Account. Please check supplier settings.`);
                 }
 
-                const journalNo = `JV-${txInvoiceNo}`;
+                const journalNo = await VoucherService.generateNumber(companyId, 'PURCHASE', tx);
 
                 const productIds = Array.from(new Set(items.map((i: any) => i.productId).filter(Boolean)));
                 const unitIds = Array.from(new Set(items.map((i: any) => i.unitId).filter(Boolean)));
@@ -2470,7 +2473,7 @@ export class PurchaseController {
                     data: {
                         id: crypto.randomUUID(),
                         companyId,
-                        number: `JV-${invoiceNo}`,
+                        number: await VoucherService.generateNumber(companyId, 'PURCHASE', tx),
                         date: new Date(date),
                         type: 'PURCHASE',
                         reference: invoiceNo,
@@ -3010,7 +3013,7 @@ export class PurchaseController {
                         data: {
                             id: crypto.randomUUID(),
                             companyId,
-                            number: `JV-${updatedInvoice.invoiceNo}`,
+                            number: await VoucherService.generateNumber(companyId, 'PURCHASE', tx),
                             date: new Date(date),
                             type: 'PURCHASE',
                             reference: updatedInvoice.invoiceNo,
