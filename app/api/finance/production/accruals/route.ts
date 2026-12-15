@@ -77,7 +77,7 @@ export async function GET(req: NextRequest) {
                                 outputProductId: true,
                                 outputQuantity: true,
                                 Warehouse: { select: { id: true, name: true } },
-                                Product: { select: { name: true, code: true, Unit: { select: { code: true } } } }
+                                Product: { select: { name: true, code: true, hsCode: true, Unit: { select: { code: true } } } }
                             }
                         }
                     },
@@ -226,6 +226,7 @@ export async function GET(req: NextRequest) {
                     productionOutput: item.ProductionRecord?.Product?.name || "-",
                     outputProductName: item.ProductionRecord?.Product?.name || "",
                     outputProductCode: item.ProductionRecord?.Product?.code || "",
+                    outputProductHsCode: item.ProductionRecord?.Product?.hsCode || "",
                     outputQuantity: item.ProductionRecord?.outputQuantity ? Number(item.ProductionRecord.outputQuantity) : null,
                     outputUnit,
                     warehouseName: item.ProductionRecord?.Warehouse?.name || "",

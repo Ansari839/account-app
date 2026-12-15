@@ -1076,7 +1076,7 @@ export class PurchaseController {
                                 continue;
                             }
                             const product = await tx.product.findUnique({ where: { id: item.productId } });
-                            if (product && !product.isService) {
+                            if (product) {
                                 await tx.stockLedger.create({
                                     data: {
                                         companyId,
@@ -1778,7 +1778,7 @@ export class PurchaseController {
                     }
 
                     const prod = prodMap.get(item.productId);
-                    if (!existing.grnId && warehouseId && !prod?.isService) {
+                    if (!existing.grnId && warehouseId) {
                         await tx.stockLedger.create({
                             data: {
                                 companyId,

@@ -81,10 +81,33 @@ export default function NewPurchaseInvoicePage() {
     const [isBulkAccrualModalOpen, setIsBulkAccrualModalOpen] = useState(false);
     const [bulkModalSearch, setBulkModalSearch] = useState("");
     const [bulkModalStage, setBulkModalStage] = useState<"ALL" | "RAW" | "GREY" | "FINISH">("ALL");
+    const [bulkModalHsCode, setBulkModalHsCode] = useState<string>("ALL");
+    const [bulkShowSelectedOnly, setBulkShowSelectedOnly] = useState(false);
     const [bulkTotalQty, setBulkTotalQty] = useState<string>("");
     const [bulkOverrideRate, setBulkOverrideRate] = useState<string>("");
     // Map of accrual id -> { selected: boolean, allocatedQty: number, rate: number }
     const [bulkAllocations, setBulkAllocations] = useState<Record<string, { selected: boolean; allocatedQty: number; rate: number }>>({});
+
+    const bulkHsCodeOptions = React.useMemo(() => {
+        const hsMap = new Map<string, Set<string>>();
+        sources.forEach(s => {
+            if (s.outputProductHsCode) {
+                if (!hsMap.has(s.outputProductHsCode)) hsMap.set(s.outputProductHsCode, new Set());
+                if (s.outputProductName) hsMap.get(s.outputProductHsCode)!.add(`Target: ${s.outputProductName}`);
+            }
+            if (s.hsCode) {
+                if (!hsMap.has(s.hsCode)) hsMap.set(s.hsCode, new Set());
+                if (s.productName) hsMap.get(s.hsCode)!.add(s.productName);
+            }
+        });
+        const opts = Array.from(hsMap.entries())
+            .sort((a, b) => a[0].localeCompare(b[0]))
+            .map(([code, names]) => ({
+                value: code,
+                label: `${code} (${Array.from(names).slice(0, 2).join(", ")})`
+            }));
+        return [{ value: "ALL", label: "All HS Codes (Target & Item)" }, ...opts];
+    }, [sources]);
 
     // Filtered & FIFO-sorted pending accruals for Bulk Modal
     const filteredBulkSources = React.useMemo(() => {
@@ -98,6 +121,14 @@ export default function NewPurchaseInvoicePage() {
                 return true;
             })
             .filter(s => {
+                if (bulkModalHsCode === "ALL") return true;
+                return s.outputProductHsCode === bulkModalHsCode || s.hsCode === bulkModalHsCode;
+            })
+            .filter(s => {
+                if (!bulkShowSelectedOnly) return true;
+                return Boolean(bulkAllocations[s.id]?.selected);
+            })
+            .filter(s => {
                 if (!q) return true;
                 return (
                     s.accrualNo?.toLowerCase().includes(q) ||
@@ -105,13 +136,14 @@ export default function NewPurchaseInvoicePage() {
                     s.productCode?.toLowerCase().includes(q) ||
                     s.hsCode?.toLowerCase().includes(q) ||
                     s.outputProductName?.toLowerCase().includes(q) ||
+                    s.outputProductHsCode?.toLowerCase().includes(q) ||
                     s.batchNo?.toLowerCase().includes(q) ||
                     s.supplierName?.toLowerCase().includes(q) ||
                     s.billRef?.toLowerCase().includes(q)
                 );
             })
             .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
-    }, [sources, bulkModalStage, bulkModalSearch]);
+    }, [sources, bulkModalStage, bulkModalHsCode, bulkShowSelectedOnly, bulkAllocations, bulkModalSearch]);
 
     const filteredBulkTotals = React.useMemo(() => {
         let totalPendingQty = 0;
@@ -1913,8 +1945,8 @@ export default function NewPurchaseInvoicePage() {
 
             {/* Bulk FIFO Settle & Multi-Accrual Allocation Modal */}
             {isBulkAccrualModalOpen && (
-                <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
-                    <div className="w-full max-w-[96vw] 2xl:max-w-[1600px] bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-2xl overflow-hidden max-h-[92vh] flex flex-col animate-in fade-in zoom-in-95 duration-200">
+                <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-1 sm:p-2">
+                    <div className="w-full max-w-[99vw] 2xl:max-w-[1850px] bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl overflow-hidden h-[96vh] max-h-[96vh] flex flex-col animate-in fade-in zoom-in-95 duration-200">
                         {/* Header */}
                         <div className="p-5 sm:p-6 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
                             <div className="flex items-center gap-3">
@@ -2015,26 +2047,38 @@ export default function NewPurchaseInvoicePage() {
                                     </button>
                                 </div>
 
-                                {/* Search Bar */}
-                                <div className="relative flex-1 max-w-md">
-                                    <Search size={16} className="absolute left-3.5 top-3 text-slate-400 pointer-events-none" />
-                                    <input
-                                        type="text"
-                                        value={bulkModalSearch}
-                                        onChange={(e) => setBulkModalSearch(e.target.value)}
-                                        placeholder="Filter by product name, HS code, supplier, accrual #..."
-                                        className="w-full pl-9 pr-9 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs sm:text-sm font-semibold outline-none focus:ring-2 focus:ring-amber-500"
-                                    />
-                                    {bulkModalSearch && (
-                                        <button
-                                            type="button"
-                                            onClick={() => setBulkModalSearch("")}
-                                            className="absolute right-3 top-2.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
-                                            title="Clear search"
-                                        >
-                                            <X size={15} />
-                                        </button>
-                                    )}
+                                {/* Search & HS Code Filter */}
+                                <div className="flex flex-wrap items-center gap-2 flex-1 justify-end">
+                                    <div className="w-64">
+                                        <Combobox
+                                            options={bulkHsCodeOptions}
+                                            value={bulkModalHsCode}
+                                            onChange={(val) => setBulkModalHsCode(val || "ALL")}
+                                            placeholder="Filter by HS Code..."
+                                            searchPlaceholder="Search Target or Item HS Code..."
+                                            className="w-full bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-xs font-bold"
+                                        />
+                                    </div>
+                                    <div className="relative flex-1 min-w-[220px] max-w-md">
+                                        <Search size={16} className="absolute left-3.5 top-3 text-slate-400 pointer-events-none" />
+                                        <input
+                                            type="text"
+                                            value={bulkModalSearch}
+                                            onChange={(e) => setBulkModalSearch(e.target.value)}
+                                            placeholder="Filter by product, target, HS code, supplier..."
+                                            className="w-full pl-9 pr-9 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs sm:text-sm font-semibold outline-none focus:ring-2 focus:ring-amber-500"
+                                        />
+                                        {bulkModalSearch && (
+                                            <button
+                                                type="button"
+                                                onClick={() => setBulkModalSearch("")}
+                                                className="absolute right-3 top-2.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+                                                title="Clear search"
+                                            >
+                                                <X size={15} />
+                                            </button>
+                                        )}
+                                    </div>
                                 </div>
                             </div>
 
@@ -2080,29 +2124,45 @@ export default function NewPurchaseInvoicePage() {
 
                         {/* Batches Table with Checkboxes */}
                         <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-3">
-                            {/* Search Results Totals + Bulk Select / Unselect Bar */}
-                            <div className="flex flex-wrap items-center justify-between gap-3 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-800 rounded-2xl px-4 py-2.5 text-xs">
-                                <div className="flex flex-wrap items-center gap-3">
+                            {/* Search Results Totals + Selected Totals + Bulk Select / Unselect Bar */}
+                            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-800 rounded-2xl px-4 py-3 text-sm">
+                                <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                                     <span className="font-bold text-slate-500 dark:text-slate-400">
-                                        Matching: <strong className="text-slate-900 dark:text-white font-mono">{filteredBulkTotals.count}</strong> of {sources.length}
+                                        Filter: <strong className="text-slate-900 dark:text-white font-mono">{filteredBulkTotals.count}</strong> of {sources.length}
                                     </span>
                                     <span className="text-slate-300 dark:text-slate-700">|</span>
                                     <span className="font-bold text-slate-500 dark:text-slate-400">
-                                        Search Total Pending Qty:{" "}
+                                        Filter Pending Qty:{" "}
                                         <strong className="text-amber-600 dark:text-amber-400 font-mono">
                                             {filteredBulkTotals.totalPendingQty.toLocaleString(undefined, { maximumFractionDigits: 2 })} {bulkFilteredUom}
                                         </strong>
                                     </span>
                                     <span className="text-slate-300 dark:text-slate-700">|</span>
                                     <span className="font-bold text-slate-500 dark:text-slate-400">
-                                        Est. Value:{" "}
+                                        Filter Value:{" "}
                                         <strong className="text-emerald-600 dark:text-emerald-400 font-mono">
                                             Rs. {filteredBulkTotals.totalPendingAmount.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                                         </strong>
                                     </span>
+                                    <span className="text-slate-300 dark:text-slate-700">|</span>
+                                    <span className="font-bold text-indigo-600 dark:text-indigo-400">
+                                        Selected: <strong className="font-mono">{filteredBulkTotals.selectedInFiltered}</strong> ({filteredBulkTotals.totalAllocatedQty.toLocaleString(undefined, { maximumFractionDigits: 2 })} {bulkSelectedUom} • Rs. {filteredBulkTotals.totalLineAmount.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })})
+                                    </span>
                                 </div>
 
                                 <div className="flex flex-wrap items-center gap-2">
+                                    <button
+                                        type="button"
+                                        onClick={() => setBulkShowSelectedOnly(prev => !prev)}
+                                        className={cn(
+                                            "px-3 py-1 rounded-lg font-bold border transition-all",
+                                            bulkShowSelectedOnly
+                                                ? "bg-amber-500 text-white border-amber-500 shadow-sm"
+                                                : "bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-amber-400"
+                                        )}
+                                    >
+                                        Selected Only ({Object.values(bulkAllocations).filter(v => v.selected).length})
+                                    </button>
                                     <button
                                         type="button"
                                         onClick={() => {
@@ -2119,7 +2179,7 @@ export default function NewPurchaseInvoicePage() {
                                         }}
                                         className="px-3 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-500/30 font-bold hover:bg-indigo-600 hover:text-white transition-all"
                                     >
-                                        Select Filtered ({filteredBulkTotals.count})
+                                        Select All Filtered ({filteredBulkTotals.count})
                                     </button>
                                     <button
                                         type="button"
@@ -2139,7 +2199,7 @@ export default function NewPurchaseInvoicePage() {
                                     >
                                         Unselect Filtered
                                     </button>
-                                    {Object.values(bulkAllocations).some(v => v.selected) && (
+                                    {(Object.values(bulkAllocations).some(v => v.selected) || bulkModalHsCode !== "ALL" || bulkModalSearch || bulkShowSelectedOnly) && (
                                         <button
                                             type="button"
                                             onClick={() => {
@@ -2148,18 +2208,21 @@ export default function NewPurchaseInvoicePage() {
                                                     noneSelected[s.id] = { selected: false, allocatedQty: s.remainingQty, rate: s.rate };
                                                 });
                                                 setBulkAllocations(noneSelected);
+                                                setBulkModalHsCode("ALL");
+                                                setBulkModalSearch("");
+                                                setBulkShowSelectedOnly(false);
                                             }}
                                             className="px-2.5 py-1 rounded-lg text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-500/10 font-bold transition-all"
                                         >
-                                            Clear All
+                                            Reset / Clear All
                                         </button>
                                     )}
                                 </div>
                             </div>
 
                             <div className="border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden shadow-sm">
-                                <table className="w-full text-left text-xs sm:text-sm">
-                                    <thead className="bg-slate-100 dark:bg-slate-800/80 uppercase tracking-wider text-[11px] font-black text-slate-600 dark:text-slate-300">
+                                <table className="w-full text-left text-sm">
+                                    <thead className="bg-slate-100 dark:bg-slate-800/80 uppercase tracking-wider text-xs font-black text-slate-600 dark:text-slate-300">
                                         <tr>
                                             <th className="p-3 text-center w-12">
                                                 <input
@@ -2241,7 +2304,7 @@ export default function NewPurchaseInvoicePage() {
                                                             />
                                                         </td>
                                                         {/* Accrual # */}
-                                                        <td className="p-3 font-mono font-black text-indigo-600 dark:text-indigo-400">
+                                                        <td className="p-3 font-mono font-black text-sm text-indigo-600 dark:text-indigo-400 whitespace-nowrap">
                                                             {source.accrualNo}
                                                         </td>
                                                         {/* Production Date */}
@@ -2266,14 +2329,19 @@ export default function NewPurchaseInvoicePage() {
                                                                     </span>
                                                                 )}
                                                             </div>
-                                                            <div className="text-[11px] text-slate-400 font-mono mt-0.5">
+                                                            <div className="text-xs text-slate-400 font-mono mt-1">
                                                                 {source.productCode || '-'} {source.hsCode ? `• HS: ${source.hsCode}` : ''}
                                                             </div>
                                                             {(source.outputProductName || source.batchNo) && (
-                                                                <div className="mt-1 flex items-center gap-1.5 flex-wrap">
-                                                                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200/80 dark:border-indigo-800/80">
+                                                                <div className="mt-1.5 flex items-center gap-1.5 flex-wrap">
+                                                                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-xs font-bold bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200/80 dark:border-indigo-800/80">
                                                                         <span className="opacity-70 font-normal">🎯 Target:</span>
                                                                         <strong>{source.outputProductName || 'Batch'}</strong>
+                                                                        {source.outputProductHsCode && (
+                                                                            <span className="px-1.5 py-0.5 rounded bg-indigo-100 dark:bg-indigo-900/60 text-[11px] font-mono">
+                                                                                HS: {source.outputProductHsCode}
+                                                                            </span>
+                                                                        )}
                                                                         {source.outputQuantity ? (
                                                                             <span className="text-indigo-600 dark:text-indigo-400 font-mono">
                                                                                 ({Number(source.outputQuantity).toLocaleString()} {source.outputUnit || 'Units'})
@@ -2281,7 +2349,7 @@ export default function NewPurchaseInvoicePage() {
                                                                         ) : null}
                                                                     </span>
                                                                     {source.batchNo && (
-                                                                        <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-mono font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700">
+                                                                        <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-mono font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700">
                                                                             {source.batchNo}
                                                                         </span>
                                                                     )}
