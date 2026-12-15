@@ -120,37 +120,44 @@ export async function POST(req: NextRequest) {
                 const totalStockDeductValue = Math.round((qtyToSettle * stockRate) * 100) / 100;
                 const lotRef = item.lotNo ? `-[${item.lotNo}]` : '';
 
-                // 1. Deduct Physical Stock from Warehouse (StockLedger Out)
-                await tx.stockLedger.create({
-                    data: {
-                        companyId,
-                        productId: productIdToDeduct,
-                        warehouseId: whToUse,
-                        date: settlementDate,
-                        qtyIn: 0,
-                        qtyOut: qtyToSettle,
-                        costRate: stockRate,
-                        refType: 'PRODUCTION',
-                        refId: pAccrual.productionId || pAccrual.id,
-                        stage: pAccrual.stage || 'RAW',
-                        batchNo: `STOCK-SETTLE-[${pAccrual.accrualNo}]${lotRef}`
-                    }
+                // Fetch Product first to determine if it is a physical item or a processing service
+                const inProduct = await tx.product.findUnique({
+                    where: { id: productIdToDeduct },
+                    include: { Category: true }
                 });
+                const isServiceSettlement = Boolean(inProduct?.isService);
+
+                // 1. Deduct Physical Stock from Warehouse (skip for processing services)
+                if (!isServiceSettlement) {
+                    await tx.stockLedger.create({
+                        data: {
+                            companyId,
+                            productId: productIdToDeduct,
+                            warehouseId: whToUse,
+                            date: settlementDate,
+                            qtyIn: 0,
+                            qtyOut: qtyToSettle,
+                            costRate: stockRate,
+                            refType: 'PRODUCTION',
+                            refId: pAccrual.productionId || pAccrual.id,
+                            stage: pAccrual.stage || 'RAW',
+                            batchNo: `STOCK-SETTLE-[${pAccrual.accrualNo}]${lotRef}`
+                        }
+                    });
+                }
 
                 // 1.1 If this was an unconsumed purchase invoice item, increment consumedQty
                 if (item.purchaseInvoiceItemId && !item.purchaseInvoiceItemId.startsWith('OPENING-') && !item.purchaseInvoiceItemId.startsWith('GRN-')) {
                     await tx.purchaseInvoiceItem.update({
                         where: { id: item.purchaseInvoiceItemId },
                         data: { consumedQty: { increment: qtyToSettle } }
-                    }).catch((e) => console.warn("Could not increment consumedQty on purchase invoice lot:", e));
+                    });
                 }
 
-                // 2. Identify Product's Physical Inventory Asset Account (Credit side)
-                const inProduct = await tx.product.findUnique({
-                    where: { id: productIdToDeduct },
-                    include: { Category: true }
-                });
-                let inventoryAccount = inProduct?.inventoryAccountId || inProduct?.Category?.wipAccountId;
+                // 2. Identify Product's Inventory / Purchase / WIP Account (Credit side)
+                let inventoryAccount = isServiceSettlement
+                    ? (inProduct?.Category?.wipAccountId || inProduct?.purchaseAccountId || inProduct?.inventoryAccountId)
+                    : (inProduct?.inventoryAccountId || inProduct?.Category?.wipAccountId);
                 if (!inventoryAccount) {
                     const defInv = await tx.account.findFirst({
                         where: { 
@@ -170,60 +177,60 @@ export async function POST(req: NextRequest) {
                 }
 
                 // 3. Post General Ledger Entry
-                // Debit: Accrued Liabilities (2130) -> clears the booked unbilled liability
-                // Credit: Raw Material Inventory (1310) -> reduces the physical inventory asset
-                // Any difference between original accrual rate and stock rate balances to Variance / COGS
                 if (accruedLiabilityAcc && inventoryAccount) {
                     const jvNo = `JV-SETTLE-${Date.now()}-${Math.floor(1000 + Math.random() * 9000)}`;
                     const rateVariance = Math.round((totalAccrualValue - totalStockDeductValue) * 100) / 100;
 
-                    const glLines: any[] = [
-                        {
+                    const glLines: any[] = [];
+                    if (totalAccrualValue > 0) {
+                        glLines.push({
                             accountId: accruedLiabilityAcc.id,
                             debit: totalAccrualValue,
                             credit: 0,
                             narration: `Clear Unbilled Accrual [${pAccrual.accrualNo}] (${qtyToSettle} @ Rs. ${originalRate})`
-                        },
-                        {
+                        });
+                    }
+                    if (totalStockDeductValue > 0) {
+                        glLines.push({
                             accountId: inventoryAccount,
                             debit: 0,
                             credit: totalStockDeductValue,
-                            narration: `Physical Stock Out: ${inProduct?.name || 'Raw Material'} (${qtyToSettle} @ Rs. ${stockRate})`
-                        }
-                    ];
+                            narration: `${isServiceSettlement ? 'Bill Offset' : 'Physical Stock Out'}: ${inProduct?.name || 'Material'} (${qtyToSettle} @ Rs. ${stockRate})`
+                        });
+                    }
 
                     if (Math.abs(rateVariance) > 0.01 && varianceAccount) {
                         if (rateVariance > 0) {
-                            // Accrued liability was higher than actual stock cost -> favorable variance (Credit)
                             glLines.push({
                                 accountId: varianceAccount.id,
                                 debit: 0,
                                 credit: rateVariance,
-                                narration: `Accrual vs Physical Stock Rate Variance [${pAccrual.accrualNo}]`
+                                narration: `Accrual vs ${isServiceSettlement ? 'Bill' : 'Physical Stock'} Rate Variance [${pAccrual.accrualNo}]`
                             });
                         } else {
-                            // Stock cost was higher than accrued liability -> unfavorable variance (Debit)
                             glLines.push({
                                 accountId: varianceAccount.id,
                                 debit: Math.abs(rateVariance),
                                 credit: 0,
-                                narration: `Accrual vs Physical Stock Rate Variance [${pAccrual.accrualNo}]`
+                                narration: `Accrual vs ${isServiceSettlement ? 'Bill' : 'Physical Stock'} Rate Variance [${pAccrual.accrualNo}]`
                             });
                         }
                     }
 
-                    await tx.journalEntry.create({
-                        data: {
-                            companyId,
-                            number: jvNo,
-                            date: settlementDate,
-                            type: 'JOURNAL',
-                            financialYearId: activeFy?.id || null,
-                            reference: pAccrual.accrualNo,
-                            narration: `Settle Accrual [${pAccrual.accrualNo}] against Physical Stock: ${inProduct?.name || 'Raw Material'} (${qtyToSettle} @ Rs. ${stockRate})`,
-                            lines: { create: glLines }
-                        }
-                    });
+                    if (glLines.length >= 2) {
+                        await tx.journalEntry.create({
+                            data: {
+                                companyId,
+                                number: jvNo,
+                                date: settlementDate,
+                                type: 'JOURNAL',
+                                financialYearId: activeFy?.id || null,
+                                reference: pAccrual.accrualNo,
+                                narration: `Settle Accrual [${pAccrual.accrualNo}] against ${isServiceSettlement ? 'Service Bill' : 'Physical Stock'}: ${inProduct?.name || 'Material'} (${qtyToSettle} @ Rs. ${stockRate})`,
+                                lines: { create: glLines }
+                            }
+                        });
+                    }
                 }
 
                 // 4. Update ProductionAccrual status & settled details

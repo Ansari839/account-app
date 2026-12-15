@@ -334,14 +334,16 @@ export async function GET(req: NextRequest) {
         }, {});
 
         for (const [productId, items] of Object.entries(itemsByProduct)) {
+            const itemList = items as any[];
+            const isServiceProduct = Boolean(itemList[0]?.Product?.isService);
             const stockKey = `${productId}-RAW-STD`;
             let remainingStock = stockRates[stockKey] ? stockRates[stockKey].qty : 0;
 
-            for (const item of (items as any[])) {
-                if (remainingStock <= 0) break;
+            for (const item of itemList) {
+                if (!isServiceProduct && remainingStock <= 0) break;
                 const unconsumedQty = Number(item.qty) - Number(item.consumedQty || 0);
                 if (unconsumedQty <= 0) continue;
-                const cappedQty = Math.min(unconsumedQty, remainingStock);
+                const cappedQty = isServiceProduct ? unconsumedQty : Math.min(unconsumedQty, remainingStock);
                 if (cappedQty > 0) {
                     availableLots.push({
                         id: item.id,
@@ -350,8 +352,8 @@ export async function GET(req: NextRequest) {
                         productCode: item.Product?.code || '',
                         hsCode: item.Product?.hsCode || '',
                         unitName: item.Unit?.code || item.Product?.Unit?.code || 'KG',
-                        stage: item.Product?.stage || 'RAW',
-                        isService: item.Product?.isService || false,
+                        stage: item.Product?.stage || (isServiceProduct ? 'FINISH' : 'RAW'),
+                        isService: isServiceProduct,
                         supplierName: item.PurchaseInvoice?.Supplier?.name || 'Vendor',
                         invoiceNo: item.PurchaseInvoice.invoiceNo,
                         date: item.PurchaseInvoice.date ? new Date(item.PurchaseInvoice.date).toISOString().split('T')[0] : '',
@@ -361,7 +363,9 @@ export async function GET(req: NextRequest) {
                         isEFS: false,
                         origin: 'LOCAL'
                     });
-                    remainingStock -= cappedQty;
+                    if (!isServiceProduct) {
+                        remainingStock -= cappedQty;
+                    }
                 }
             }
         }
