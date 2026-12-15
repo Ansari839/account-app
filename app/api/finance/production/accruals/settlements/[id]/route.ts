@@ -292,11 +292,43 @@ export async function DELETE(
         if (error) return error;
 
         const { id } = await context.params;
-        const rawId = id.replace(/^(STOCK-|INV-)/, "");
-        const isStock = !id.startsWith("INV-");
+        const rawId = id.replace(/^(STOCK-|INV-|JV-)/, "");
+        const isJv = id.startsWith("JV-");
+        const isStock = !id.startsWith("INV-") && !isJv;
 
         const result = await prisma.$transaction(async (tx) => {
-            if (isStock) {
+            if (isJv) {
+                const jv = await tx.journalEntry.findUnique({ where: { id: rawId } });
+                if (!jv || jv.companyId !== companyId) {
+                    throw new Error("Journal settlement record not found or already deleted");
+                }
+
+                const qtyRateMatch = jv.narration?.match(/\(([\d.]+)\s*@\s*Rs\.\s*([\d.]+)\)/i);
+                const parsedQty = qtyRateMatch ? Number(qtyRateMatch[1]) : 0;
+
+                await tx.journalLine.deleteMany({ where: { entryId: jv.id } });
+                await tx.journalEntry.delete({ where: { id: jv.id } });
+
+                if (jv.reference) {
+                    const acc = await tx.productionAccrual.findFirst({
+                        where: { companyId, accrualNo: jv.reference }
+                    });
+                    if (acc) {
+                        const newBilled = parsedQty > 0 ? Math.max(0, Number(acc.billedQty) - parsedQty) : 0;
+                        const newStatus = newBilled <= 0.001 ? "PENDING" : "PARTIALLY_BILLED";
+                        let cleanedRemarks = (acc.remarks || '');
+                        if (newBilled <= 0.001) {
+                            cleanedRemarks = cleanedRemarks.replace(/\[Settled from Stock:[^\]]+\]/g, '').trim();
+                        }
+                        await tx.productionAccrual.update({
+                            where: { id: acc.id },
+                            data: { billedQty: newBilled, status: newStatus, remarks: cleanedRemarks || null }
+                        });
+                    }
+                }
+
+                return { reverted: true, accrualNo: jv.reference || jv.number };
+            } else if (isStock) {
                 const sl = await tx.stockLedger.findUnique({
                     where: { id: rawId },
                     include: { Product: true }
@@ -343,6 +375,19 @@ export async function DELETE(
 
                 // 2. Delete the StockLedger deduction (instantly restoring warehouse inventory)
                 await tx.stockLedger.delete({ where: { id: sl.id } });
+
+                // 2.1 If this settlement consumed a PurchaseInvoiceItem, restore its consumedQty
+                const piMatch = sl.batchNo?.match(/-\[PI:([^\]]+)\]/);
+                if (piMatch && piMatch[1]) {
+                    const piItem = await tx.purchaseInvoiceItem.findUnique({ where: { id: piMatch[1] } });
+                    if (piItem) {
+                        const restoredConsumed = Math.max(0, Number(piItem.consumedQty || 0) - Number(sl.qtyOut || 0));
+                        await tx.purchaseInvoiceItem.update({
+                            where: { id: piItem.id },
+                            data: { consumedQty: restoredConsumed }
+                        });
+                    }
+                }
 
                 // 3. Revert ProductionAccrual: reduce billedQty & set status back to PENDING if 0
                 if (acc) {

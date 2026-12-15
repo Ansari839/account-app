@@ -6,11 +6,11 @@ import { authenticatedFetch } from "@/lib/api-client";
 import { 
     PackageSearch, Loader2, ArrowRight, Layers, Factory, 
     CheckCircle2, Clock, AlertCircle, FileText, ExternalLink, 
-    ChevronDown, ChevronUp, Search, Filter, Warehouse as WarehouseIcon, 
+    ChevronDown, ChevronUp, ChevronRight, Search, Filter, Warehouse as WarehouseIcon, 
     Tag, Coins, Check, ArrowUpRight, Scissors, Sparkles, AlertTriangle,
     X, Eye, ArrowRightCircle, LayoutGrid, List,
     History, Edit2, Trash2, Package, Receipt,
-    Boxes, Palette, Hash, Scale, Wallet
+    Boxes, Palette, Hash, Scale, Wallet, RotateCcw
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useRouter } from "next/navigation";
@@ -47,6 +47,11 @@ export default function ProductionDashboard() {
     // Settled Accruals History & CRUD State
     const [settledHistory, setSettledHistory] = useState<any[]>([]);
     const [settledSearch, setSettledSearch] = useState("");
+    const [settledHsFilter, setSettledHsFilter] = useState<string>("ALL");
+    const [settledModeFilter, setSettledModeFilter] = useState<"ALL" | "STOCK" | "INVOICE">("ALL");
+    const [selectedSettlementIds, setSelectedSettlementIds] = useState<Set<string>>(new Set());
+    const [expandedBulkGroups, setExpandedBulkGroups] = useState<Set<string>>(new Set());
+    const [isBulkReverting, setIsBulkReverting] = useState(false);
     const [isSettledHistoryOpen, setIsSettledHistoryOpen] = useState(false);
     const [viewingSettlement, setViewingSettlement] = useState<any | null>(null);
     const [editingSettlement, setEditingSettlement] = useState<any | null>(null);
@@ -130,6 +135,36 @@ export default function ProductionDashboard() {
         } finally {
             setIsRevertingSettlement(false);
         }
+    };
+
+    const handleBulkRevertSettlements = async () => {
+        if (selectedSettlementIds.size === 0) return;
+        const count = selectedSettlementIds.size;
+        if (!confirm(`Are you sure you want to revert/delete ${count} selected settlement(s)?\n\nThis will restore stock/invoice quantities, delete linked GL journal entries, and revert accruals back to PENDING.`)) {
+            return;
+        }
+        setIsBulkReverting(true);
+        const ids = Array.from(selectedSettlementIds);
+        const failed: string[] = [];
+        for (const sId of ids) {
+            try {
+                const res = await authenticatedFetch(`/api/finance/production/accruals/settlements/${sId}`, {
+                    method: "DELETE"
+                });
+                const json = await res.json().catch(() => ({}));
+                if (!res.ok || !json.success) {
+                    failed.push(json.error || sId);
+                }
+            } catch (e: any) {
+                failed.push(e?.message || sId);
+            }
+        }
+        setIsBulkReverting(false);
+        setSelectedSettlementIds(new Set());
+        if (failed.length > 0) {
+            alert(`${failed.length} settlement(s) failed to revert:\n${failed.slice(0, 3).join("\n")}`);
+        }
+        await Promise.all([fetchSettledHistory(), fetchDashboardData()]);
     };
 
     const handleSaveEditSettlement = async () => {
@@ -298,18 +333,96 @@ export default function ProductionDashboard() {
         };
     }, [filteredBatches]);
 
+    const settledHsOptions = useMemo(() => {
+        const map = new Map<string, Set<string>>();
+        settledHistory.forEach((s: any) => {
+            if (s.hsCode) {
+                if (!map.has(s.hsCode)) map.set(s.hsCode, new Set());
+                if (s.productName) map.get(s.hsCode)!.add(s.productName);
+            }
+            if (s.outputProductHsCode) {
+                if (!map.has(s.outputProductHsCode)) map.set(s.outputProductHsCode, new Set());
+                if (s.outputProductName && s.outputProductName !== "-") {
+                    map.get(s.outputProductHsCode)!.add(`Target: ${s.outputProductName}`);
+                }
+            }
+        });
+        const opts = Array.from(map.entries())
+            .sort((a, b) => a[0].localeCompare(b[0]))
+            .map(([hs, names]) => ({
+                value: hs,
+                label: `${hs} (${Array.from(names).slice(0, 2).join(", ")})`
+            }));
+        return [{ value: "ALL", label: "All HS Codes" }, ...opts];
+    }, [settledHistory]);
+
     const filteredSettledHistory = useMemo(() => {
-        if (!settledSearch) return settledHistory;
-        const q = settledSearch.toLowerCase();
-        return settledHistory.filter((s: any) => 
-            s.accrualNo?.toLowerCase().includes(q) ||
-            s.productName?.toLowerCase().includes(q) ||
-            s.productCode?.toLowerCase().includes(q) ||
-            s.warehouseName?.toLowerCase().includes(q) ||
-            s.lotNo?.toLowerCase().includes(q) ||
-            s.journalEntry?.number?.toLowerCase().includes(q)
-        );
-    }, [settledHistory, settledSearch]);
+        const q = settledSearch.trim().toLowerCase();
+        return settledHistory.filter((s: any) => {
+            if (settledModeFilter !== "ALL" && s.settlementType !== settledModeFilter) return false;
+            if (settledHsFilter !== "ALL" && s.hsCode !== settledHsFilter && s.outputProductHsCode !== settledHsFilter) return false;
+            if (!q) return true;
+            return (
+                s.accrualNo?.toLowerCase().includes(q) ||
+                s.productName?.toLowerCase().includes(q) ||
+                s.productCode?.toLowerCase().includes(q) ||
+                s.hsCode?.toLowerCase().includes(q) ||
+                s.outputProductName?.toLowerCase().includes(q) ||
+                s.outputProductHsCode?.toLowerCase().includes(q) ||
+                s.warehouseName?.toLowerCase().includes(q) ||
+                s.lotNo?.toLowerCase().includes(q) ||
+                s.journalEntry?.number?.toLowerCase().includes(q) ||
+                s.purchaseInvoice?.invoiceNo?.toLowerCase().includes(q)
+            );
+        });
+    }, [settledHistory, settledSearch, settledHsFilter, settledModeFilter]);
+
+    const groupedSettledHistory = useMemo(() => {
+        const groupMap = new Map<string, any[]>();
+        filteredSettledHistory.forEach((s: any) => {
+            const key = s.bulkGroupKey || s.id;
+            if (!groupMap.has(key)) groupMap.set(key, []);
+            groupMap.get(key)!.push(s);
+        });
+        return Array.from(groupMap.entries()).map(([key, items]) => ({
+            key,
+            isBulk: items.length > 1,
+            items,
+            lead: items[0],
+            totalQty: items.reduce((sum, it) => sum + Number(it.qty || 0), 0),
+            totalAmount: items.reduce((sum, it) => sum + Number(it.amount || 0), 0),
+        }));
+    }, [filteredSettledHistory]);
+
+    const settledTotals = useMemo(() => {
+        let filterQty = 0;
+        let filterAmount = 0;
+        let selectedQty = 0;
+        let selectedAmount = 0;
+        let selectedCount = 0;
+
+        filteredSettledHistory.forEach((s: any) => {
+            const q = Number(s.qty || 0);
+            const a = Number(s.amount || 0);
+            filterQty += q;
+            filterAmount += a;
+            if (selectedSettlementIds.has(s.id)) {
+                selectedCount++;
+                selectedQty += q;
+                selectedAmount += a;
+            }
+        });
+
+        return {
+            filterCount: filteredSettledHistory.length,
+            filterQty,
+            filterAmount,
+            selectedCount,
+            selectedQty,
+            selectedAmount,
+            allFilteredSelected: filteredSettledHistory.length > 0 && selectedCount === filteredSettledHistory.length
+        };
+    }, [filteredSettledHistory, selectedSettlementIds]);
 
     if (permissionsLoaded && !isManufacturing) {
         return (
@@ -1983,28 +2096,113 @@ export default function ProductionDashboard() {
                             </button>
                         </div>
 
-                        {/* Search & Summary Bar */}
-                        <div className="p-5 border-b border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/20 flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-4">
-                            <div className="relative flex-1 max-w-md">
-                                <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
-                                <input
-                                    type="text"
-                                    value={settledSearch}
-                                    onChange={(e) => setSettledSearch(e.target.value)}
-                                    placeholder="Filter by Accrual #, Product, Warehouse, Lot, JV #..."
-                                    className="w-full pl-9 pr-4 py-2 text-xs font-medium rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 outline-none focus:ring-2 focus:ring-emerald-500"
-                                />
+                        {/* Search, HS Code Filter & Summary Bar */}
+                        <div className="p-4 sm:p-5 border-b border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/20 space-y-3">
+                            <div className="flex flex-col lg:flex-row justify-between items-stretch lg:items-center gap-3">
+                                <div className="flex flex-wrap items-center gap-2.5 flex-1">
+                                    <div className="relative flex-1 min-w-[220px] max-w-md">
+                                        <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+                                        <input
+                                            type="text"
+                                            value={settledSearch}
+                                            onChange={(e) => setSettledSearch(e.target.value)}
+                                            placeholder="Filter by Accrual #, Product, HS Code, Warehouse, Lot, JV #..."
+                                            className="w-full pl-9 pr-4 py-2 text-xs font-medium rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 outline-none focus:ring-2 focus:ring-emerald-500"
+                                        />
+                                    </div>
+                                    <div className="w-64 sm:w-72">
+                                        <Combobox
+                                            options={settledHsOptions}
+                                            value={settledHsFilter}
+                                            onChange={(val) => setSettledHsFilter(val || "ALL")}
+                                            placeholder="Filter by HS Code..."
+                                            searchPlaceholder="Search HS Code..."
+                                            className="w-full text-xs font-bold"
+                                        />
+                                    </div>
+                                    <select
+                                        value={settledModeFilter}
+                                        onChange={(e) => setSettledModeFilter(e.target.value as any)}
+                                        className="px-3 py-2 text-xs font-bold rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 outline-none focus:ring-2 focus:ring-emerald-500"
+                                    >
+                                        <option value="ALL">All Modes</option>
+                                        <option value="STOCK">Stock Deductions</option>
+                                        <option value="INVOICE">Vendor Invoices</option>
+                                    </select>
+                                    {(settledSearch || settledHsFilter !== "ALL" || settledModeFilter !== "ALL") && (
+                                        <button
+                                            type="button"
+                                            onClick={() => {
+                                                setSettledSearch("");
+                                                setSettledHsFilter("ALL");
+                                                setSettledModeFilter("ALL");
+                                            }}
+                                            className="px-3 py-2 rounded-xl text-xs font-bold bg-rose-50 dark:bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-500/20 flex items-center gap-1"
+                                        >
+                                            <RotateCcw size={12} /> Reset
+                                        </button>
+                                    )}
+                                </div>
+
+                                <div className="flex items-center gap-2 flex-wrap">
+                                    <span className="text-xs font-bold px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300">
+                                        Stock: {settledHistory.filter(s => s.settlementType === 'STOCK').length}
+                                    </span>
+                                    <span className="text-xs font-bold px-3 py-1 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-950/40 dark:text-amber-300">
+                                        Invoices: {settledHistory.filter(s => s.settlementType === 'INVOICE').length}
+                                    </span>
+                                </div>
                             </div>
-                            <div className="flex items-center gap-3 flex-wrap">
-                                <span className="text-xs font-bold text-slate-500">
-                                    Total Settled: <strong className="text-slate-900 dark:text-white font-mono">{filteredSettledHistory.length}</strong> Record(s)
-                                </span>
-                                <span className="text-xs font-bold px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300">
-                                    Stock Deductions: {settledHistory.filter(s => s.settlementType === 'STOCK').length}
-                                </span>
-                                <span className="text-xs font-bold px-3 py-1 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-950/40 dark:text-amber-300">
-                                    Vendor Invoices: {settledHistory.filter(s => s.settlementType === 'INVOICE').length}
-                                </span>
+
+                            {/* Totals & Bulk Select / Delete Bar */}
+                            <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-200/70 dark:border-slate-800 text-xs">
+                                <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                                    <span className="font-bold text-slate-500 dark:text-slate-400">
+                                        Filter Total: <strong className="text-slate-900 dark:text-white font-mono">{settledTotals.filterCount}</strong> Record(s)
+                                        {" • "}
+                                        <strong className="text-amber-600 dark:text-amber-400 font-mono">{settledTotals.filterQty.toLocaleString(undefined, { maximumFractionDigits: 2 })} KG</strong>
+                                        {" • "}
+                                        <strong className="text-emerald-600 dark:text-emerald-400 font-mono">Rs. {settledTotals.filterAmount.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</strong>
+                                    </span>
+                                    {settledTotals.selectedCount > 0 && (
+                                        <>
+                                            <span className="text-slate-300 dark:text-slate-700">|</span>
+                                            <span className="font-bold text-indigo-600 dark:text-indigo-400">
+                                                Selected: <strong className="font-mono">{settledTotals.selectedCount}</strong>
+                                                {" • "}
+                                                <strong className="font-mono">{settledTotals.selectedQty.toLocaleString(undefined, { maximumFractionDigits: 2 })} KG</strong>
+                                                {" • "}
+                                                <strong className="font-mono">Rs. {settledTotals.selectedAmount.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</strong>
+                                            </span>
+                                        </>
+                                    )}
+                                </div>
+
+                                <div className="flex flex-wrap items-center gap-2">
+                                    <button
+                                        type="button"
+                                        onClick={() => {
+                                            if (settledTotals.allFilteredSelected) {
+                                                setSelectedSettlementIds(new Set());
+                                            } else {
+                                                setSelectedSettlementIds(new Set(filteredSettledHistory.map((s: any) => s.id)));
+                                            }
+                                        }}
+                                        className="px-3 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-500/30 font-bold hover:bg-indigo-600 hover:text-white transition-colors cursor-pointer"
+                                    >
+                                        {settledTotals.allFilteredSelected ? "Unselect All" : `Select All (${settledTotals.filterCount})`}
+                                    </button>
+                                    {settledTotals.selectedCount > 0 && (
+                                        <button
+                                            type="button"
+                                            disabled={isBulkReverting}
+                                            onClick={handleBulkRevertSettlements}
+                                            className="px-3.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-black flex items-center gap-1.5 shadow-sm transition-colors disabled:opacity-50 cursor-pointer"
+                                        >
+                                            <Trash2 size={13} /> {isBulkReverting ? "Deleting..." : `Delete Selected (${settledTotals.selectedCount})`}
+                                        </button>
+                                    )}
+                                </div>
                             </div>
                         </div>
 
@@ -2018,106 +2216,278 @@ export default function ProductionDashboard() {
                                 </div>
                             ) : (
                                 <div className="overflow-x-auto">
-                                    <table className="w-full text-left text-xs min-w-[1100px]">
+                                    <table className="w-full text-left text-xs min-w-[1150px]">
                                         <thead className="bg-slate-50 dark:bg-slate-800/60 uppercase tracking-wider text-[11px] font-bold text-slate-700 dark:text-slate-300 border-b border-slate-200 dark:border-slate-800">
                                             <tr>
-                                                <th className="px-6 py-4">Accrual #</th>
-                                                <th className="px-6 py-4">Settlement Date</th>
-                                                <th className="px-6 py-4 text-center">Settlement Mode</th>
-                                                <th className="px-6 py-4">Settled Product / Material</th>
-                                                <th className="px-6 py-4">Warehouse &amp; Lot</th>
-                                                <th className="px-6 py-4 text-right">Settled Qty</th>
-                                                <th className="px-6 py-4 text-right">Cost Rate</th>
-                                                <th className="px-6 py-4 text-right">Total Amount</th>
-                                                <th className="px-6 py-4 text-center">GL Voucher</th>
-                                                <th className="px-6 py-4 text-center">Actions</th>
+                                                <th className="px-4 py-4 w-10 text-center">
+                                                    <input
+                                                        type="checkbox"
+                                                        checked={settledTotals.allFilteredSelected}
+                                                        onChange={() => {
+                                                            if (settledTotals.allFilteredSelected) {
+                                                                setSelectedSettlementIds(new Set());
+                                                            } else {
+                                                                setSelectedSettlementIds(new Set(filteredSettledHistory.map((s: any) => s.id)));
+                                                            }
+                                                        }}
+                                                        className="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500 cursor-pointer"
+                                                    />
+                                                </th>
+                                                <th className="px-4 py-4">Accrual #</th>
+                                                <th className="px-4 py-4">Settlement Date</th>
+                                                <th className="px-4 py-4 text-center">Mode</th>
+                                                <th className="px-4 py-4">Settled Item &amp; HS Code</th>
+                                                <th className="px-4 py-4">Warehouse &amp; Lot</th>
+                                                <th className="px-4 py-4 text-right">Settled Qty</th>
+                                                <th className="px-4 py-4 text-right">Cost Rate</th>
+                                                <th className="px-4 py-4 text-right">Total Amount</th>
+                                                <th className="px-4 py-4 text-center">GL Voucher</th>
+                                                <th className="px-4 py-4 text-center">Actions</th>
                                             </tr>
                                         </thead>
                                         <tbody className="divide-y divide-slate-100 dark:divide-slate-800/80">
-                                            {filteredSettledHistory.map((s: any) => (
-                                                <tr key={s.id} className="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition-colors">
-                                                    <td className="px-6 py-4 font-mono font-black text-indigo-600 dark:text-indigo-400">
-                                                        {s.accrualNo}
-                                                    </td>
-                                                    <td className="px-6 py-4 font-mono text-slate-500 whitespace-nowrap">
-                                                        {s.settlementDate || "-"}
-                                                    </td>
-                                                    <td className="px-6 py-4 text-center whitespace-nowrap">
-                                                        {s.settlementType === 'STOCK' ? (
-                                                            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
-                                                                <Package size={12} /> Stock Out
-                                                            </span>
-                                                        ) : (
-                                                            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800 dark:bg-amber-950/40 dark:text-amber-300 border border-amber-200 dark:border-amber-800">
-                                                                <Receipt size={12} /> Invoice
-                                                            </span>
+                                            {groupedSettledHistory.map((group) => {
+                                                const renderSingleRow = (s: any, isChild = false) => (
+                                                    <tr
+                                                        key={s.id}
+                                                        className={cn(
+                                                            "hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition-colors",
+                                                            isChild && "bg-slate-50/50 dark:bg-slate-800/20"
                                                         )}
-                                                    </td>
-                                                    <td className="px-6 py-4">
-                                                        <div className="font-bold text-slate-900 dark:text-white text-xs">{s.productName}</div>
-                                                        <div className="text-[11px] text-slate-400 font-mono mt-0.5">{s.productCode}</div>
-                                                    </td>
-                                                    <td className="px-6 py-4">
-                                                        <div className="font-semibold text-slate-700 dark:text-slate-300">{s.warehouseName}</div>
-                                                        {s.lotNo && s.lotNo !== '-' && (
-                                                            <div className="text-[11px] text-slate-400 font-mono mt-0.5">Lot: {s.lotNo}</div>
-                                                        )}
-                                                    </td>
-                                                    <td className="px-6 py-4 text-right font-mono font-bold text-slate-900 dark:text-white whitespace-nowrap">
-                                                        {Number(s.qty).toLocaleString()} KG
-                                                    </td>
-                                                    <td className="px-6 py-4 text-right font-mono text-slate-600 dark:text-slate-300 whitespace-nowrap">
-                                                        Rs. {Number(s.rate).toFixed(2)}
-                                                    </td>
-                                                    <td className="px-6 py-4 text-right font-mono font-black text-emerald-600 dark:text-emerald-400 whitespace-nowrap">
-                                                        Rs. {Number(s.amount).toLocaleString(undefined, { minimumFractionDigits: 2 })}
-                                                    </td>
-                                                    <td className="px-6 py-4 text-center whitespace-nowrap">
-                                                        {s.journalEntry ? (
-                                                            <span className="font-mono text-xs font-bold bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 px-2.5 py-1 rounded-lg border border-indigo-200 dark:border-indigo-800">
-                                                                {s.journalEntry.number}
-                                                            </span>
-                                                        ) : (
-                                                            <span className="text-slate-400 text-xs">-</span>
-                                                        )}
-                                                    </td>
-                                                    <td className="px-6 py-4 text-center whitespace-nowrap">
-                                                        <div className="flex items-center justify-center gap-1.5">
-                                                            <button
-                                                                type="button"
-                                                                onClick={() => setViewingSettlement(s)}
-                                                                className="p-1.5 rounded-lg bg-indigo-50 text-indigo-700 hover:bg-indigo-100 dark:bg-indigo-950/50 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 transition-colors cursor-pointer"
-                                                                title="View Details & GL Lines"
-                                                            >
-                                                                <Eye size={14} />
-                                                            </button>
-                                                            <button
-                                                                type="button"
-                                                                onClick={() => setEditingSettlement({
-                                                                    ...s,
-                                                                    qty: s.qty,
-                                                                    rate: s.rate,
-                                                                    warehouseId: s.warehouseId,
-                                                                    remarks: s.remarks || ''
-                                                                })}
-                                                                className="p-1.5 rounded-lg bg-amber-50 text-amber-700 hover:bg-amber-100 dark:bg-amber-950/50 dark:text-amber-300 border border-amber-200 dark:border-amber-800 transition-colors cursor-pointer"
-                                                                title="Edit Settlement (Qty / Rate / Warehouse)"
-                                                            >
-                                                                <Edit2 size={14} />
-                                                            </button>
-                                                            <button
-                                                                type="button"
-                                                                disabled={isRevertingSettlement}
-                                                                onClick={() => handleRevertSettlement(s)}
-                                                                className="p-1.5 rounded-lg bg-rose-50 text-rose-700 hover:bg-rose-100 dark:bg-rose-950/50 dark:text-rose-300 border border-rose-200 dark:border-rose-800 transition-colors disabled:opacity-50 cursor-pointer"
-                                                                title="Revert / Delete Settlement (Restores Stock)"
-                                                            >
-                                                                <Trash2 size={14} />
-                                                            </button>
-                                                        </div>
-                                                    </td>
-                                                </tr>
-                                            ))}
+                                                    >
+                                                        <td className="px-4 py-3.5 text-center">
+                                                            <input
+                                                                type="checkbox"
+                                                                checked={selectedSettlementIds.has(s.id)}
+                                                                onChange={(e) => {
+                                                                    setSelectedSettlementIds((prev) => {
+                                                                        const next = new Set(prev);
+                                                                        if (e.target.checked) next.add(s.id);
+                                                                        else next.delete(s.id);
+                                                                        return next;
+                                                                    });
+                                                                }}
+                                                                className="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500 cursor-pointer"
+                                                            />
+                                                        </td>
+                                                        <td className="px-4 py-3.5 font-mono font-black text-indigo-600 dark:text-indigo-400 whitespace-nowrap">
+                                                            {isChild && <span className="text-slate-400 mr-1.5">↳</span>}
+                                                            {s.accrualNo}
+                                                        </td>
+                                                        <td className="px-4 py-3.5 font-mono text-slate-500 whitespace-nowrap">
+                                                            {s.settlementDate || "-"}
+                                                        </td>
+                                                        <td className="px-4 py-3.5 text-center whitespace-nowrap">
+                                                            {s.settlementType === 'STOCK' ? (
+                                                                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+                                                                    <Package size={11} /> Stock Out
+                                                                </span>
+                                                            ) : (
+                                                                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 dark:bg-amber-950/40 dark:text-amber-300 border border-amber-200 dark:border-amber-800">
+                                                                    <Receipt size={11} /> Invoice
+                                                                </span>
+                                                            )}
+                                                        </td>
+                                                        <td className="px-4 py-3.5">
+                                                            <div className="font-bold text-slate-900 dark:text-white text-xs">{s.productName}</div>
+                                                            <div className="text-[11px] text-slate-400 font-mono mt-0.5 flex flex-wrap items-center gap-1.5">
+                                                                <span>{s.productCode || '-'}</span>
+                                                                {s.hsCode && (
+                                                                    <span className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold">
+                                                                        HS: {s.hsCode}
+                                                                    </span>
+                                                                )}
+                                                            </div>
+                                                            {s.outputProductName && s.outputProductName !== '-' && (
+                                                                <div className="text-[11px] text-indigo-600 dark:text-indigo-400 font-semibold mt-0.5 flex flex-wrap items-center gap-1">
+                                                                    <span>🎯 {s.outputProductName}</span>
+                                                                    {s.outputProductHsCode && (
+                                                                        <span className="px-1.5 py-0.5 rounded bg-indigo-50 dark:bg-indigo-950/50 font-mono text-[10px]">
+                                                                            HS: {s.outputProductHsCode}
+                                                                        </span>
+                                                                    )}
+                                                                </div>
+                                                            )}
+                                                        </td>
+                                                        <td className="px-4 py-3.5">
+                                                            <div className="font-semibold text-slate-700 dark:text-slate-300">{s.warehouseName}</div>
+                                                            {s.lotNo && s.lotNo !== '-' && (
+                                                                <div className="text-[11px] text-slate-400 font-mono mt-0.5">Lot: {s.lotNo}</div>
+                                                            )}
+                                                        </td>
+                                                        <td className="px-4 py-3.5 text-right font-mono font-bold text-slate-900 dark:text-white whitespace-nowrap">
+                                                            {Number(s.qty).toLocaleString()} KG
+                                                        </td>
+                                                        <td className="px-4 py-3.5 text-right font-mono text-slate-600 dark:text-slate-300 whitespace-nowrap">
+                                                            Rs. {Number(s.rate).toFixed(2)}
+                                                        </td>
+                                                        <td className="px-4 py-3.5 text-right font-mono font-black text-emerald-600 dark:text-emerald-400 whitespace-nowrap">
+                                                            Rs. {Number(s.amount).toLocaleString(undefined, { minimumFractionDigits: 2 })}
+                                                        </td>
+                                                        <td className="px-4 py-3.5 text-center whitespace-nowrap">
+                                                            {s.journalEntry ? (
+                                                                <span className="font-mono text-xs font-bold bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 px-2.5 py-1 rounded-lg border border-indigo-200 dark:border-indigo-800">
+                                                                    {s.journalEntry.number}
+                                                                </span>
+                                                            ) : (
+                                                                <span className="text-slate-400 text-xs">-</span>
+                                                            )}
+                                                        </td>
+                                                        <td className="px-4 py-3.5 text-center whitespace-nowrap">
+                                                            <div className="flex items-center justify-center gap-1.5">
+                                                                <button
+                                                                    type="button"
+                                                                    onClick={() => setViewingSettlement(s)}
+                                                                    className="p-1.5 rounded-lg bg-indigo-50 text-indigo-700 hover:bg-indigo-100 dark:bg-indigo-950/50 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 transition-colors cursor-pointer"
+                                                                    title="View Details & GL Lines"
+                                                                >
+                                                                    <Eye size={14} />
+                                                                </button>
+                                                                <button
+                                                                    type="button"
+                                                                    onClick={() => setEditingSettlement({
+                                                                        ...s,
+                                                                        qty: s.qty,
+                                                                        rate: s.rate,
+                                                                        warehouseId: s.warehouseId,
+                                                                        remarks: s.remarks || ''
+                                                                    })}
+                                                                    className="p-1.5 rounded-lg bg-amber-50 text-amber-700 hover:bg-amber-100 dark:bg-amber-950/50 dark:text-amber-300 border border-amber-200 dark:border-amber-800 transition-colors cursor-pointer"
+                                                                    title="Edit Settlement (Qty / Rate / Warehouse)"
+                                                                >
+                                                                    <Edit2 size={14} />
+                                                                </button>
+                                                                <button
+                                                                    type="button"
+                                                                    disabled={isRevertingSettlement}
+                                                                    onClick={() => handleRevertSettlement(s)}
+                                                                    className="p-1.5 rounded-lg bg-rose-50 text-rose-700 hover:bg-rose-100 dark:bg-rose-950/50 dark:text-rose-300 border border-rose-200 dark:border-rose-800 transition-colors disabled:opacity-50 cursor-pointer"
+                                                                    title="Revert / Delete Settlement (Restores Stock)"
+                                                                >
+                                                                    <Trash2 size={14} />
+                                                                </button>
+                                                            </div>
+                                                        </td>
+                                                    </tr>
+                                                );
+
+                                                if (!group.isBulk) {
+                                                    return renderSingleRow(group.lead, false);
+                                                }
+
+                                                const isExpanded = expandedBulkGroups.has(group.key);
+                                                const allGroupSelected = group.items.every((it: any) => selectedSettlementIds.has(it.id));
+                                                const lead = group.lead;
+
+                                                return (
+                                                    <React.Fragment key={group.key}>
+                                                        <tr
+                                                            onClick={() => {
+                                                                setExpandedBulkGroups((prev) => {
+                                                                    const next = new Set(prev);
+                                                                    if (next.has(group.key)) next.delete(group.key);
+                                                                    else next.add(group.key);
+                                                                    return next;
+                                                                });
+                                                            }}
+                                                            className="bg-indigo-50/40 dark:bg-indigo-950/20 hover:bg-indigo-50 dark:hover:bg-indigo-950/35 cursor-pointer transition-colors font-semibold"
+                                                        >
+                                                            <td className="px-4 py-4 text-center" onClick={(e) => e.stopPropagation()}>
+                                                                <input
+                                                                    type="checkbox"
+                                                                    checked={allGroupSelected}
+                                                                    onChange={(e) => {
+                                                                        setSelectedSettlementIds((prev) => {
+                                                                            const next = new Set(prev);
+                                                                            group.items.forEach((it: any) => {
+                                                                                if (e.target.checked) next.add(it.id);
+                                                                                else next.delete(it.id);
+                                                                            });
+                                                                            return next;
+                                                                        });
+                                                                    }}
+                                                                    className="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500 cursor-pointer"
+                                                                />
+                                                            </td>
+                                                            <td className="px-4 py-4 whitespace-nowrap">
+                                                                <span className="inline-flex items-center gap-1.5 font-black text-indigo-700 dark:text-indigo-300">
+                                                                    {isExpanded ? <ChevronDown size={15} /> : <ChevronRight size={15} />}
+                                                                    <span>BULK ({group.items.length} Batches)</span>
+                                                                </span>
+                                                            </td>
+                                                            <td className="px-4 py-4 font-mono text-slate-500 whitespace-nowrap">
+                                                                {lead.settlementDate || "-"}
+                                                            </td>
+                                                            <td className="px-4 py-4 text-center whitespace-nowrap">
+                                                                {lead.settlementType === 'STOCK' ? (
+                                                                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+                                                                        <Package size={11} /> Bulk Stock
+                                                                    </span>
+                                                                ) : (
+                                                                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 dark:bg-amber-950/40 dark:text-amber-300 border border-amber-200 dark:border-amber-800">
+                                                                        <Receipt size={11} /> Bulk Invoice
+                                                                    </span>
+                                                                )}
+                                                            </td>
+                                                            <td className="px-4 py-4">
+                                                                <div className="font-bold text-slate-900 dark:text-white text-xs">{lead.productName}</div>
+                                                                <div className="text-[11px] text-slate-400 font-mono mt-0.5 flex flex-wrap items-center gap-1.5">
+                                                                    <span>{lead.productCode || '-'}</span>
+                                                                    {lead.hsCode && (
+                                                                        <span className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold">
+                                                                            HS: {lead.hsCode}
+                                                                        </span>
+                                                                    )}
+                                                                    <span className="text-indigo-500 font-sans font-bold">
+                                                                        • Click to {isExpanded ? "hide" : "view"} {group.items.length} accruals
+                                                                    </span>
+                                                                </div>
+                                                            </td>
+                                                            <td className="px-4 py-4">
+                                                                <div className="font-semibold text-slate-700 dark:text-slate-300">{lead.warehouseName}</div>
+                                                                {lead.lotNo && lead.lotNo !== '-' && (
+                                                                    <div className="text-[11px] text-slate-400 font-mono mt-0.5">Lot: {lead.lotNo}</div>
+                                                                )}
+                                                            </td>
+                                                            <td className="px-4 py-4 text-right font-mono font-black text-slate-900 dark:text-white whitespace-nowrap">
+                                                                {group.totalQty.toLocaleString(undefined, { maximumFractionDigits: 2 })} KG
+                                                            </td>
+                                                            <td className="px-4 py-4 text-right font-mono text-slate-500 whitespace-nowrap">
+                                                                Rs. {Number(lead.rate).toFixed(2)}
+                                                            </td>
+                                                            <td className="px-4 py-4 text-right font-mono font-black text-emerald-600 dark:text-emerald-400 whitespace-nowrap">
+                                                                Rs. {group.totalAmount.toLocaleString(undefined, { minimumFractionDigits: 2 })}
+                                                            </td>
+                                                            <td className="px-4 py-4 text-center whitespace-nowrap">
+                                                                {lead.journalEntry ? (
+                                                                    <span className="font-mono text-xs font-bold bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 px-2.5 py-1 rounded-lg border border-indigo-200 dark:border-indigo-800">
+                                                                        {lead.journalEntry.number}
+                                                                    </span>
+                                                                ) : (
+                                                                    <span className="text-slate-400 text-xs">-</span>
+                                                                )}
+                                                            </td>
+                                                            <td className="px-4 py-4 text-center whitespace-nowrap" onClick={(e) => e.stopPropagation()}>
+                                                                <button
+                                                                    type="button"
+                                                                    onClick={() => {
+                                                                        setExpandedBulkGroups((prev) => {
+                                                                            const next = new Set(prev);
+                                                                            if (next.has(group.key)) next.delete(group.key);
+                                                                            else next.add(group.key);
+                                                                            return next;
+                                                                        });
+                                                                    }}
+                                                                    className="px-2.5 py-1 rounded-lg bg-indigo-100 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 text-[11px] font-bold hover:bg-indigo-200 transition-colors cursor-pointer"
+                                                                >
+                                                                    {isExpanded ? "Collapse" : "Expand"}
+                                                                </button>
+                                                            </td>
+                                                        </tr>
+                                                        {isExpanded && group.items.map((child: any) => renderSingleRow(child, true))}
+                                                    </React.Fragment>
+                                                );
+                                            })}
                                         </tbody>
                                     </table>
                                 </div>

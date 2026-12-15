@@ -32,7 +32,7 @@ export async function GET(req: NextRequest) {
                     select: {
                         id: true,
                         date: true,
-                        Product: { select: { name: true, code: true } }
+                        Product: { select: { name: true, code: true, hsCode: true } }
                     }
                 },
                 PurchaseInvoiceItem: {
@@ -54,7 +54,7 @@ export async function GET(req: NextRequest) {
                                 }
                             }
                         },
-                        Product: { select: { id: true, name: true, code: true } }
+                        Product: { select: { id: true, name: true, code: true, hsCode: true } }
                     }
                 }
             },
@@ -101,8 +101,9 @@ export async function GET(req: NextRequest) {
 
         // Match StockLedger entries to Accruals
         for (const sl of stockLedgers) {
-            // batchNo format: STOCK-SETTLE-[PAC-YYYY-XXXX]-[optional-lot]
-            const match = sl.batchNo?.match(/^STOCK-SETTLE-\[([^\]]+)\](?:-\[(.*)\])?$/);
+            // batchNo format: STOCK-SETTLE-[PAC-YYYY-XXXX]-[optional-lot]-[PI:uuid]
+            const rawBatch = (sl.batchNo || "").replace(/-\[PI:[^\]]+\]$/, "");
+            const match = rawBatch.match(/^STOCK-SETTLE-\[([^\]]+)\](?:-\[(.*)\])?$/);
             const accrualNo = match ? match[1] : null;
             const lotNo = match ? match[2] : null;
 
@@ -115,10 +116,12 @@ export async function GET(req: NextRequest) {
             const jvs = accrualNo ? (jvMap[accrualNo] || []) : [];
             const linkedJv = jvs[0] || null;
 
+            const settleDateStr = sl.date ? new Date(sl.date).toISOString().split("T")[0] : "";
             settlements.push({
                 id: `STOCK-${sl.id}`,
                 settlementId: sl.id,
                 settlementType: "STOCK",
+                bulkGroupKey: `STOCK|${settleDateStr}|${sl.productId}|${sl.warehouseId || ''}|${lotNo || ''}`,
                 accrualId: acc?.id || null,
                 accrualNo: accrualNo || acc?.accrualNo || "PAC-UNKNOWN",
                 accrualDate: acc?.date || sl.date,
@@ -127,6 +130,7 @@ export async function GET(req: NextRequest) {
                 productionId: acc?.productionId || sl.refId,
                 productionBatchNo: `Batch #${(acc?.productionId || sl.refId)?.slice(-6).toUpperCase()}`,
                 outputProductName: acc?.ProductionRecord?.Product?.name || "-",
+                outputProductHsCode: acc?.ProductionRecord?.Product?.hsCode || "",
                 productId: sl.productId,
                 productName: sl.Product?.name || acc?.Product?.name || "Raw Material",
                 productCode: sl.Product?.code || acc?.Product?.code || "",
@@ -137,7 +141,7 @@ export async function GET(req: NextRequest) {
                 qty: Number(sl.qtyOut),
                 rate: Number(sl.costRate),
                 amount: Math.round(Number(sl.qtyOut) * Number(sl.costRate) * 100) / 100,
-                settlementDate: sl.date ? new Date(sl.date).toISOString().split("T")[0] : "",
+                settlementDate: settleDateStr,
                 remarks: acc?.remarks || `Settled from Warehouse Stock (${sl.Warehouse?.name || ''})`,
                 journalEntry: linkedJv ? {
                     id: linkedJv.id,
@@ -155,6 +159,63 @@ export async function GET(req: NextRequest) {
             });
         }
 
+        // Match any JV-SETTLE-* entries that don't have a StockLedger row (e.g. legacy service settlements)
+        const matchedJvIds = new Set(settlements.map(s => s.journalEntry?.id).filter(Boolean));
+        if (type !== "INVOICE") {
+            for (const jv of journalEntries) {
+                if (matchedJvIds.has(jv.id)) continue;
+                const acc = accruals.find(a => a.accrualNo === jv.reference);
+                if (accrualId && acc?.id !== accrualId) continue;
+                if (productionId && acc?.productionId !== productionId) continue;
+
+                const qtyRateMatch = jv.narration?.match(/\(([\d.]+)\s*@\s*Rs\.\s*([\d.]+)\)/i);
+                const parsedQty = qtyRateMatch ? Number(qtyRateMatch[1]) : Number(acc?.billedQty || 0);
+                const parsedRate = qtyRateMatch ? Number(qtyRateMatch[2]) : Number(acc?.rate || 0);
+                const settleDateStr = jv.date ? new Date(jv.date).toISOString().split("T")[0] : "";
+
+                settlements.push({
+                    id: `JV-${jv.id}`,
+                    settlementId: jv.id,
+                    settlementType: "STOCK",
+                    bulkGroupKey: `JV|${settleDateStr}|${acc?.productId || ''}|${jv.narration?.split(':')[1]?.split('(')[0]?.trim() || ''}`,
+                    accrualId: acc?.id || null,
+                    accrualNo: jv.reference || acc?.accrualNo || "PAC-UNKNOWN",
+                    accrualDate: acc?.date || jv.date,
+                    stage: acc?.stage || "FINISH",
+                    serviceType: acc?.serviceType || "DYEING",
+                    productionId: acc?.productionId || null,
+                    productionBatchNo: acc?.productionId ? `Batch #${acc.productionId.slice(-6).toUpperCase()}` : "-",
+                    outputProductName: acc?.ProductionRecord?.Product?.name || "-",
+                    outputProductHsCode: acc?.ProductionRecord?.Product?.hsCode || "",
+                    productId: acc?.productId || null,
+                    productName: acc?.Product?.name || "Service / Material",
+                    productCode: acc?.Product?.code || "",
+                    hsCode: acc?.Product?.hsCode || "",
+                    warehouseId: null,
+                    warehouseName: "Service / Bill Offset",
+                    lotNo: "-",
+                    qty: parsedQty,
+                    rate: parsedRate,
+                    amount: Math.round(parsedQty * parsedRate * 100) / 100,
+                    settlementDate: settleDateStr,
+                    remarks: jv.narration || acc?.remarks || "Settled",
+                    journalEntry: {
+                        id: jv.id,
+                        number: jv.number,
+                        date: jv.date,
+                        narration: jv.narration,
+                        lines: jv.lines.map((l: any) => ({
+                            accountCode: l.Account?.code,
+                            accountName: l.Account?.name,
+                            debit: Number(l.debit),
+                            credit: Number(l.credit)
+                        }))
+                    },
+                    purchaseInvoice: null
+                });
+            }
+        }
+
         // Match PurchaseInvoiceItems to Accruals
         if (type !== "STOCK") {
             for (const acc of accruals) {
@@ -164,6 +225,7 @@ export async function GET(req: NextRequest) {
                             id: `INV-${piItem.id}`,
                             settlementId: piItem.id,
                             settlementType: "INVOICE",
+                            bulkGroupKey: `INV|${piItem.PurchaseInvoice?.id || piItem.id}`,
                             accrualId: acc.id,
                             accrualNo: acc.accrualNo,
                             accrualDate: acc.date,
@@ -172,10 +234,11 @@ export async function GET(req: NextRequest) {
                             productionId: acc.productionId,
                             productionBatchNo: `Batch #${acc.productionId?.slice(-6).toUpperCase()}`,
                             outputProductName: acc.ProductionRecord?.Product?.name || "-",
+                            outputProductHsCode: acc.ProductionRecord?.Product?.hsCode || "",
                             productId: piItem.productId || acc.productId,
                             productName: piItem.Product?.name || acc.Product?.name || "Item",
                             productCode: piItem.Product?.code || acc.Product?.code || "",
-                            hsCode: acc.Product?.hsCode || "",
+                            hsCode: piItem.Product?.hsCode || acc.Product?.hsCode || "",
                             warehouseId: null,
                             warehouseName: "Supplier Invoice",
                             lotNo: piItem.PurchaseInvoice?.invoiceNo || "-",
@@ -215,6 +278,9 @@ export async function GET(req: NextRequest) {
                 s.accrualNo?.toLowerCase().includes(search) ||
                 s.productName?.toLowerCase().includes(search) ||
                 s.productCode?.toLowerCase().includes(search) ||
+                s.hsCode?.toLowerCase().includes(search) ||
+                s.outputProductName?.toLowerCase().includes(search) ||
+                s.outputProductHsCode?.toLowerCase().includes(search) ||
                 s.warehouseName?.toLowerCase().includes(search) ||
                 s.lotNo?.toLowerCase().includes(search) ||
                 s.remarks?.toLowerCase().includes(search) ||

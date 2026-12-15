@@ -119,6 +119,8 @@ export async function POST(req: NextRequest) {
                 const totalAccrualValue = Math.round((qtyToSettle * originalRate) * 100) / 100;
                 const totalStockDeductValue = Math.round((qtyToSettle * stockRate) * 100) / 100;
                 const lotRef = item.lotNo ? `-[${item.lotNo}]` : '';
+                const hasPiRef = item.purchaseInvoiceItemId && !item.purchaseInvoiceItemId.startsWith('OPENING-') && !item.purchaseInvoiceItemId.startsWith('GRN-');
+                const piRefTag = hasPiRef ? `-[PI:${item.purchaseInvoiceItemId}]` : '';
 
                 // Fetch Product first to determine if it is a physical item or a processing service
                 const inProduct = await tx.product.findUnique({
@@ -127,27 +129,25 @@ export async function POST(req: NextRequest) {
                 });
                 const isServiceSettlement = Boolean(inProduct?.isService);
 
-                // 1. Deduct Physical Stock from Warehouse (skip for processing services)
-                if (!isServiceSettlement) {
-                    await tx.stockLedger.create({
-                        data: {
-                            companyId,
-                            productId: productIdToDeduct,
-                            warehouseId: whToUse,
-                            date: settlementDate,
-                            qtyIn: 0,
-                            qtyOut: qtyToSettle,
-                            costRate: stockRate,
-                            refType: 'PRODUCTION',
-                            refId: pAccrual.productionId || pAccrual.id,
-                            stage: pAccrual.stage || 'RAW',
-                            batchNo: `STOCK-SETTLE-[${pAccrual.accrualNo}]${lotRef}`
-                        }
-                    });
-                }
+                // 1. Deduct from StockLedger (tracks remaining unconsumed balance for both physical & service bills)
+                await tx.stockLedger.create({
+                    data: {
+                        companyId,
+                        productId: productIdToDeduct,
+                        warehouseId: whToUse,
+                        date: settlementDate,
+                        qtyIn: 0,
+                        qtyOut: qtyToSettle,
+                        costRate: stockRate,
+                        refType: 'PRODUCTION',
+                        refId: pAccrual.productionId || pAccrual.id,
+                        stage: pAccrual.stage || 'RAW',
+                        batchNo: `STOCK-SETTLE-[${pAccrual.accrualNo}]${lotRef}${piRefTag}`
+                    }
+                });
 
                 // 1.1 If this was an unconsumed purchase invoice item, increment consumedQty
-                if (item.purchaseInvoiceItemId && !item.purchaseInvoiceItemId.startsWith('OPENING-') && !item.purchaseInvoiceItemId.startsWith('GRN-')) {
+                if (hasPiRef) {
                     await tx.purchaseInvoiceItem.update({
                         where: { id: item.purchaseInvoiceItemId },
                         data: { consumedQty: { increment: qtyToSettle } }
