@@ -65,7 +65,7 @@ export default function ReportPrintHeader({
                     <div className="inline-block px-2.5 py-0.5 bg-slate-100 border border-slate-300 rounded text-[11px] font-bold text-slate-800 uppercase tracking-widest mb-1">
                         Accounting Report
                     </div>
-                    <p className="text-[11px]">Date: {formattedDate} {formattedTime}</p>
+                    <p suppressHydrationWarning className="text-[11px]">Date: {formattedDate} {formattedTime}</p>
                     <p className="text-[11px]">Base Currency: <span className="font-bold text-slate-800">{currency}</span></p>
                 </div>
             </div>

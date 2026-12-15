@@ -2378,6 +2378,9 @@ export default function ProductionDashboard() {
                                                 const isExpanded = expandedBulkGroups.has(group.key);
                                                 const allGroupSelected = group.items.every((it: any) => selectedSettlementIds.has(it.id));
                                                 const lead = group.lead;
+                                                const uniqueProds = Array.from(new Set(group.items.map((it: any) => it.productName).filter(Boolean))) as string[];
+                                                const uniqueHs = Array.from(new Set(group.items.map((it: any) => it.hsCode).filter(Boolean))) as string[];
+                                                const avgGroupRate = group.totalQty > 0 ? group.totalAmount / group.totalQty : Number(lead.rate || 0);
 
                                                 return (
                                                     <React.Fragment key={group.key}>
@@ -2430,16 +2433,17 @@ export default function ProductionDashboard() {
                                                                 )}
                                                             </td>
                                                             <td className="px-4 py-4">
-                                                                <div className="font-bold text-slate-900 dark:text-white text-xs">{lead.productName}</div>
+                                                                <div className="font-bold text-slate-900 dark:text-white text-xs">
+                                                                    {uniqueProds.length > 1 ? `${uniqueProds.length} Products (${uniqueProds.slice(0, 2).join(", ")}${uniqueProds.length > 2 ? "..." : ""})` : lead.productName}
+                                                                </div>
                                                                 <div className="text-[11px] text-slate-400 font-mono mt-0.5 flex flex-wrap items-center gap-1.5">
-                                                                    <span>{lead.productCode || '-'}</span>
-                                                                    {lead.hsCode && (
-                                                                        <span className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold">
-                                                                            HS: {lead.hsCode}
+                                                                    {uniqueHs.map((hs) => (
+                                                                        <span key={hs} className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold">
+                                                                            HS: {hs}
                                                                         </span>
-                                                                    )}
+                                                                    ))}
                                                                     <span className="text-indigo-500 font-sans font-bold">
-                                                                        • Click to {isExpanded ? "hide" : "view"} {group.items.length} accruals
+                                                                        • Click to {isExpanded ? "hide" : "view"} {group.items.length} items
                                                                     </span>
                                                                 </div>
                                                             </td>
@@ -2453,7 +2457,7 @@ export default function ProductionDashboard() {
                                                                 {group.totalQty.toLocaleString(undefined, { maximumFractionDigits: 2 })} KG
                                                             </td>
                                                             <td className="px-4 py-4 text-right font-mono text-slate-500 whitespace-nowrap">
-                                                                Rs. {Number(lead.rate).toFixed(2)}
+                                                                Avg Rs. {avgGroupRate.toFixed(2)}
                                                             </td>
                                                             <td className="px-4 py-4 text-right font-mono font-black text-emerald-600 dark:text-emerald-400 whitespace-nowrap">
                                                                 Rs. {group.totalAmount.toLocaleString(undefined, { minimumFractionDigits: 2 })}

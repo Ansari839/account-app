@@ -793,34 +793,38 @@ export class ReportService {
         const siIds = entries.filter(e => ['SALE', 'SALES_INVOICE'].includes(e.refType)).map(e => e.refId);
         const returnIds = entries.filter(e => e.refType === 'RETURN').map(e => e.refId);
         const salesReturnIds = entries.filter(e => e.refType === 'SALES_RETURN').map(e => e.refId);
+        const prodIds = Array.from(new Set(entries.filter(e => e.refType === 'PRODUCTION').map(e => e.refId)));
 
         // Fetch Metadata
-        const grns = await prisma.gRN.findMany({
-            where: { id: { in: grnIds } },
-            select: { id: true, grnNo: true }
-        });
-        const purchaseInvoices = await prisma.purchaseInvoice.findMany({
-            where: { id: { in: piIds } },
-            select: { id: true, invoiceNo: true }
-        });
-        const salesInvoices = await prisma.salesInvoice.findMany({
-            where: { id: { in: siIds } },
-            select: { id: true, invoiceNo: true }
-        });
-        const purchaseReturns = await prisma.purchaseReturn.findMany({
-            where: { id: { in: returnIds } },
-            select: { id: true, returnNo: true }
-        });
-        const salesReturns = await prisma.salesReturn.findMany({
-            where: { id: { in: salesReturnIds } },
-            select: { id: true, returnNo: true }
-        });
+        const [grns, purchaseInvoices, salesInvoices, purchaseReturns, salesReturns, prodRecords, prodOutputBatches] = await Promise.all([
+            grnIds.length > 0 ? prisma.gRN.findMany({ where: { id: { in: grnIds } }, select: { id: true, grnNo: true } }) : [],
+            piIds.length > 0 ? prisma.purchaseInvoice.findMany({ where: { id: { in: piIds } }, select: { id: true, invoiceNo: true } }) : [],
+            siIds.length > 0 ? prisma.salesInvoice.findMany({ where: { id: { in: siIds } }, select: { id: true, invoiceNo: true } }) : [],
+            returnIds.length > 0 ? prisma.purchaseReturn.findMany({ where: { id: { in: returnIds } }, select: { id: true, returnNo: true } }) : [],
+            salesReturnIds.length > 0 ? prisma.salesReturn.findMany({ where: { id: { in: salesReturnIds } }, select: { id: true, returnNo: true } }) : [],
+            prodIds.length > 0 ? prisma.productionRecord.findMany({
+                where: { id: { in: prodIds } },
+                select: { id: true, Product: { select: { name: true, hsCode: true } } }
+            }) : [],
+            prodIds.length > 0 ? prisma.stockLedger.findMany({
+                where: { companyId, refType: 'PRODUCTION', refId: { in: prodIds }, qtyIn: { gt: 0 } },
+                select: { refId: true, batchNo: true }
+            }) : [],
+        ]);
+
+        const prodRecordMap = new Map(prodRecords.map(p => [p.id, p]));
+        const prodBatchMap = new Map<string, string>();
+        for (const pb of prodOutputBatches) {
+            if (pb.refId && pb.batchNo && !prodBatchMap.has(pb.refId)) {
+                prodBatchMap.set(pb.refId, pb.batchNo.split(' [')[0]);
+            }
+        }
 
         let balance = 0;
         return entries.map(e => {
-            const inward = e.qtyIn?.toNumber() || 0;
-            const outward = e.qtyOut?.toNumber() || 0;
-            balance += (inward - outward);
+            const inward = Math.round((e.qtyIn?.toNumber() || 0) * 10000) / 10000;
+            const outward = Math.round((e.qtyOut?.toNumber() || 0) * 10000) / 10000;
+            balance = Math.round((balance + (inward - outward)) * 10000) / 10000;
 
             let refNo = e.refId;
             if (e.refType === 'GRN') refNo = grns.find(g => g.id === e.refId)?.grnNo || e.refId;
@@ -841,8 +845,26 @@ export class ReportService {
                 refNo = salesReturns.find(s => s.id === e.refId)?.returnNo || e.refId;
             }
 
+            if (e.refType === 'PRODUCTION') {
+                const prodRec = prodRecordMap.get(e.refId);
+                const batchTag = prodBatchMap.get(e.refId);
+                const settleMatch = e.batchNo?.match(/^STOCK-SETTLE-\[([^\]]+)\]/);
+                const targetLabel = prodRec?.Product?.name
+                    ? `${prodRec.Product.name}${prodRec.Product.hsCode ? ` (${prodRec.Product.hsCode})` : ''}`
+                    : '';
+                if (settleMatch) {
+                    refNo = targetLabel ? `${settleMatch[1]} • ${targetLabel}` : settleMatch[1];
+                } else if (batchTag || targetLabel) {
+                    refNo = [batchTag, targetLabel].filter(Boolean).join(' • ');
+                } else {
+                    refNo = `BATCH-${e.refId.slice(-6).toUpperCase()}`;
+                }
+            }
+
             return {
                 ...e,
+                qtyIn: inward,
+                qtyOut: outward,
                 product: e.Product,
                 warehouse: e.Warehouse,
                 refNo,

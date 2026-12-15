@@ -98,11 +98,16 @@ export async function GET(req: NextRequest) {
         });
 
         const settlements: any[] = [];
+        const usedJvIds = new Set<string>();
 
         // Match StockLedger entries to Accruals
         for (const sl of stockLedgers) {
-            // batchNo format: STOCK-SETTLE-[PAC-YYYY-XXXX]-[optional-lot]-[PI:uuid]
-            const rawBatch = (sl.batchNo || "").replace(/-\[PI:[^\]]+\]$/, "");
+            // batchNo format: STOCK-SETTLE-[PAC-YYYY-XXXX]-[optional-lot]-[PI:uuid]-[STL-ts]
+            const stlMatch = sl.batchNo?.match(/-\[(STL-[^\]]+)\]/);
+            const stlTag = stlMatch ? stlMatch[1] : null;
+            const rawBatch = (sl.batchNo || "")
+                .replace(/-\[STL-[^\]]+\]$/, "")
+                .replace(/-\[PI:[^\]]+\]$/, "");
             const match = rawBatch.match(/^STOCK-SETTLE-\[([^\]]+)\](?:-\[(.*)\])?$/);
             const accrualNo = match ? match[1] : null;
             const lotNo = match ? match[2] : null;
@@ -114,14 +119,22 @@ export async function GET(req: NextRequest) {
             if (type === "INVOICE") continue;
 
             const jvs = accrualNo ? (jvMap[accrualNo] || []) : [];
-            const linkedJv = jvs[0] || null;
+            const prodName = sl.Product?.name || "";
+            const qtyStr = String(Number(sl.qtyOut));
+            const linkedJv =
+                jvs.find(j => !usedJvIds.has(j.id) && (!prodName || j.narration?.includes(prodName)) && j.narration?.includes(`(${qtyStr} @`)) ||
+                jvs.find(j => !usedJvIds.has(j.id) && (!prodName || j.narration?.includes(prodName))) ||
+                jvs.find(j => !usedJvIds.has(j.id)) ||
+                null;
+            if (linkedJv) usedJvIds.add(linkedJv.id);
 
             const settleDateStr = sl.date ? new Date(sl.date).toISOString().split("T")[0] : "";
             settlements.push({
                 id: `STOCK-${sl.id}`,
                 settlementId: sl.id,
                 settlementType: "STOCK",
-                bulkGroupKey: `STOCK|${settleDateStr}|${sl.productId}|${sl.warehouseId || ''}|${lotNo || ''}`,
+                bulkGroupKey: stlTag ? `STL|${stlTag}` : "",
+                _createdAtMs: sl.createdAt ? new Date(sl.createdAt).getTime() : 0,
                 accrualId: acc?.id || null,
                 accrualNo: accrualNo || acc?.accrualNo || "PAC-UNKNOWN",
                 accrualDate: acc?.date || sl.date,
@@ -160,14 +173,15 @@ export async function GET(req: NextRequest) {
         }
 
         // Match any JV-SETTLE-* entries that don't have a StockLedger row (e.g. legacy service settlements)
-        const matchedJvIds = new Set(settlements.map(s => s.journalEntry?.id).filter(Boolean));
         if (type !== "INVOICE") {
             for (const jv of journalEntries) {
-                if (matchedJvIds.has(jv.id)) continue;
+                if (usedJvIds.has(jv.id)) continue;
                 const acc = accruals.find(a => a.accrualNo === jv.reference);
                 if (accrualId && acc?.id !== accrualId) continue;
                 if (productionId && acc?.productionId !== productionId) continue;
 
+                const stlMatch = jv.narration?.match(/\[(STL-[^\]]+)\]/);
+                const stlTag = stlMatch ? stlMatch[1] : null;
                 const qtyRateMatch = jv.narration?.match(/\(([\d.]+)\s*@\s*Rs\.\s*([\d.]+)\)/i);
                 const parsedQty = qtyRateMatch ? Number(qtyRateMatch[1]) : Number(acc?.billedQty || 0);
                 const parsedRate = qtyRateMatch ? Number(qtyRateMatch[2]) : Number(acc?.rate || 0);
@@ -177,7 +191,8 @@ export async function GET(req: NextRequest) {
                     id: `JV-${jv.id}`,
                     settlementId: jv.id,
                     settlementType: "STOCK",
-                    bulkGroupKey: `JV|${settleDateStr}|${acc?.productId || ''}|${jv.narration?.split(':')[1]?.split('(')[0]?.trim() || ''}`,
+                    bulkGroupKey: stlTag ? `STL|${stlTag}` : "",
+                    _createdAtMs: jv.createdAt ? new Date(jv.createdAt).getTime() : 0,
                     accrualId: acc?.id || null,
                     accrualNo: jv.reference || acc?.accrualNo || "PAC-UNKNOWN",
                     accrualDate: acc?.date || jv.date,
@@ -269,6 +284,23 @@ export async function GET(req: NextRequest) {
                     }
                 }
             }
+        }
+
+        // Group legacy STOCK/JV settlements done in the same session (within 60s of each other on same settlementDate)
+        const unkeyed = settlements
+            .filter(s => s.settlementType === "STOCK" && !s.bulkGroupKey)
+            .sort((a, b) => (a._createdAtMs || 0) - (b._createdAtMs || 0));
+        let sessionCounter = 0;
+        let prevTime = 0;
+        let prevDate = "";
+        for (const s of unkeyed) {
+            const t = s._createdAtMs || 0;
+            if (!prevTime || s.settlementDate !== prevDate || Math.abs(t - prevTime) > 60000) {
+                sessionCounter++;
+            }
+            s.bulkGroupKey = `SESSION|${s.settlementDate}|${sessionCounter}`;
+            prevTime = t;
+            prevDate = s.settlementDate;
         }
 
         // Apply Search filter

@@ -25,6 +25,7 @@ export async function POST(req: NextRequest) {
         }
 
         const settlementDate = date ? new Date(date) : new Date();
+        const sessionStlTag = `STL-${Date.now()}`;
 
         const result = await prisma.$transaction(async (tx) => {
             const settledList = [];
@@ -142,7 +143,7 @@ export async function POST(req: NextRequest) {
                         refType: 'PRODUCTION',
                         refId: pAccrual.productionId || pAccrual.id,
                         stage: pAccrual.stage || 'RAW',
-                        batchNo: `STOCK-SETTLE-[${pAccrual.accrualNo}]${lotRef}${piRefTag}`
+                        batchNo: `STOCK-SETTLE-[${pAccrual.accrualNo}]${lotRef}${piRefTag}-[${sessionStlTag}]`
                     }
                 });
 
@@ -226,7 +227,7 @@ export async function POST(req: NextRequest) {
                                 type: 'JOURNAL',
                                 financialYearId: activeFy?.id || null,
                                 reference: pAccrual.accrualNo,
-                                narration: `Settle Accrual [${pAccrual.accrualNo}] against ${isServiceSettlement ? 'Service Bill' : 'Physical Stock'}: ${inProduct?.name || 'Material'} (${qtyToSettle} @ Rs. ${stockRate})`,
+                                narration: `Settle Accrual [${pAccrual.accrualNo}] against ${isServiceSettlement ? 'Service Bill' : 'Physical Stock'}: ${inProduct?.name || 'Material'} (${qtyToSettle} @ Rs. ${stockRate}) [${sessionStlTag}]`,
                                 lines: { create: glLines }
                             }
                         });

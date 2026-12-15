@@ -1478,9 +1478,9 @@ export default function ReportViewer() {
                         );
                     }
                 },
-                { header: 'Inward', accessor: (row: any) => row.qtyIn > 0 ? <span className="font-black text-emerald-600 dark:text-emerald-400 font-mono text-sm">+{row.qtyIn}</span> : '-' },
-                { header: 'Outward', accessor: (row: any) => row.qtyOut > 0 ? <span className="font-black text-rose-500 dark:text-rose-400 font-mono text-sm">-{row.qtyOut}</span> : '-' },
-                { header: 'Running Balance', accessor: (row: any) => <span className="font-black font-mono text-slate-800 dark:text-white text-sm">{row.balance}</span> },
+                { header: 'Inward', accessor: (row: any) => row.qtyIn > 0 ? <span className="font-black text-emerald-600 dark:text-emerald-400 font-mono text-sm">+{Number(row.qtyIn).toLocaleString(undefined, { maximumFractionDigits: 4 })}</span> : '-' },
+                { header: 'Outward', accessor: (row: any) => row.qtyOut > 0 ? <span className="font-black text-rose-500 dark:text-rose-400 font-mono text-sm">-{Number(row.qtyOut).toLocaleString(undefined, { maximumFractionDigits: 4 })}</span> : '-' },
+                { header: 'Running Balance', accessor: (row: any) => <span className="font-black font-mono text-slate-800 dark:text-white text-sm">{Number(row.balance).toLocaleString(undefined, { maximumFractionDigits: 4 })}</span> },
             ];
 
             if (isPrintView) {
