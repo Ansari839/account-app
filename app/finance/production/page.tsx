@@ -38,6 +38,8 @@ export default function ProductionDashboard() {
     // Filters for Tab 2 (Unsettled Accruals)
     const [accrualSearch, setAccrualSearch] = useState("");
     const [hsCodeFilter, setHsCodeFilter] = useState<string>("ALL");
+    const [accrualStartDate, setAccrualStartDate] = useState("");
+    const [accrualEndDate, setAccrualEndDate] = useState("");
     const [stageFilter, setStageFilter] = useState<"ALL" | "PENDING" | "YARN" | "WEAVING" | "DYEING" | "SETTLED">("ALL");
     const [viewMode, setViewMode] = useState<"TABLE" | "CARDS">("TABLE");
 
@@ -267,6 +269,13 @@ export default function ProductionDashboard() {
                 }
             }
 
+            if (accrualStartDate || accrualEndDate) {
+                const bDate = batch.date ? new Date(batch.date).toISOString().split("T")[0] : "";
+                if (!bDate) return false;
+                if (accrualStartDate && bDate < accrualStartDate) return false;
+                if (accrualEndDate && bDate > accrualEndDate) return false;
+            }
+
             if (!accrualSearch.trim()) return true;
             const q = accrualSearch.trim().toLowerCase();
             const matchesBatch = 
@@ -294,7 +303,7 @@ export default function ProductionDashboard() {
                 a.remarks?.toLowerCase().includes(q)
             );
         });
-    }, [unsettledBatches, stageFilter, hsCodeFilter, accrualSearch]);
+    }, [unsettledBatches, stageFilter, hsCodeFilter, accrualStartDate, accrualEndDate, accrualSearch]);
 
     // Live Totals for Filtered Search Results
     const filteredTotals = useMemo(() => {
@@ -911,6 +920,25 @@ export default function ProductionDashboard() {
                                             className="w-full"
                                         />
                                     </div>
+
+                                    {/* Date Range Filter */}
+                                    <div className="flex items-center gap-1.5">
+                                        <input
+                                            type="date"
+                                            value={accrualStartDate}
+                                            onChange={(e) => setAccrualStartDate(e.target.value)}
+                                            title="From Date"
+                                            className="px-2.5 py-2 text-xs font-mono font-bold rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 text-slate-800 dark:text-slate-100 outline-none focus:ring-2 focus:ring-indigo-500/50"
+                                        />
+                                        <span className="text-slate-400 text-xs font-bold">-</span>
+                                        <input
+                                            type="date"
+                                            value={accrualEndDate}
+                                            onChange={(e) => setAccrualEndDate(e.target.value)}
+                                            title="To Date"
+                                            className="px-2.5 py-2 text-xs font-mono font-bold rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 text-slate-800 dark:text-slate-100 outline-none focus:ring-2 focus:ring-indigo-500/50"
+                                        />
+                                    </div>
                                 </div>
 
                                 {/* Stage Filter Pills (Crisp Lucide Icons) */}
@@ -987,13 +1015,15 @@ export default function ProductionDashboard() {
                                             Search Results Totals ({filteredTotals.count} of {unsettledBatches.length} Batches)
                                         </span>
                                     </div>
-                                    {(accrualSearch.trim() !== "" || hsCodeFilter !== "ALL" || stageFilter !== "ALL") && (
+                                    {(accrualSearch.trim() !== "" || hsCodeFilter !== "ALL" || stageFilter !== "ALL" || accrualStartDate !== "" || accrualEndDate !== "") && (
                                         <button
                                             type="button"
                                             onClick={() => {
                                                 setAccrualSearch("");
                                                 setHsCodeFilter("ALL");
                                                 setStageFilter("ALL");
+                                                setAccrualStartDate("");
+                                                setAccrualEndDate("");
                                             }}
                                             className="inline-flex items-center gap-1 text-xs font-bold text-indigo-600 dark:text-indigo-400 hover:underline"
                                         >
