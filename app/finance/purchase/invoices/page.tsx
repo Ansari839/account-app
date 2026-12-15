@@ -4,10 +4,24 @@ import React, { useState, useEffect, useMemo } from "react";
 import MainLayout from "@/components/MainLayout";
 import { authenticatedFetch } from "@/lib/api-client";
 import DataTable, { Column } from "@/components/DataTable";
-import Combobox from "@/components/Combobox";
 import { useRouter } from "next/navigation";
 import { format } from "date-fns";
-import { Eye, Edit2, Trash2, ArrowUpDown, ArrowUp, ArrowDown, CheckSquare, X } from "lucide-react";
+import {
+    Eye,
+    Edit2,
+    Trash2,
+    ArrowUp,
+    ArrowDown,
+    CheckSquare,
+    X,
+    Search,
+    Calendar,
+    FileText,
+    DollarSign,
+    Filter,
+    RotateCcw,
+    Package
+} from "lucide-react";
 
 export default function PurchaseInvoicesPage() {
     const router = useRouter();
@@ -17,6 +31,15 @@ export default function PurchaseInvoicesPage() {
     const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
     const [bulkDeleting, setBulkDeleting] = useState(false);
     const [dateSort, setDateSort] = useState<"desc" | "asc">("desc");
+
+    // Filters & Pagination
+    const [searchQuery, setSearchQuery] = useState("");
+    const [startDate, setStartDate] = useState("");
+    const [endDate, setEndDate] = useState("");
+    const [typeFilter, setTypeFilter] = useState<"ALL" | "LOCAL" | "IMPORT">("ALL");
+    const [supplierFilter, setSupplierFilter] = useState("ALL");
+    const [currentPage, setCurrentPage] = useState(1);
+    const [pageSize, setPageSize] = useState<number>(25);
 
     useEffect(() => {
         fetchInvoices();
@@ -37,23 +60,127 @@ export default function PurchaseInvoicesPage() {
         setLoading(false);
     };
 
-    const sortedInvoices = useMemo(() => {
-        return [...invoices].sort((a, b) => {
-            const tA = new Date(a.date).getTime();
-            const tB = new Date(b.date).getTime();
-            if (tA !== tB) return dateSort === "desc" ? tB - tA : tA - tB;
-            return String(b.invoiceNo || "").localeCompare(String(a.invoiceNo || ""), undefined, { numeric: true });
+    const uniqueSuppliers = useMemo(() => {
+        const names = new Set<string>();
+        invoices.forEach((inv) => {
+            const sName = inv.supplier?.name || inv.Supplier?.name || inv.beneficiaryName;
+            if (sName) names.add(sName);
         });
-    }, [invoices, dateSort]);
+        return Array.from(names).sort((a, b) => a.localeCompare(b));
+    }, [invoices]);
 
-    const allSelected = sortedInvoices.length > 0 && selectedIds.size === sortedInvoices.length;
+    const filteredInvoices = useMemo(() => {
+        const q = searchQuery.trim().toLowerCase();
+        return invoices
+            .filter((inv) => {
+                if (typeFilter === "LOCAL" && inv.isImport) return false;
+                if (typeFilter === "IMPORT" && !inv.isImport) return false;
+
+                const sName = inv.supplier?.name || inv.Supplier?.name || inv.beneficiaryName || "";
+                if (supplierFilter !== "ALL" && sName !== supplierFilter) return false;
+
+                if (startDate) {
+                    const invDate = new Date(inv.date).toISOString().split("T")[0];
+                    if (invDate < startDate) return false;
+                }
+                if (endDate) {
+                    const invDate = new Date(inv.date).toISOString().split("T")[0];
+                    if (invDate > endDate) return false;
+                }
+
+                if (!q) return true;
+                const vNo = (inv.voucherNo || inv.JournalEntry?.number || "").toLowerCase();
+                const itemsMatch = (inv.items || []).some((it: any) =>
+                    (it.product?.name || it.Product?.name || "").toLowerCase().includes(q) ||
+                    (it.product?.hsCode || it.Product?.hsCode || "").toLowerCase().includes(q)
+                );
+                return (
+                    String(inv.invoiceNo || "").toLowerCase().includes(q) ||
+                    vNo.includes(q) ||
+                    sName.toLowerCase().includes(q) ||
+                    String(inv.gdNumber || "").toLowerCase().includes(q) ||
+                    String(inv.blNumber || "").toLowerCase().includes(q) ||
+                    itemsMatch
+                );
+            })
+            .sort((a, b) => {
+                const tA = new Date(a.date).getTime();
+                const tB = new Date(b.date).getTime();
+                if (tA !== tB) return dateSort === "desc" ? tB - tA : tA - tB;
+                return String(b.invoiceNo || "").localeCompare(String(a.invoiceNo || ""), undefined, { numeric: true });
+            });
+    }, [invoices, searchQuery, startDate, endDate, typeFilter, supplierFilter, dateSort]);
+
+    // Reset to page 1 when filters change
+    useEffect(() => {
+        setCurrentPage(1);
+    }, [searchQuery, startDate, endDate, typeFilter, supplierFilter, pageSize]);
+
+    const totalPages = pageSize === 0 ? 1 : Math.max(1, Math.ceil(filteredInvoices.length / pageSize));
+    const safePage = Math.min(currentPage, totalPages);
+
+    const paginatedInvoices = useMemo(() => {
+        if (pageSize === 0) return filteredInvoices;
+        const startIdx = (safePage - 1) * pageSize;
+        return filteredInvoices.slice(startIdx, startIdx + pageSize);
+    }, [filteredInvoices, safePage, pageSize]);
+
+    // KPI & Filtered Totals
+    const summaryStats = useMemo(() => {
+        let allAmount = 0;
+        let localCount = 0;
+        let importCount = 0;
+        invoices.forEach((inv) => {
+            allAmount += Number(inv.totalAmount || 0);
+            if (inv.isImport) importCount++;
+            else localCount++;
+        });
+
+        let filteredAmount = 0;
+        let filteredTax = 0;
+        let filteredQty = 0;
+        filteredInvoices.forEach((inv) => {
+            filteredAmount += Number(inv.totalAmount || 0);
+            filteredTax += Number(inv.taxAmount || 0);
+            (inv.items || []).forEach((it: any) => {
+                filteredQty += Number(it.qty || 0);
+            });
+        });
+
+        return {
+            allCount: invoices.length,
+            allAmount,
+            localCount,
+            importCount,
+            filteredCount: filteredInvoices.length,
+            filteredAmount,
+            filteredTax,
+            filteredQty
+        };
+    }, [invoices, filteredInvoices]);
+
+    const hasActiveFilters = Boolean(searchQuery || startDate || endDate || typeFilter !== "ALL" || supplierFilter !== "ALL");
+
+    const clearFilters = () => {
+        setSearchQuery("");
+        setStartDate("");
+        setEndDate("");
+        setTypeFilter("ALL");
+        setSupplierFilter("ALL");
+    };
+
+    const allPageSelected = paginatedInvoices.length > 0 && paginatedInvoices.every((inv) => selectedIds.has(inv.id));
 
     const toggleSelectAll = () => {
-        if (allSelected) {
-            setSelectedIds(new Set());
-        } else {
-            setSelectedIds(new Set(sortedInvoices.map((inv) => inv.id)));
-        }
+        setSelectedIds((prev) => {
+            const next = new Set(prev);
+            if (allPageSelected) {
+                paginatedInvoices.forEach((inv) => next.delete(inv.id));
+            } else {
+                paginatedInvoices.forEach((inv) => next.add(inv.id));
+            }
+            return next;
+        });
     };
 
     const toggleSelectOne = (id: string) => {
@@ -112,9 +239,9 @@ export default function PurchaseInvoicesPage() {
             header: (
                 <input
                     type="checkbox"
-                    checked={allSelected}
+                    checked={allPageSelected}
                     onChange={toggleSelectAll}
-                    aria-label="Select all invoices"
+                    aria-label="Select all invoices on page"
                     className="w-4 h-4 rounded border-slate-300 dark:border-slate-600 text-indigo-600 focus:ring-indigo-500 cursor-pointer accent-indigo-600"
                 />
             ),
@@ -196,13 +323,17 @@ export default function PurchaseInvoicesPage() {
                 );
             }
         },
-        { 
-            header: "Supplier", 
-            accessor: (row) => row.supplier?.name || row.Supplier?.name || row.beneficiaryName || "-" 
+        {
+            header: "Supplier",
+            accessor: (row) => row.supplier?.name || row.Supplier?.name || row.beneficiaryName || "-"
         },
         {
             header: "Amount",
-            accessor: (row) => Number(row.totalAmount || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
+            accessor: (row) => (
+                <span className="font-mono font-bold">
+                    {Number(row.totalAmount || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                </span>
+            )
         },
         {
             header: "Ref",
@@ -250,28 +381,203 @@ export default function PurchaseInvoicesPage() {
     return (
         <MainLayout>
             {/* HEADER */}
-            <div className="flex justify-between items-center mb-6">
+            <div className="flex flex-wrap justify-between items-center gap-4 mb-6">
                 <div>
                     <h2 className="text-2xl font-black text-slate-800 dark:text-white uppercase tracking-tight">
                         Purchase Invoices
                     </h2>
-                    <p className="text-slate-500">
+                    <p className="text-slate-500 text-sm">
                         Manage bills to be paid to suppliers.
                     </p>
                 </div>
                 <div className="flex gap-3">
                     <button
                         onClick={() => router.push('/finance/purchase/invoices/import')}
-                        className="bg-fuchsia-600 text-white px-6 py-2 rounded-xl font-bold shadow-lg shadow-fuchsia-500/20 hover:bg-fuchsia-700 transition-all flex items-center gap-2"
+                        className="bg-fuchsia-600 text-white px-5 py-2.5 rounded-xl font-bold shadow-lg shadow-fuchsia-500/20 hover:bg-fuchsia-700 transition-all flex items-center gap-2 text-sm"
                     >
-                        <span className="text-xl">+</span> Add Import Invoice
+                        <span className="text-lg">+</span> Add Import Invoice
                     </button>
                     <button
                         onClick={() => router.push('/finance/purchase/invoices/new')}
-                        className="bg-indigo-600 text-white px-6 py-2 rounded-xl font-bold shadow-lg shadow-indigo-500/20 hover:bg-indigo-700 transition-all flex items-center gap-2"
+                        className="bg-indigo-600 text-white px-5 py-2.5 rounded-xl font-bold shadow-lg shadow-indigo-500/20 hover:bg-indigo-700 transition-all flex items-center gap-2 text-sm"
                     >
-                        <span className="text-xl">+</span> Add Invoice
+                        <span className="text-lg">+</span> Add Invoice
                     </button>
+                </div>
+            </div>
+
+            {/* TOP KPI CARDS */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+                <div className="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+                    <div className="flex items-center justify-between">
+                        <span className="text-[11px] font-black uppercase tracking-widest text-slate-400">Total Invoices</span>
+                        <FileText size={16} className="text-indigo-500" />
+                    </div>
+                    <p className="text-2xl font-black font-mono text-slate-900 dark:text-white mt-1.5">
+                        {summaryStats.allCount}
+                    </p>
+                    <p className="text-xs text-slate-400 mt-1">
+                        {summaryStats.localCount} Local • {summaryStats.importCount} Import
+                    </p>
+                </div>
+
+                <div className="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+                    <div className="flex items-center justify-between">
+                        <span className="text-[11px] font-black uppercase tracking-widest text-slate-400">Total Purchase Value</span>
+                        <DollarSign size={16} className="text-emerald-500" />
+                    </div>
+                    <p className="text-2xl font-black font-mono text-emerald-600 dark:text-emerald-400 mt-1.5">
+                        Rs. {summaryStats.allAmount.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                    </p>
+                    <p className="text-xs text-slate-400 mt-1">Across all posted bills</p>
+                </div>
+
+                <div className="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+                    <div className="flex items-center justify-between">
+                        <span className="text-[11px] font-black uppercase tracking-widest text-slate-400">Filtered Bills</span>
+                        <Filter size={16} className="text-amber-500" />
+                    </div>
+                    <p className="text-2xl font-black font-mono text-slate-900 dark:text-white mt-1.5">
+                        {summaryStats.filteredCount} <span className="text-sm font-semibold text-slate-400">of {summaryStats.allCount}</span>
+                    </p>
+                    <p className="text-xs text-slate-400 mt-1">
+                        Qty: {summaryStats.filteredQty.toLocaleString(undefined, { maximumFractionDigits: 2 })}
+                    </p>
+                </div>
+
+                <div className="p-5 rounded-2xl bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-500/30 shadow-sm">
+                    <div className="flex items-center justify-between">
+                        <span className="text-[11px] font-black uppercase tracking-widest text-indigo-600 dark:text-indigo-400">Filtered Total Amount</span>
+                        <Package size={16} className="text-indigo-500" />
+                    </div>
+                    <p className="text-2xl font-black font-mono text-indigo-700 dark:text-indigo-300 mt-1.5">
+                        Rs. {summaryStats.filteredAmount.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                    </p>
+                    <p className="text-xs text-indigo-500/80 dark:text-indigo-400/80 mt-1">
+                        Tax: Rs. {summaryStats.filteredTax.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                    </p>
+                </div>
+            </div>
+
+            {/* SEARCH & DATE FILTER BAR */}
+            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 mb-4 shadow-sm space-y-3">
+                <div className="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
+                    <div className="md:col-span-4">
+                        <label className="text-[10px] font-black uppercase tracking-widest text-slate-400 block mb-1">Search</label>
+                        <div className="relative">
+                            <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                            <input
+                                type="text"
+                                value={searchQuery}
+                                onChange={(e) => setSearchQuery(e.target.value)}
+                                placeholder="Inv #, Voucher #, Supplier, Product, HS Code..."
+                                className="w-full pl-9 pr-8 py-2 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-semibold outline-none focus:ring-2 focus:ring-indigo-500"
+                            />
+                            {searchQuery && (
+                                <button
+                                    type="button"
+                                    onClick={() => setSearchQuery("")}
+                                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                                >
+                                    <X size={14} />
+                                </button>
+                            )}
+                        </div>
+                    </div>
+
+                    <div className="md:col-span-2">
+                        <label className="text-[10px] font-black uppercase tracking-widest text-slate-400 flex items-center gap-1 mb-1">
+                            <Calendar size={11} /> From Date
+                        </label>
+                        <input
+                            type="date"
+                            value={startDate}
+                            onChange={(e) => setStartDate(e.target.value)}
+                            className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-mono font-bold outline-none focus:ring-2 focus:ring-indigo-500"
+                        />
+                    </div>
+
+                    <div className="md:col-span-2">
+                        <label className="text-[10px] font-black uppercase tracking-widest text-slate-400 flex items-center gap-1 mb-1">
+                            <Calendar size={11} /> To Date
+                        </label>
+                        <input
+                            type="date"
+                            value={endDate}
+                            onChange={(e) => setEndDate(e.target.value)}
+                            className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-mono font-bold outline-none focus:ring-2 focus:ring-indigo-500"
+                        />
+                    </div>
+
+                    <div className="md:col-span-2">
+                        <label className="text-[10px] font-black uppercase tracking-widest text-slate-400 block mb-1">Supplier</label>
+                        <select
+                            value={supplierFilter}
+                            onChange={(e) => setSupplierFilter(e.target.value)}
+                            className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold outline-none focus:ring-2 focus:ring-indigo-500"
+                        >
+                            <option value="ALL">All Suppliers</option>
+                            {uniqueSuppliers.map((name) => (
+                                <option key={name} value={name}>{name}</option>
+                            ))}
+                        </select>
+                    </div>
+
+                    <div className="md:col-span-1">
+                        <label className="text-[10px] font-black uppercase tracking-widest text-slate-400 block mb-1">Type</label>
+                        <select
+                            value={typeFilter}
+                            onChange={(e) => setTypeFilter(e.target.value as any)}
+                            className="w-full px-2.5 py-2 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold outline-none focus:ring-2 focus:ring-indigo-500"
+                        >
+                            <option value="ALL">All</option>
+                            <option value="LOCAL">Local</option>
+                            <option value="IMPORT">Import</option>
+                        </select>
+                    </div>
+
+                    <div className="md:col-span-1">
+                        <label className="text-[10px] font-black uppercase tracking-widest text-slate-400 block mb-1">Rows</label>
+                        <select
+                            value={pageSize}
+                            onChange={(e) => setPageSize(Number(e.target.value))}
+                            className="w-full px-2.5 py-2 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold outline-none focus:ring-2 focus:ring-indigo-500"
+                        >
+                            <option value={15}>15</option>
+                            <option value={25}>25</option>
+                            <option value={50}>50</option>
+                            <option value={100}>100</option>
+                            <option value={0}>All</option>
+                        </select>
+                    </div>
+                </div>
+
+                {/* FILTERED TOTALS STRIP */}
+                <div className="flex flex-wrap items-center justify-between gap-3 pt-2.5 border-t border-slate-100 dark:border-slate-800 text-xs">
+                    <div className="flex flex-wrap items-center gap-3">
+                        <span className="font-bold text-slate-500 dark:text-slate-400">
+                            Showing <strong className="text-slate-900 dark:text-white font-mono">{paginatedInvoices.length}</strong> of{" "}
+                            <strong className="text-slate-900 dark:text-white font-mono">{filteredInvoices.length}</strong> filtered
+                        </span>
+                        <span className="text-slate-300 dark:text-slate-700">|</span>
+                        <span className="font-bold text-slate-500 dark:text-slate-400">
+                            Filtered Qty: <strong className="text-amber-600 dark:text-amber-400 font-mono">{summaryStats.filteredQty.toLocaleString(undefined, { maximumFractionDigits: 2 })}</strong>
+                        </span>
+                        <span className="text-slate-300 dark:text-slate-700">|</span>
+                        <span className="font-bold text-slate-500 dark:text-slate-400">
+                            Filtered Total: <strong className="text-emerald-600 dark:text-emerald-400 font-mono">Rs. {summaryStats.filteredAmount.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</strong>
+                        </span>
+                    </div>
+
+                    {hasActiveFilters && (
+                        <button
+                            type="button"
+                            onClick={clearFilters}
+                            className="px-3 py-1 rounded-lg bg-rose-50 dark:bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-500/20 font-bold flex items-center gap-1 hover:bg-rose-100 transition-colors"
+                        >
+                            <RotateCcw size={12} /> Clear Filters
+                        </button>
+                    )}
                 </div>
             </div>
 
@@ -302,9 +608,21 @@ export default function PurchaseInvoicesPage() {
                 </div>
             )}
 
-            <DataTable data={sortedInvoices} columns={columns} isLoading={loading} />
-
-            {/* Modals removed, use dedicated page /new or /edit */}
+            <DataTable
+                data={paginatedInvoices}
+                columns={columns}
+                isLoading={loading}
+                hideSearch={true}
+                pagination={
+                    totalPages > 1
+                        ? {
+                              currentPage: safePage,
+                              totalPages,
+                              onPageChange: (p) => setCurrentPage(p)
+                          }
+                        : undefined
+                }
+            />
         </MainLayout>
     );
 }

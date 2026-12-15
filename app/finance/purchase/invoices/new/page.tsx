@@ -2049,14 +2049,14 @@ export default function NewPurchaseInvoicePage() {
 
                                 {/* Search & HS Code Filter */}
                                 <div className="flex flex-wrap items-center gap-2 flex-1 justify-end">
-                                    <div className="w-64">
+                                    <div className="w-72 sm:w-80">
                                         <Combobox
                                             options={bulkHsCodeOptions}
                                             value={bulkModalHsCode}
                                             onChange={(val) => setBulkModalHsCode(val || "ALL")}
                                             placeholder="Filter by HS Code..."
                                             searchPlaceholder="Search Target or Item HS Code..."
-                                            className="w-full bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-xs font-bold"
+                                            className="w-full text-xs font-bold"
                                         />
                                     </div>
                                     <div className="relative flex-1 min-w-[220px] max-w-md">

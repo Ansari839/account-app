@@ -49,15 +49,9 @@ export default function Combobox({
     const inputRef = useRef<HTMLInputElement>(null);
     const listRef = useRef<HTMLDivElement>(null);
 
-    // Auto-detect dark mode if forceDark or if caller passed dark classes
+    // Auto-detect dark mode only for explicit non-dark:-prefixed dark classes
     const isDark = forceDark || 
-        Boolean(className && (
-            className.includes('bg-slate-900') || 
-            className.includes('bg-slate-950') || 
-            className.includes('text-white') ||
-            className.includes('border-slate-700') ||
-            className.includes('border-slate-800')
-        ));
+        Boolean(className && /(?:^|\s)(?:bg-slate-900|bg-slate-950|text-white|border-slate-700|border-slate-800)(?:\s|$)/.test(className));
 
     const selectedOption = options.find(o => String(o.value) === String(value));
 

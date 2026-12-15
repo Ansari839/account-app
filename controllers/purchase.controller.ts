@@ -1717,12 +1717,10 @@ export class PurchaseController {
                     where: { id },
                     data: {
                         invoiceNo: nextInvoiceNo,
-                        supplierId: resolvedSupplierId,
+                        Supplier: { connect: { id: resolvedSupplierId } },
                         date: new Date(date),
                         dueDate: dueDate ? new Date(dueDate) : null,
-                        warehouseId: warehouseId || null,
-                        notes: notes ?? existing.notes,
-                        subtotal,
+                        Warehouse: warehouseId ? { connect: { id: warehouseId } } : { disconnect: true },
                         taxAmount: totalTax,
                         totalAmount: grandTotal,
                         hasDiscount: Boolean(hasDiscount),
@@ -1737,7 +1735,7 @@ export class PurchaseController {
                             invoiceId: id,
                             taxCodeId: t.taxCodeId,
                             taxName: t.taxName,
-                            taxRate: t.taxRate,
+                            rate: t.taxRate,
                             baseAmount: t.baseAmount,
                             taxAmount: t.taxAmount
                         }))

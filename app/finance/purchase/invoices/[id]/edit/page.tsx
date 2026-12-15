@@ -133,7 +133,7 @@ export default function EditPurchaseInvoicePage() {
                         id: t.id || `tax-${idx}`,
                         taxCodeId: t.taxCodeId || "",
                         taxName: t.taxName || "",
-                        taxRate: Number(t.taxRate || 0),
+                        taxRate: Number(t.rate ?? t.taxRate ?? 0),
                         taxAmount: Number(t.taxAmount || 0)
                     }))
                 });
