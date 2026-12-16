@@ -176,7 +176,7 @@ export default function ViewProductionExecutionPage({ params }: { params: Promis
             return {
                 id: ov.id || `ov-${idx}`,
                 isGreySvc,
-                title: ov.purchaseInvoiceItem?.product?.name || linkedAcc?.Product?.name || ov.description,
+                title: ov.purchaseInvoiceItem?.product?.name || (linkedAcc?.Product?.isService ? linkedAcc.Product.name : null) || linkedAcc?.serviceType || ov.description,
                 subtitle: linkedAcc?.Supplier?.name || (isGreySvc ? 'Grey Fabric Making' : 'Processing / Finishing'),
                 qty: Number(ov.quantity || 0),
                 unit: (ov.unit?.code || linkedAcc?.Unit?.code || 'KG').toUpperCase(),

@@ -161,8 +161,10 @@ export async function PUT(
                 const oldRate = Number(sl.costRate);
                 const qtyDiff = newQty - oldQty;
 
-                const match = sl.batchNo?.match(/STOCK-SETTLE-\[([^\]]+)\]/);
+                const rawBatch = (sl.batchNo || "").replace(/-\[STL-[^\]]+\]$/, "").replace(/-\[PI:[^\]]+\]$/, "");
+                const match = rawBatch.match(/^STOCK-SETTLE-\[([^\]]+)\](?:-\[(.*)\])?$/);
                 const accrualNo = match ? match[1] : null;
+                const lotNo = match ? match[2] : null;
 
                 const acc = await tx.productionAccrual.findFirst({
                     where: {
@@ -338,8 +340,10 @@ export async function DELETE(
                     throw new Error("Stock settlement record not found or already deleted");
                 }
 
-                const match = sl.batchNo?.match(/STOCK-SETTLE-\[([^\]]+)\]/);
+                const rawBatch = (sl.batchNo || "").replace(/-\[STL-[^\]]+\]$/, "").replace(/-\[PI:[^\]]+\]$/, "");
+                const match = rawBatch.match(/^STOCK-SETTLE-\[([^\]]+)\](?:-\[(.*)\])?$/);
                 const accrualNo = match ? match[1] : null;
+                const lotNo = match ? match[2] : null;
 
                 const acc = await tx.productionAccrual.findFirst({
                     where: {
@@ -361,9 +365,12 @@ export async function DELETE(
                         orderBy: { createdAt: 'desc' }
                     });
                     for (const jv of jvs) {
+                        const qtyMatch = jv.narration?.match(/\(([\d.]+)\s*@/);
+                        const jvQty = qtyMatch ? Number(qtyMatch[1]) : null;
+                        const qtyMatches = jvQty !== null && Math.abs(jvQty - Number(sl.qtyOut)) < 0.01;
                         const shouldDelete = newBilled <= 0.001 || (
-                            jv.narration?.includes(`(${Number(sl.qtyOut)} @`) &&
-                            jv.narration?.includes(sl.Product?.name || '')
+                            qtyMatches &&
+                            (!sl.Product?.name || jv.narration?.includes(sl.Product.name))
                         );
                         if (shouldDelete) {
                             await tx.journalLine.deleteMany({ where: { entryId: jv.id } });
@@ -380,6 +387,21 @@ export async function DELETE(
                 const piMatch = sl.batchNo?.match(/-\[PI:([^\]]+)\]/);
                 if (piMatch && piMatch[1]) {
                     const piItem = await tx.purchaseInvoiceItem.findUnique({ where: { id: piMatch[1] } });
+                    if (piItem) {
+                        const restoredConsumed = Math.max(0, Number(piItem.consumedQty || 0) - Number(sl.qtyOut || 0));
+                        await tx.purchaseInvoiceItem.update({
+                            where: { id: piItem.id },
+                            data: { consumedQty: restoredConsumed }
+                        });
+                    }
+                } else if (lotNo && sl.productId) {
+                    const piItem = await tx.purchaseInvoiceItem.findFirst({
+                        where: {
+                            productId: sl.productId,
+                            consumedQty: { gt: 0 },
+                            PurchaseInvoice: { companyId, invoiceNo: lotNo }
+                        }
+                    });
                     if (piItem) {
                         const restoredConsumed = Math.max(0, Number(piItem.consumedQty || 0) - Number(sl.qtyOut || 0));
                         await tx.purchaseInvoiceItem.update({

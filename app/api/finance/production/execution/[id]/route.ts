@@ -183,7 +183,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
                 accruals = await accModel.findMany({
                     where: { productionId: id },
                     include: {
-                        Product: { select: { id: true, name: true, code: true, hsCode: true } },
+                        Product: { select: { id: true, name: true, code: true, hsCode: true, isService: true } },
                         Supplier: { select: { id: true, name: true, code: true } },
                         Unit: { select: { id: true, code: true, name: true } }
                     },
@@ -200,6 +200,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
                         p.name as "productName",
                         p.code as "productCode",
                         p."hsCode" as "productHsCode",
+                        p."isService" as "productIsService",
                         s.name as "supplierName",
                         s.code as "supplierCode",
                         u.code as "unitCode"
@@ -222,7 +223,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
                     billedQty: r.billedQty,
                     status: r.status,
                     remarks: r.remarks,
-                    Product: { id: r.productId, name: r.productName, code: r.productCode, hsCode: r.productHsCode },
+                    Product: { id: r.productId, name: r.productName, code: r.productCode, hsCode: r.productHsCode, isService: Boolean(r.productIsService) },
                     Supplier: r.supplierId ? { id: r.supplierId, name: r.supplierName, code: r.supplierCode } : null,
                     Unit: r.unitId ? { id: r.unitId, code: r.unitCode } : null
                 }));
