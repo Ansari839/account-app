@@ -2,6 +2,89 @@ import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { AuthUtils } from "@/lib/auth-utils";
 
+function extractStockBatchInfo(batchNo: string | null | undefined) {
+    const src = batchNo || "";
+    const stlMatch = src.match(/-\[(STL-[^\]]+)\]/);
+    const piMatch = src.match(/-\[PI:([^\]]+)\]/);
+    const rawBatch = src.replace(/-\[STL-[^\]]+\]/g, "").replace(/-\[PI:[^\]]+\]/g, "");
+    const match = rawBatch.match(/^STOCK-SETTLE-\[([^\]]+)\](?:-\[(.*)\])?$/);
+    return {
+        accrualNo: match ? match[1] : null,
+        lotNo: match ? (match[2] || null) : null,
+        stlTag: stlMatch ? stlMatch[1] : null,
+        piItemId: piMatch ? piMatch[1] : null
+    };
+}
+
+async function findTargetAccrual(
+    db: any,
+    companyId: string,
+    accrualNo: string | null,
+    refId: string | null | undefined
+) {
+    if (accrualNo) {
+        const byNo = await db.productionAccrual.findFirst({
+            where: { companyId, accrualNo },
+            include: {
+                Product: { select: { id: true, name: true, code: true, hsCode: true } },
+                ProductionRecord: { select: { id: true, Product: { select: { name: true } } } }
+            }
+        });
+        if (byNo) return byNo;
+    }
+    if (refId) {
+        const byId = await db.productionAccrual.findFirst({
+            where: { companyId, id: refId },
+            include: {
+                Product: { select: { id: true, name: true, code: true, hsCode: true } },
+                ProductionRecord: { select: { id: true, Product: { select: { name: true } } } }
+            }
+        });
+        if (byId) return byId;
+
+        if (!accrualNo) {
+            return await db.productionAccrual.findFirst({
+                where: { companyId, productionId: refId },
+                include: {
+                    Product: { select: { id: true, name: true, code: true, hsCode: true } },
+                    ProductionRecord: { select: { id: true, Product: { select: { name: true } } } }
+                }
+            });
+        }
+    }
+    return null;
+}
+
+async function adjustPiItemConsumedQty(
+    tx: any,
+    companyId: string,
+    piItemId: string | null,
+    lotNo: string | null,
+    productId: string | null | undefined,
+    qtyDelta: number
+) {
+    if (Math.abs(qtyDelta) < 0.0001) return;
+    let piItem: any = null;
+    if (piItemId) {
+        piItem = await tx.purchaseInvoiceItem.findUnique({ where: { id: piItemId } });
+    } else if (lotNo && productId) {
+        piItem = await tx.purchaseInvoiceItem.findFirst({
+            where: {
+                productId,
+                ...(qtyDelta < 0 ? { consumedQty: { gt: 0 } } : {}),
+                PurchaseInvoice: { companyId, invoiceNo: lotNo }
+            }
+        });
+    }
+    if (piItem) {
+        const nextConsumed = Math.max(0, Number(piItem.consumedQty || 0) + qtyDelta);
+        await tx.purchaseInvoiceItem.update({
+            where: { id: piItem.id },
+            data: { consumedQty: nextConsumed }
+        });
+    }
+}
+
 export async function GET(
     req: NextRequest,
     context: { params: Promise<{ id: string }> }
@@ -27,24 +110,8 @@ export async function GET(
                 return NextResponse.json({ success: false, error: "Stock settlement record not found" }, { status: 404 });
             }
 
-            const match = sl.batchNo?.match(/^STOCK-SETTLE-\[([^\]]+)\](?:-\[(.*)\])?$/);
-            const accrualNo = match ? match[1] : null;
-            const lotNo = match ? match[2] : null;
-
-            const acc = await prisma.productionAccrual.findFirst({
-                where: {
-                    companyId,
-                    OR: [
-                        { accrualNo: accrualNo || "" },
-                        { id: sl.refId },
-                        { productionId: sl.refId }
-                    ]
-                },
-                include: {
-                    Product: { select: { id: true, name: true, code: true, hsCode: true } },
-                    ProductionRecord: { select: { id: true, Product: { select: { name: true } } } }
-                }
-            });
+            const { accrualNo, lotNo } = extractStockBatchInfo(sl.batchNo);
+            const acc = await findTargetAccrual(prisma, companyId, accrualNo, sl.refId);
 
             const jv = accrualNo ? await prisma.journalEntry.findFirst({
                 where: { companyId, reference: accrualNo, number: { startsWith: "JV-SETTLE-" } },
@@ -161,21 +228,8 @@ export async function PUT(
                 const oldRate = Number(sl.costRate);
                 const qtyDiff = newQty - oldQty;
 
-                const rawBatch = (sl.batchNo || "").replace(/-\[STL-[^\]]+\]$/, "").replace(/-\[PI:[^\]]+\]$/, "");
-                const match = rawBatch.match(/^STOCK-SETTLE-\[([^\]]+)\](?:-\[(.*)\])?$/);
-                const accrualNo = match ? match[1] : null;
-                const lotNo = match ? match[2] : null;
-
-                const acc = await tx.productionAccrual.findFirst({
-                    where: {
-                        companyId,
-                        OR: [
-                            { accrualNo: accrualNo || "" },
-                            { id: sl.refId },
-                            { productionId: sl.refId }
-                        ]
-                    }
-                });
+                const { accrualNo, lotNo, stlTag, piItemId } = extractStockBatchInfo(sl.batchNo);
+                const acc = await findTargetAccrual(tx, companyId, accrualNo, sl.refId);
 
                 // 1. Update StockLedger
                 await tx.stockLedger.update({
@@ -189,14 +243,29 @@ export async function PUT(
                     }
                 });
 
-                // 2. Update Journal Entry if exists
+                // 1.1 Adjust PurchaseInvoiceItem.consumedQty if linked to a purchase bill/GD lot
+                await adjustPiItemConsumedQty(tx, companyId, piItemId, lotNo, sl.productId, qtyDiff);
+
+                // 2. Update matching Journal Entry if exists
                 if (accrualNo) {
                     const jvs = await tx.journalEntry.findMany({
-                        where: { companyId, reference: accrualNo, number: { startsWith: "JV-SETTLE-" } }
+                        where: { companyId, reference: accrualNo, number: { startsWith: "JV-SETTLE-" } },
+                        orderBy: { createdAt: 'desc' }
                     });
                     const newTotalVal = Math.round(newQty * newRate * 100) / 100;
                     for (const jv of jvs) {
-                        // Update debit and credit lines
+                        const stlMatches = stlTag ? jv.narration?.includes(`[${stlTag}]`) : false;
+                        const qtyMatch = jv.narration?.match(/\(([\d.]+)\s*@/);
+                        const jvQty = qtyMatch ? Number(qtyMatch[1]) : null;
+                        const qtyMatches = jvQty !== null && Math.abs(jvQty - oldQty) < 0.01 && (!sl.Product?.name || jv.narration?.includes(sl.Product.name));
+                        if (jvs.length > 1 && !stlMatches && !qtyMatches) continue;
+
+                        if (settlementDate) {
+                            await tx.journalEntry.update({
+                                where: { id: jv.id },
+                                data: { date: new Date(settlementDate) }
+                            });
+                        }
                         const lines = await tx.journalLine.findMany({ where: { entryId: jv.id } });
                         for (const line of lines) {
                             if (Number(line.debit) > 0) {
@@ -211,6 +280,7 @@ export async function PUT(
                                 });
                             }
                         }
+                        if (stlMatches || qtyMatches) break;
                     }
                 }
 
@@ -218,12 +288,21 @@ export async function PUT(
                 if (acc) {
                     const updatedBilledQty = Math.max(0, Number(acc.billedQty) + qtyDiff);
                     const totalDemanded = Number(acc.qty);
-                    const newStatus = updatedBilledQty >= (totalDemanded - 0.001) ? "BILLED" : "PARTIALLY_BILLED";
+                    const newStatus = updatedBilledQty <= 0.001
+                        ? "PENDING"
+                        : updatedBilledQty >= (totalDemanded - 0.001)
+                            ? "BILLED"
+                            : "PARTIALLY_BILLED";
 
                     const productObj = productId ? await tx.product.findUnique({ where: { id: productId } }) : sl.Product;
+                    const oldStamp = `[Settled from Stock: ${sl.Product?.name || 'Physical Stock'} - ${oldQty} @ Rs. ${oldRate}]`;
                     const settledNote = `[Settled from Stock: ${productObj?.name || 'Stock'} - ${newQty} @ Rs. ${newRate}]`;
-                    const cleanedRemarks = (acc.remarks || '').replace(/\[Settled from Stock:[^\]]+\]/g, '').trim();
-                    const finalRemarks = `${cleanedRemarks} ${settledNote}`.trim();
+                    let cleanedRemarks = (acc.remarks || '');
+                    if (cleanedRemarks.includes(oldStamp)) {
+                        cleanedRemarks = cleanedRemarks.replace(oldStamp, settledNote).trim();
+                    } else {
+                        cleanedRemarks = `${cleanedRemarks.replace(/\[Settled from Stock:[^\]]+\]/g, '').trim()} ${settledNote}`.trim();
+                    }
 
                     await tx.productionAccrual.update({
                         where: { id: acc.id },
@@ -231,7 +310,7 @@ export async function PUT(
                             productId: productId || acc.productId,
                             billedQty: updatedBilledQty,
                             status: newStatus,
-                            remarks: finalRemarks
+                            remarks: cleanedRemarks
                         }
                     });
                 }
@@ -340,21 +419,8 @@ export async function DELETE(
                     throw new Error("Stock settlement record not found or already deleted");
                 }
 
-                const rawBatch = (sl.batchNo || "").replace(/-\[STL-[^\]]+\]$/, "").replace(/-\[PI:[^\]]+\]$/, "");
-                const match = rawBatch.match(/^STOCK-SETTLE-\[([^\]]+)\](?:-\[(.*)\])?$/);
-                const accrualNo = match ? match[1] : null;
-                const lotNo = match ? match[2] : null;
-
-                const acc = await tx.productionAccrual.findFirst({
-                    where: {
-                        companyId,
-                        OR: [
-                            { accrualNo: accrualNo || "" },
-                            { id: sl.refId },
-                            { productionId: sl.refId }
-                        ]
-                    }
-                });
+                const { accrualNo, lotNo, stlTag, piItemId } = extractStockBatchInfo(sl.batchNo);
+                const acc = await findTargetAccrual(tx, companyId, accrualNo, sl.refId);
 
                 // 1. Delete linked Journal Entries & Lines (only matching this settlement if partial remains)
                 const newBilled = acc ? Math.max(0, Number(acc.billedQty) - Number(sl.qtyOut)) : 0;
@@ -365,10 +431,11 @@ export async function DELETE(
                         orderBy: { createdAt: 'desc' }
                     });
                     for (const jv of jvs) {
+                        const stlMatches = stlTag ? jv.narration?.includes(`[${stlTag}]`) : false;
                         const qtyMatch = jv.narration?.match(/\(([\d.]+)\s*@/);
                         const jvQty = qtyMatch ? Number(qtyMatch[1]) : null;
                         const qtyMatches = jvQty !== null && Math.abs(jvQty - Number(sl.qtyOut)) < 0.01;
-                        const shouldDelete = newBilled <= 0.001 || (
+                        const shouldDelete = newBilled <= 0.001 || stlMatches || (
                             qtyMatches &&
                             (!sl.Product?.name || jv.narration?.includes(sl.Product.name))
                         );
@@ -384,32 +451,7 @@ export async function DELETE(
                 await tx.stockLedger.delete({ where: { id: sl.id } });
 
                 // 2.1 If this settlement consumed a PurchaseInvoiceItem, restore its consumedQty
-                const piMatch = sl.batchNo?.match(/-\[PI:([^\]]+)\]/);
-                if (piMatch && piMatch[1]) {
-                    const piItem = await tx.purchaseInvoiceItem.findUnique({ where: { id: piMatch[1] } });
-                    if (piItem) {
-                        const restoredConsumed = Math.max(0, Number(piItem.consumedQty || 0) - Number(sl.qtyOut || 0));
-                        await tx.purchaseInvoiceItem.update({
-                            where: { id: piItem.id },
-                            data: { consumedQty: restoredConsumed }
-                        });
-                    }
-                } else if (lotNo && sl.productId) {
-                    const piItem = await tx.purchaseInvoiceItem.findFirst({
-                        where: {
-                            productId: sl.productId,
-                            consumedQty: { gt: 0 },
-                            PurchaseInvoice: { companyId, invoiceNo: lotNo }
-                        }
-                    });
-                    if (piItem) {
-                        const restoredConsumed = Math.max(0, Number(piItem.consumedQty || 0) - Number(sl.qtyOut || 0));
-                        await tx.purchaseInvoiceItem.update({
-                            where: { id: piItem.id },
-                            data: { consumedQty: restoredConsumed }
-                        });
-                    }
-                }
+                await adjustPiItemConsumedQty(tx, companyId, piItemId, lotNo, sl.productId, -Number(sl.qtyOut || 0));
 
                 // 3. Revert ProductionAccrual: reduce billedQty & set status back to PENDING if 0
                 if (acc) {
