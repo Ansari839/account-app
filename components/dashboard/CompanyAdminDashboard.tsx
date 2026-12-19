@@ -26,10 +26,10 @@ export default function CompanyAdminDashboard({ stats, loading }: { stats: Stats
     const currencySymbol = stats?.currency || '$';
 
     const statCards = [
-        { label: 'Total FY Sales', value: stats ? `${currencySymbol}${stats.monthlySales.toLocaleString()}` : `${currencySymbol}0`, icon: LineChart, change: '+12.5%', color: 'indigo' },
-        { label: 'Total FY Purchases', value: stats ? `${currencySymbol}${stats.totalPurchases.toLocaleString()}` : `${currencySymbol}0`, icon: PackageOpen, change: '+8.3%', color: 'sky' },
-        { label: 'Receivables', value: stats ? `${currencySymbol}${stats.totalReceivables.toLocaleString()}` : `${currencySymbol}0`, icon: Users, change: '-2.4%', color: 'rose' },
-        { label: 'Payables', value: stats ? `${currencySymbol}${stats.totalPayables.toLocaleString()}` : `${currencySymbol}0`, icon: Wallet, change: '+4.1%', color: 'amber' }
+        { label: 'Total FY Sales', value: stats ? `${currencySymbol} ${Math.round(stats.monthlySales).toLocaleString()}` : `${currencySymbol} 0`, icon: LineChart, color: 'indigo' },
+        { label: 'Total FY Purchases', value: stats ? `${currencySymbol} ${Math.round(stats.totalPurchases).toLocaleString()}` : `${currencySymbol} 0`, icon: PackageOpen, color: 'sky' },
+        { label: 'Receivables', value: stats ? `${currencySymbol} ${Math.round(stats.totalReceivables).toLocaleString()}` : `${currencySymbol} 0`, icon: Users, color: 'rose' },
+        { label: 'Payables', value: stats ? `${currencySymbol} ${Math.round(stats.totalPayables).toLocaleString()}` : `${currencySymbol} 0`, icon: Wallet, color: 'amber' }
     ];
 
     return (

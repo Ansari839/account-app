@@ -885,8 +885,11 @@ export class ReportService {
 
         let startDate, endDate;
         if (activeFY) {
-            startDate = activeFY.startDate;
-            endDate = activeFY.endDate;
+            startDate = new Date(activeFY.startDate);
+            endDate = new Date(activeFY.endDate);
+            if (endDate <= startDate) {
+                endDate.setFullYear(endDate.getFullYear() + 1);
+            }
         } else {
             const now = new Date();
             startDate = new Date(now.getFullYear(), 0, 1);
@@ -904,7 +907,15 @@ export class ReportService {
 
         const receivables = await prisma.journalLine.aggregate({
             where: {
-                Account: { name: { contains: 'Receivable' }, companyId },
+                Account: {
+                    companyId,
+                    type: AccountType.ASSET,
+                    OR: [
+                        { name: { contains: 'Receivable', mode: 'insensitive' } },
+                        { Customer: { isNot: null } }
+                    ],
+                    NOT: { name: { contains: 'Tax', mode: 'insensitive' } }
+                },
                 JournalEntry: { date: { lte: endDate }, status: true }
             },
             _sum: { debit: true, credit: true }
@@ -912,19 +923,39 @@ export class ReportService {
 
         const payables = await prisma.journalLine.aggregate({
             where: {
-                Account: { name: { contains: 'Payable' }, companyId },
+                Account: {
+                    companyId,
+                    type: AccountType.LIABILITY,
+                    OR: [
+                        { name: { contains: 'Payable', mode: 'insensitive' } },
+                        { Supplier: { isNot: null } }
+                    ],
+                    NOT: { name: { contains: 'Tax', mode: 'insensitive' } }
+                },
                 JournalEntry: { date: { lte: endDate }, status: true }
             },
             _sum: { debit: true, credit: true }
         });
 
-        const purchases = await prisma.journalLine.aggregate({
+        const purchaseInvoices = await prisma.purchaseInvoice.findMany({
             where: {
-                Account: { type: AccountType.EXPENSE, name: { contains: 'Purchase' }, companyId },
-                JournalEntry: { date: { gte: startDate, lte: endDate }, status: true }
+                companyId,
+                status: { not: 'DRAFT' },
+                date: { gte: startDate, lte: endDate }
             },
-            _sum: { debit: true, credit: true }
+            select: { date: true, totalAmount: true }
         });
+        let totalPurchasesAmt = purchaseInvoices.reduce((s, inv) => s + Number(inv.totalAmount || 0), 0);
+        if (totalPurchasesAmt === 0) {
+            const purchasesAgg = await prisma.journalLine.aggregate({
+                where: {
+                    Account: { type: AccountType.EXPENSE, name: { contains: 'Purchase', mode: 'insensitive' }, companyId },
+                    JournalEntry: { date: { gte: startDate, lte: endDate }, status: true }
+                },
+                _sum: { debit: true, credit: true }
+            });
+            totalPurchasesAmt = (purchasesAgg._sum.debit?.toNumber() || 0) - (purchasesAgg._sum.credit?.toNumber() || 0);
+        }
 
         const stock = await prisma.stockLedger.groupBy({
             by: ['productId'],
@@ -942,12 +973,12 @@ export class ReportService {
         });
 
         const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-        const chartDataMap = new Map<string, number>();
+        const chartDataMap = new Map<string, { revenue: number; purchases: number }>();
 
         let current = new Date(startDate);
         while (current <= endDate) {
             const m = monthNames[current.getMonth()];
-            if (!chartDataMap.has(m)) chartDataMap.set(m, 0);
+            if (!chartDataMap.has(m)) chartDataMap.set(m, { revenue: 0, purchases: 0 });
             current.setMonth(current.getMonth() + 1);
         }
 
@@ -956,11 +987,22 @@ export class ReportService {
             const m = monthNames[entry.date.getMonth()];
             const net = (line.credit?.toNumber() || 0) - (line.debit?.toNumber() || 0);
             if (chartDataMap.has(m)) {
-                chartDataMap.set(m, chartDataMap.get(m)! + net);
+                chartDataMap.get(m)!.revenue += net;
             }
         }
 
-        const chartData = Array.from(chartDataMap.entries()).map(([name, revenue]) => ({ name, revenue }));
+        for (const inv of purchaseInvoices) {
+            const m = monthNames[new Date(inv.date).getMonth()];
+            if (chartDataMap.has(m)) {
+                chartDataMap.get(m)!.purchases += Number(inv.totalAmount || 0);
+            }
+        }
+
+        const chartData = Array.from(chartDataMap.entries()).map(([name, vals]) => ({
+            name,
+            revenue: Math.round(vals.revenue),
+            purchases: Math.round(vals.purchases)
+        }));
 
         const currency = await prisma.currency.findFirst({
             where: { companyId, isBase: true }
@@ -968,12 +1010,12 @@ export class ReportService {
 
         return {
             monthlySales: totalSales,
-            totalPurchases: (purchases._sum.debit?.toNumber() || 0) - (purchases._sum.credit?.toNumber() || 0),
+            totalPurchases: totalPurchasesAmt,
             totalReceivables: (receivables._sum.debit?.toNumber() || 0) - (receivables._sum.credit?.toNumber() || 0),
             totalPayables: (payables._sum.credit?.toNumber() || 0) - (payables._sum.debit?.toNumber() || 0),
             totalStockItems: stock.length,
-            netProfit: totalSales * 0.2, // Estimated
-            currency: currency?.symbol || '$',
+            netProfit: totalSales - totalPurchasesAmt,
+            currency: currency?.symbol || 'Rs',
             chartData,
             activeFY: activeFY?.name || 'Current Year'
         };

@@ -304,47 +304,52 @@ export default function VoucherCreatePage() {
 
     return (
         <MainLayout>
-            <div className="w-full max-w-[98%] 2xl:max-w-[1700px] mx-auto px-2 sm:px-4 space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-700">
-                <div className="flex items-center justify-between bg-slate-900 dark:bg-slate-950 p-8 rounded-3xl shadow-xl shadow-slate-900/20 mb-2">
-                    <div className="flex items-center gap-6">
+            <div className="space-y-6 sm:space-y-7">
+                {/* Header */}
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-gradient-to-br from-card via-primary/[0.04] to-primary/[0.12] border border-primary/20 p-5 sm:p-6 rounded-2xl shadow-sm">
+                    <div className="flex items-center gap-4 min-w-0">
                         <button 
+                            type="button"
                             onClick={() => router.back()} 
-                            className="p-3.5 bg-white/10 border border-white/20 text-white rounded-2xl hover:bg-white/20 hover:scale-105 active:scale-95 transition-all shadow-sm"
+                            className="size-10 bg-card border border-border text-foreground rounded-xl hover:bg-muted/50 hover:border-primary/40 flex items-center justify-center shrink-0 transition-all cursor-pointer shadow-sm"
+                            aria-label="Go back"
                         >
-                            <ArrowLeft size={22} />
+                            <ArrowLeft className="size-5" />
                         </button>
-                        <div>
-                            <h1 className="text-4xl font-black tracking-tight text-white">
+                        <div className="min-w-0">
+                            <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.12em] text-primary">
+                                Create Financial Transaction
+                            </span>
+                            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground truncate">
                                 New {type ? type.toString().charAt(0).toUpperCase() + type.toString().slice(1).toLowerCase() : ''} Voucher
                             </h1>
-                            <p className="text-slate-300 mt-2 text-xs uppercase font-bold tracking-widest">
-                                Create a new financial transaction
-                            </p>
                         </div>
                     </div>
                 </div>
 
                 {draftData && (
-                    <div className="bg-amber-500/10 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/20 p-5 rounded-3xl flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-sm animate-in fade-in slide-in-from-top-4 duration-500 backdrop-blur-md">
-                        <div className="flex items-center gap-4 text-amber-800 dark:text-amber-400">
-                            <div className="p-3 bg-amber-500/20 rounded-2xl">
-                                <RefreshCw size={22} className="animate-spin-slow" />
+                    <div className="bg-amber-500/10 border border-amber-500/30 p-4 sm:p-5 rounded-2xl flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-sm">
+                        <div className="flex items-center gap-3.5 text-amber-700 dark:text-amber-300">
+                            <div className="size-10 rounded-xl bg-amber-500/20 flex items-center justify-center shrink-0">
+                                <RefreshCw className="size-5" />
                             </div>
                             <div>
-                                <p className="font-black text-lg tracking-tight">Unsaved Draft Found!</p>
-                                <p className="text-sm font-medium opacity-80 mt-0.5">Would you like to restore the data you were previously working on?</p>
+                                <p className="font-bold text-sm sm:text-base text-foreground">Unsaved Draft Found!</p>
+                                <p className="text-xs sm:text-sm text-muted-foreground">Would you like to restore the data you were previously working on?</p>
                             </div>
                         </div>
-                        <div className="flex gap-3">
+                        <div className="flex gap-2.5 shrink-0">
                             <button 
+                                type="button"
                                 onClick={discardDraft} 
-                                className="px-5 py-3 text-amber-700 dark:text-amber-400 hover:bg-amber-100 dark:hover:bg-amber-500/20 rounded-xl font-bold text-sm transition-all focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-1 dark:focus:ring-offset-slate-900"
+                                className="px-4 h-10 text-amber-700 dark:text-amber-300 hover:bg-amber-500/15 rounded-xl font-semibold text-xs sm:text-sm transition-all cursor-pointer"
                             >
                                 Discard
                             </button>
                             <button 
+                                type="button"
                                 onClick={restoreDraft} 
-                                className="px-5 py-3 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-white rounded-xl font-bold text-sm transition-all shadow-md shadow-amber-500/20 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-1 dark:focus:ring-offset-slate-900"
+                                className="px-4 h-10 bg-amber-500 hover:bg-amber-600 text-white rounded-xl font-semibold text-xs sm:text-sm transition-all shadow-sm cursor-pointer"
                             >
                                 Restore Data
                             </button>
@@ -352,47 +357,47 @@ export default function VoucherCreatePage() {
                     </div>
                 )}
 
-                <div className="bg-white dark:bg-slate-900/40 border border-slate-200 dark:border-slate-800 p-8 rounded-3xl shadow-sm space-y-8 backdrop-blur-md">
+                <div className="bg-card border border-border p-4 sm:p-6 lg:p-8 rounded-2xl shadow-sm space-y-6">
                     {/* Header Fields */}
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-                        <div className="space-y-3">
-                            <label className="text-xs font-black text-slate-700 dark:text-slate-300 uppercase tracking-widest ml-1 flex items-center gap-2">
-                                <Calendar size={16} /> Date
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
+                        <div className="space-y-1.5">
+                            <label className="text-xs font-semibold text-foreground flex items-center gap-1.5">
+                                <Calendar className="size-3.5 text-primary" /> Date
                             </label>
                             <input 
                                 type="date" 
                                 value={date} 
                                 onChange={e => setDate(e.target.value)} 
-                                className="w-full p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/50 outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-1 dark:focus:ring-offset-slate-900 text-slate-900 dark:text-white transition-all shadow-sm" 
+                                className="w-full h-11 px-3.5 rounded-xl border border-border bg-background/60 font-mono text-sm text-foreground outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary transition-all" 
                             />
                         </div>
-                        <div className="space-y-3">
-                            <label className="text-xs font-black text-slate-700 dark:text-slate-300 uppercase tracking-widest ml-1 flex items-center gap-2">
-                                <FileText size={16} /> Reference
+                        <div className="space-y-1.5">
+                            <label className="text-xs font-semibold text-foreground flex items-center gap-1.5">
+                                <FileText className="size-3.5 text-primary" /> Reference
                             </label>
                             <input 
                                 type="text" 
                                 placeholder="e.g. INV-001" 
                                 value={reference} 
                                 onChange={e => setReference(e.target.value)} 
-                                className="w-full p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/50 outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-1 dark:focus:ring-offset-slate-900 text-slate-900 dark:text-white transition-all shadow-sm placeholder:text-slate-400" 
+                                className="w-full h-11 px-3.5 rounded-xl border border-border bg-background/60 text-sm text-foreground outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary transition-all placeholder:text-muted-foreground" 
                             />
                         </div>
-                        <div className="md:col-span-3 space-y-3">
-                            <label className="text-xs font-black text-slate-700 dark:text-slate-300 uppercase tracking-widest ml-1 flex items-center gap-2">
-                                <AlignLeft size={16} /> Narration
+                        <div className="sm:col-span-2 lg:col-span-3 space-y-1.5">
+                            <label className="text-xs font-semibold text-foreground flex items-center gap-1.5">
+                                <AlignLeft className="size-3.5 text-primary" /> Narration
                             </label>
                             <textarea 
                                 placeholder="Description of the transaction..." 
                                 value={narration} 
                                 onChange={e => setNarration(e.target.value)} 
-                                className="w-full p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/50 outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-1 dark:focus:ring-offset-slate-900 text-slate-900 dark:text-white transition-all h-24 resize-none shadow-sm placeholder:text-slate-400" 
+                                className="w-full p-3.5 rounded-xl border border-border bg-background/60 text-sm text-foreground outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary transition-all h-20 resize-none placeholder:text-muted-foreground" 
                             />
                         </div>
                         {(type === 'payment' || type === 'receipt') && (
-                            <div className="md:col-span-3 space-y-3 pt-4 border-t border-slate-200 dark:border-slate-800">
-                                <label className="text-xs font-black text-slate-700 dark:text-slate-300 uppercase tracking-widest ml-1 flex items-center gap-2">
-                                    <FileText size={16} /> {type === 'payment' ? 'Pay From (Cash/Bank)' : 'Receive Into (Cash/Bank)'}
+                            <div className="sm:col-span-2 lg:col-span-3 space-y-1.5 pt-4 border-t border-border">
+                                <label className="text-xs font-semibold text-foreground flex items-center gap-1.5">
+                                    <FileText className="size-3.5 text-primary" /> {type === 'payment' ? 'Pay From (Cash/Bank)' : 'Receive Into (Cash/Bank)'}
                                 </label>
                                 <Combobox
                                     options={accountOptions}
@@ -406,12 +411,12 @@ export default function VoucherCreatePage() {
                     </div>
 
                     {type === 'contra' ? (
-                        <div className="border border-slate-200 dark:border-slate-800 rounded-2xl p-8 shadow-sm bg-white dark:bg-slate-900/50 space-y-6">
-                            <h3 className="text-lg font-bold text-slate-800 dark:text-slate-200 border-b border-slate-100 dark:border-slate-800 pb-4 mb-6">Transfer Details</h3>
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                                <div className="space-y-3">
-                                    <label className="text-xs font-black text-slate-700 dark:text-slate-300 uppercase tracking-widest ml-1 flex items-center gap-2">
-                                        <FileText size={16} /> Transfer From
+                        <div className="border border-border rounded-2xl p-5 sm:p-6 bg-muted/20 space-y-5">
+                            <h3 className="text-base sm:text-lg font-bold text-foreground border-b border-border pb-3">Transfer Details</h3>
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                                <div className="space-y-1.5">
+                                    <label className="text-xs font-semibold text-foreground flex items-center gap-1.5">
+                                        <FileText className="size-3.5 text-primary" /> Transfer From
                                     </label>
                                     <Combobox
                                         options={accountOptions}
@@ -421,9 +426,9 @@ export default function VoucherCreatePage() {
                                         className="w-full"
                                     />
                                 </div>
-                                <div className="space-y-3">
-                                    <label className="text-xs font-black text-slate-700 dark:text-slate-300 uppercase tracking-widest ml-1 flex items-center gap-2">
-                                        <FileText size={16} /> Transfer To
+                                <div className="space-y-1.5">
+                                    <label className="text-xs font-semibold text-foreground flex items-center gap-1.5">
+                                        <FileText className="size-3.5 text-primary" /> Transfer To
                                     </label>
                                     <Combobox
                                         options={accountOptions}
@@ -433,16 +438,16 @@ export default function VoucherCreatePage() {
                                         className="w-full"
                                     />
                                 </div>
-                                <div className="md:col-span-2 space-y-3 pt-4 border-t border-slate-100 dark:border-slate-800">
-                                    <label className="text-xs font-black text-slate-700 dark:text-slate-300 uppercase tracking-widest ml-1 flex items-center gap-2">
-                                        <FileText size={16} /> Amount
+                                <div className="md:col-span-2 space-y-1.5 pt-3 border-t border-border">
+                                    <label className="text-xs font-semibold text-foreground flex items-center gap-1.5">
+                                        <FileText className="size-3.5 text-primary" /> Amount
                                     </label>
                                     <input 
                                         type="number" 
                                         placeholder="0.00" 
                                         value={contraAmount} 
                                         onChange={e => setContraAmount(e.target.value)} 
-                                        className="w-full p-4 text-2xl font-mono rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/50 outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-1 dark:focus:ring-offset-slate-900 text-slate-900 dark:text-white transition-all shadow-sm" 
+                                        className="w-full h-12 px-4 text-xl font-mono rounded-xl border border-border bg-card outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary text-foreground transition-all" 
                                         step="any"
                                     />
                                 </div>
@@ -451,180 +456,185 @@ export default function VoucherCreatePage() {
                     ) : (
                         <>
                             {/* Lines Table */}
-                            <div className="border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm bg-white dark:bg-slate-900/50">
-                                <table className="w-full text-sm text-left">
-                            <thead className="text-xs text-slate-600 dark:text-slate-300 uppercase font-black tracking-widest bg-slate-100 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-700 rounded-t-2xl">
-                                <tr>
-                                    <th className="px-5 py-4 w-[35%] rounded-tl-2xl">Account</th>
-                                    <th className="px-5 py-4 w-[30%]">Narration</th>
+                            <div className="border border-primary/20 rounded-2xl bg-card overflow-visible">
+                                <div className="overflow-x-auto">
+                                    <table className="w-full min-w-[680px] text-sm text-left">
+                                        <thead className="border-b border-primary/20 bg-primary/12 text-[11px] font-bold uppercase tracking-wider text-foreground">
+                                            <tr>
+                                                <th className="px-4 py-3.5 w-[35%] rounded-tl-2xl">Account</th>
+                                                <th className="px-4 py-3.5 w-[30%]">Narration</th>
+                                                {type === 'journal' || type === 'contra' ? (
+                                                    <>
+                                                        <th className="px-4 py-3.5 w-[15%] text-right">Debit</th>
+                                                        <th className="px-4 py-3.5 w-[15%] text-right">Credit</th>
+                                                    </>
+                                                ) : (
+                                                    <th className="px-4 py-3.5 w-[20%] text-right">Amount</th>
+                                                )}
+                                                <th className="px-4 py-3.5 w-12 text-center rounded-tr-2xl">Act</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody className="divide-y divide-border/60">
+                                            {lines.map((line, idx) => (
+                                                <tr key={idx} className="group hover:bg-primary/[0.03] transition-colors">
+                                                    <td className="p-2.5 align-top">
+                                                        <Combobox
+                                                            id={`combobox-line-${idx}`}
+                                                            options={accountOptions}
+                                                            value={line.accountId}
+                                                            onChange={(val) => updateLine(idx, { accountId: val })}
+                                                            onKeyDown={(e) => handleGridKeyDown(e, idx, 'combobox')}
+                                                            placeholder="Select Account..."
+                                                            className="w-full"
+                                                        />
+                                                    </td>
+                                                    <td className="p-2.5 align-top">
+                                                        <input
+                                                            id={`narration-line-${idx}`}
+                                                            type="text"
+                                                            readOnly={editingCell !== `narration-${idx}`}
+                                                            placeholder="Line Note"
+                                                            className={`w-full h-[42px] px-3 rounded-xl border border-border bg-background/60 outline-none transition-all placeholder:text-muted-foreground text-foreground ${editingCell === `narration-${idx}` ? 'ring-2 ring-primary/30 border-primary cursor-text' : 'focus:ring-2 focus:ring-primary/20 focus:border-primary cursor-default select-none'}`}
+                                                            value={line.narration}
+                                                            onChange={e => updateLine(idx, { narration: e.target.value })}
+                                                            onKeyDown={(e) => handleGridKeyDown(e, idx, 'narration')}
+                                                            onDoubleClick={() => setEditingCell(`narration-${idx}`)}
+                                                            onBlur={() => setEditingCell(null)}
+                                                        />
+                                                    </td>
+                                                    {type === 'journal' || type === 'contra' ? (
+                                                        <>
+                                                            <td className="p-2.5 align-top">
+                                                                <input
+                                                                    id={`debit-line-${idx}`}
+                                                                    type="number"
+                                                                    readOnly={editingCell !== `debit-${idx}`}
+                                                                    placeholder="0.00"
+                                                                    className={`[appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none w-full h-[42px] text-right px-3 rounded-xl border border-border bg-background/60 outline-none transition-all placeholder:text-muted-foreground font-mono text-foreground ${editingCell === `debit-${idx}` ? 'ring-2 ring-primary/30 border-primary cursor-text' : 'focus:ring-2 focus:ring-primary/20 focus:border-primary cursor-default select-none'}`}
+                                                                    value={line.debit}
+                                                                    onChange={e => updateLine(idx, { debit: e.target.value, credit: '' })}
+                                                                    onKeyDown={(e) => handleGridKeyDown(e, idx, 'debit')}
+                                                                    onDoubleClick={() => setEditingCell(`debit-${idx}`)}
+                                                                    onBlur={() => setEditingCell(null)}
+                                                                    step="any"
+                                                                />
+                                                            </td>
+                                                            <td className="p-2.5 align-top">
+                                                                <input
+                                                                    id={`credit-line-${idx}`}
+                                                                    type="number"
+                                                                    readOnly={editingCell !== `credit-${idx}`}
+                                                                    placeholder="0.00"
+                                                                    className={`[appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none w-full h-[42px] text-right px-3 rounded-xl border border-border bg-background/60 outline-none transition-all placeholder:text-muted-foreground font-mono text-foreground ${editingCell === `credit-${idx}` ? 'ring-2 ring-primary/30 border-primary cursor-text' : 'focus:ring-2 focus:ring-primary/20 focus:border-primary cursor-default select-none'}`}
+                                                                    value={line.credit}
+                                                                    onChange={e => updateLine(idx, { credit: e.target.value, debit: '' })}
+                                                                    onKeyDown={(e) => handleGridKeyDown(e, idx, 'credit')}
+                                                                    onDoubleClick={() => setEditingCell(`credit-${idx}`)}
+                                                                    onBlur={() => setEditingCell(null)}
+                                                                    step="any"
+                                                                />
+                                                            </td>
+                                                        </>
+                                                    ) : (
+                                                        <td className="p-2.5 align-top">
+                                                            <input
+                                                                id={`amount-line-${idx}`}
+                                                                type="number"
+                                                                readOnly={editingCell !== `amount-${idx}`}
+                                                                placeholder="0.00"
+                                                                className={`[appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none w-full h-[42px] text-right px-3 rounded-xl border border-border bg-background/60 outline-none transition-all placeholder:text-muted-foreground font-mono text-foreground ${editingCell === `amount-${idx}` ? 'ring-2 ring-primary/30 border-primary cursor-text' : 'focus:ring-2 focus:ring-primary/20 focus:border-primary cursor-default select-none'}`}
+                                                                value={type === 'payment' ? line.debit : line.credit}
+                                                                onChange={e => updateLine(idx, type === 'payment' ? { debit: e.target.value, credit: '' } : { credit: e.target.value, debit: '' })}
+                                                                onKeyDown={(e) => handleGridKeyDown(e, idx, 'amount')}
+                                                                onDoubleClick={() => setEditingCell(`amount-${idx}`)}
+                                                                onBlur={() => setEditingCell(null)}
+                                                                step="any"
+                                                            />
+                                                        </td>
+                                                    )}
+                                                    <td className="p-2.5 align-middle text-center">
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => removeLine(idx)}
+                                                            className="p-2 text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-xl transition-colors cursor-pointer"
+                                                            title="Remove Line"
+                                                        >
+                                                            <Trash2 className="size-4" />
+                                                        </button>
+                                                    </td>
+                                                </tr>
+                                            ))}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+
+                            <div className="flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-4">
+                                <button 
+                                    type="button"
+                                    onClick={addLine} 
+                                    className="text-sm font-semibold text-primary hover:bg-primary/10 border border-primary/20 flex items-center justify-center gap-2 px-4 h-10 rounded-xl transition-colors cursor-pointer"
+                                >
+                                    <Plus className="size-4" strokeWidth={2.5} />
+                                    Add Another Line
+                                </button>
+
+                                {/* Totals Display */}
+                                <div className="flex items-center justify-between sm:justify-end gap-6 sm:gap-10 text-right bg-gradient-to-br from-card via-primary/[0.03] to-primary/[0.09] px-5 py-4 rounded-xl border border-primary/20 shadow-sm">
                                     {type === 'journal' || type === 'contra' ? (
                                         <>
-                                            <th className="px-5 py-4 w-[15%] text-right">Debit</th>
-                                            <th className="px-5 py-4 w-[15%] text-right">Credit</th>
+                                            <div>
+                                                <div className="text-muted-foreground text-[10px] uppercase font-bold tracking-wider mb-1">Total Debit</div>
+                                                <div className="text-xl sm:text-2xl font-mono font-extrabold tabular-nums text-foreground">
+                                                    {totalDebit.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                                                </div>
+                                            </div>
+                                            <div className="w-px bg-border h-9 self-center"></div>
+                                            <div>
+                                                <div className="text-muted-foreground text-[10px] uppercase font-bold tracking-wider mb-1">Total Credit</div>
+                                                <div className="text-xl sm:text-2xl font-mono font-extrabold tabular-nums text-foreground">
+                                                    {totalCredit.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                                                </div>
+                                            </div>
                                         </>
                                     ) : (
-                                        <th className="px-5 py-4 w-[20%] text-right">Amount</th>
+                                        <div>
+                                            <div className="text-muted-foreground text-[10px] uppercase font-bold tracking-wider mb-1">Total Amount</div>
+                                            <div className="text-xl sm:text-2xl font-mono font-extrabold tabular-nums text-foreground">
+                                                {(type === 'payment' ? totalDebit : totalCredit).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                                            </div>
+                                        </div>
                                     )}
-                                    <th className="px-5 py-4 w-12 text-center rounded-tr-2xl">Act</th>
-                                </tr>
-                            </thead>
-                            <tbody className="divide-y divide-slate-100 dark:divide-slate-800/50">
-                                {lines.map((line, idx) => (
-                                    <tr key={idx} className="group hover:bg-slate-50/50 dark:hover:bg-slate-800/30 transition-colors">
-                                        <td className="p-3 align-top">
-                                            <Combobox
-                                                id={`combobox-line-${idx}`}
-                                                options={accountOptions}
-                                                value={line.accountId}
-                                                onChange={(val) => updateLine(idx, { accountId: val })}
-                                                onKeyDown={(e) => handleGridKeyDown(e, idx, 'combobox')}
-                                                placeholder="Select Account..."
-                                                className="w-full"
-                                            />
-                                        </td>
-                                        <td className="p-3 align-top">
-                                            <input
-                                                id={`narration-line-${idx}`}
-                                                type="text"
-                                                readOnly={editingCell !== `narration-${idx}`}
-                                                placeholder="Line Note"
-                                                className={`w-full p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950/50 outline-none transition-all shadow-sm placeholder:text-slate-400 text-slate-900 dark:text-white ${editingCell === `narration-${idx}` ? 'ring-2 ring-indigo-500 ring-offset-1 dark:ring-offset-slate-900 cursor-text' : 'focus:ring-2 focus:ring-indigo-200 dark:focus:ring-indigo-900 focus:border-indigo-400 cursor-default select-none'}`}
-                                                value={line.narration}
-                                                onChange={e => updateLine(idx, { narration: e.target.value })}
-                                                onKeyDown={(e) => handleGridKeyDown(e, idx, 'narration')}
-                                                onDoubleClick={() => setEditingCell(`narration-${idx}`)}
-                                                onBlur={() => setEditingCell(null)}
-                                            />
-                                        </td>
-                                        {type === 'journal' || type === 'contra' ? (
-                                            <>
-                                                <td className="p-3 align-top">
-                                                    <input
-                                                        id={`debit-line-${idx}`}
-                                                        type="number"
-                                                        readOnly={editingCell !== `debit-${idx}`}
-                                                        placeholder="0.00"
-                                                        className={`[appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none w-full text-right p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950/50 outline-none transition-all shadow-sm placeholder:text-slate-400 font-mono text-slate-900 dark:text-white ${editingCell === `debit-${idx}` ? 'ring-2 ring-indigo-500 ring-offset-1 dark:ring-offset-slate-900 cursor-text' : 'focus:ring-2 focus:ring-indigo-200 dark:focus:ring-indigo-900 focus:border-indigo-400 cursor-default select-none'}`}
-                                                        value={line.debit}
-                                                        onChange={e => updateLine(idx, { debit: e.target.value, credit: '' })}
-                                                        onKeyDown={(e) => handleGridKeyDown(e, idx, 'debit')}
-                                                        onDoubleClick={() => setEditingCell(`debit-${idx}`)}
-                                                        onBlur={() => setEditingCell(null)}
-                                                        step="any"
-                                                    />
-                                                </td>
-                                                <td className="p-3 align-top">
-                                                    <input
-                                                        id={`credit-line-${idx}`}
-                                                        type="number"
-                                                        readOnly={editingCell !== `credit-${idx}`}
-                                                        placeholder="0.00"
-                                                        className={`[appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none w-full text-right p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950/50 outline-none transition-all shadow-sm placeholder:text-slate-400 font-mono text-slate-900 dark:text-white ${editingCell === `credit-${idx}` ? 'ring-2 ring-indigo-500 ring-offset-1 dark:ring-offset-slate-900 cursor-text' : 'focus:ring-2 focus:ring-indigo-200 dark:focus:ring-indigo-900 focus:border-indigo-400 cursor-default select-none'}`}
-                                                        value={line.credit}
-                                                        onChange={e => updateLine(idx, { credit: e.target.value, debit: '' })}
-                                                        onKeyDown={(e) => handleGridKeyDown(e, idx, 'credit')}
-                                                        onDoubleClick={() => setEditingCell(`credit-${idx}`)}
-                                                        onBlur={() => setEditingCell(null)}
-                                                        step="any"
-                                                    />
-                                                </td>
-                                            </>
-                                        ) : (
-                                            <td className="p-3 align-top">
-                                                <input
-                                                    id={`amount-line-${idx}`}
-                                                    type="number"
-                                                    readOnly={editingCell !== `amount-${idx}`}
-                                                    placeholder="0.00"
-                                                    className={`[appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none w-full text-right p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950/50 outline-none transition-all shadow-sm placeholder:text-slate-400 font-mono text-slate-900 dark:text-white ${editingCell === `amount-${idx}` ? 'ring-2 ring-indigo-500 ring-offset-1 dark:ring-offset-slate-900 cursor-text' : 'focus:ring-2 focus:ring-indigo-200 dark:focus:ring-indigo-900 focus:border-indigo-400 cursor-default select-none'}`}
-                                                    value={type === 'payment' ? line.debit : line.credit}
-                                                    onChange={e => updateLine(idx, type === 'payment' ? { debit: e.target.value, credit: '' } : { credit: e.target.value, debit: '' })}
-                                                    onKeyDown={(e) => handleGridKeyDown(e, idx, 'amount')}
-                                                    onDoubleClick={() => setEditingCell(`amount-${idx}`)}
-                                                    onBlur={() => setEditingCell(null)}
-                                                    step="any"
-                                                />
-                                            </td>
-                                        )}
-                                        <td className="p-3 align-middle text-center">
-                                            <button
-                                                onClick={() => removeLine(idx)}
-                                                className="p-2.5 text-slate-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-500/10 rounded-xl transition-all focus:outline-none focus:ring-2 focus:ring-rose-500 focus:ring-offset-1 dark:focus:ring-offset-slate-900"
-                                                title="Remove Line"
-                                            >
-                                                <Trash2 size={16} />
-                                            </button>
-                                        </td>
-                                    </tr>
-                                ))}
-                            </tbody>
-                        </table>
-                    </div>
-
-                    <div className="flex justify-between items-center px-2">
-                        <button 
-                            onClick={addLine} 
-                            className="text-sm font-bold text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 flex items-center gap-2 px-3 py-2 rounded-xl hover:bg-indigo-50 dark:hover:bg-indigo-500/10 transition-colors focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-1 dark:focus:ring-offset-slate-900"
-                        >
-                            <Plus size={16} strokeWidth={3} />
-                            Add Another Line
-                        </button>
-
-                        {/* Totals Display */}
-                        <div className="flex gap-10 text-right bg-slate-50 dark:bg-slate-950/50 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
-                            {type === 'journal' || type === 'contra' ? (
-                                <>
-                                    <div>
-                                        <div className="text-slate-500 dark:text-slate-400 text-[10px] uppercase font-black tracking-widest mb-1.5">Total Debit</div>
-                                        <div className="text-2xl font-mono font-bold text-slate-900 dark:text-white">
-                                            {totalDebit.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                                        </div>
-                                    </div>
-                                    <div className="w-px bg-slate-200 dark:bg-slate-800 h-10 self-center"></div>
-                                    <div>
-                                        <div className="text-slate-500 dark:text-slate-400 text-[10px] uppercase font-black tracking-widest mb-1.5">Total Credit</div>
-                                        <div className="text-2xl font-mono font-bold text-slate-900 dark:text-white">
-                                            {totalCredit.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                                        </div>
-                                    </div>
-                                </>
-                            ) : (
-                                <div>
-                                    <div className="text-slate-500 dark:text-slate-400 text-[10px] uppercase font-black tracking-widest mb-1.5">Total Amount</div>
-                                    <div className="text-2xl font-mono font-bold text-slate-900 dark:text-white">
-                                        {(type === 'payment' ? totalDebit : totalCredit).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                                    </div>
                                 </div>
-                            )}
-                        </div>
-                    </div>
-                    </>
-                )}
+                            </div>
+                        </>
+                    )}
 
                     {/* Footer Actions */}
-                    <div className="pt-8 border-t border-slate-100 dark:border-slate-800 flex justify-between items-center">
-                        <div className={`font-bold flex items-center gap-3 px-5 py-3 rounded-2xl transition-colors ${
+                    <div className="pt-6 border-t border-border flex flex-col-reverse sm:flex-row justify-between items-stretch sm:items-center gap-3">
+                        <div className={`font-semibold text-sm flex items-center justify-center sm:justify-start gap-2 px-4 h-10 rounded-xl border transition-colors ${
                             isBalanced 
-                                ? 'text-emerald-600 bg-emerald-50 dark:bg-emerald-500/10 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-500/20 shadow-sm' 
-                                : 'text-rose-600 bg-rose-50 dark:bg-rose-500/10 dark:text-rose-400 border border-rose-200 dark:border-rose-500/20 shadow-sm'
+                                ? 'text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 border-emerald-500/25' 
+                                : 'text-destructive bg-destructive/10 border-destructive/25'
                         }`}>
                             {type === 'journal' || type === 'contra' ? (
                                 isBalanced ? (
-                                    <><CheckCircle2 size={20} strokeWidth={2.5} /> Balanced</>
+                                    <><CheckCircle2 className="size-4 shrink-0" /> Balanced</>
                                 ) : (
-                                    <><AlertTriangle size={20} strokeWidth={2.5} /> Unbalanced (Diff: {Math.abs(totalDebit - totalCredit).toFixed(2)})</>
+                                    <><AlertTriangle className="size-4 shrink-0" /> Unbalanced (Diff: {Math.abs(totalDebit - totalCredit).toFixed(2)})</>
                                 )
                             ) : (
-                                <><CheckCircle2 size={20} strokeWidth={2.5} /> Ready to Post</>
+                                <><CheckCircle2 className="size-4 shrink-0" /> Ready to Post</>
                             )}
                         </div>
 
                         <button
+                            type="button"
                             onClick={handleSubmit}
                             disabled={isSubmitting || !isBalanced}
-                            className="px-8 py-3.5 bg-indigo-600 text-white font-bold rounded-2xl shadow-lg shadow-indigo-600/30 hover:bg-indigo-500 hover:scale-105 active:scale-95 transition-all disabled:opacity-50 disabled:scale-100 disabled:shadow-none flex items-center gap-2 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 dark:focus:ring-offset-slate-900"
+                            className="h-11 px-7 bg-primary text-primary-foreground hover:bg-primary/90 font-semibold rounded-xl shadow-sm transition-all active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 cursor-pointer text-sm"
                         >
-                            <Save size={18} strokeWidth={2.5} />
+                            <Save className="size-4" strokeWidth={2.25} />
                             {isSubmitting ? 'Posting Voucher...' : 'Post Voucher'}
                         </button>
                     </div>

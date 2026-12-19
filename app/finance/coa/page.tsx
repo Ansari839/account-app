@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import MainLayout from '@/components/MainLayout';
+import Combobox from '@/components/Combobox';
 import {
     BookOpen, Plus, Search, ChevronDown,
     ChevronRight, Folder, FileText,
@@ -230,98 +231,115 @@ export default function ChartOfAccountsPage() {
     const renderNode = (node: Account, depth: number = 0) => {
         const isExpanded = expandedIds.has(node.id);
         const hasChildren = node.children && node.children.length > 0;
+        const indentPx = Math.min(depth, 5) * 18;
 
         return (
             <div key={node.id} className="select-none">
                 <div
-                    className={`flex items-center group py-3 px-4 rounded-xl transition-all ${depth === 0 ? 'bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-700/50 mb-2' : 'hover:bg-slate-50 dark:hover:bg-slate-800/30'
-                        }`}
-                    style={{ marginLeft: `${depth * 24}px` }}
+                    className={`flex items-center justify-between gap-2 sm:gap-3 group py-2.5 sm:py-3 px-3 sm:px-4 rounded-xl transition-all ${
+                        depth === 0
+                            ? 'bg-gradient-to-r from-card via-primary/[0.03] to-primary/[0.08] border border-primary/20 mb-2 shadow-sm hover:border-primary/40'
+                            : 'hover:bg-primary/[0.05] border border-transparent hover:border-primary/15'
+                    }`}
+                    style={{ marginLeft: `${indentPx}px` }}
                 >
-                    <button
-                        onClick={() => hasChildren && toggleExpand(node.id)}
-                        className={`p-1 rounded-lg transition-colors ${hasChildren ? 'text-slate-400 hover:text-slate-900 dark:hover:text-white' : 'text-transparent cursor-default'}`}
-                    >
-                        {isExpanded ? <ChevronDown size={18} /> : <ChevronRight size={18} />}
-                    </button>
+                    <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
+                        <button
+                            type="button"
+                            onClick={() => hasChildren && toggleExpand(node.id)}
+                            className={`p-1 rounded-lg transition-colors shrink-0 ${hasChildren ? 'text-muted-foreground hover:text-foreground hover:bg-muted/40 cursor-pointer' : 'text-transparent cursor-default'}`}
+                            aria-label={isExpanded ? 'Collapse' : 'Expand'}
+                        >
+                            {isExpanded ? <ChevronDown className="size-4" /> : <ChevronRight className="size-4" />}
+                        </button>
 
-                    <div className={`w-10 h-10 rounded-xl flex items-center justify-center mr-4 ${node.type === 'ASSET' ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20' :
-                        node.type === 'LIABILITY' ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20' :
-                            node.type === 'REVENUE' || node.type === 'INCOME' ? 'bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20' :
-                                'bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20'
+                        <div className={`size-9 sm:size-10 rounded-xl flex items-center justify-center shrink-0 transition-transform duration-300 group-hover:scale-105 ${
+                            node.type === 'ASSET' ? 'bg-emerald-500/12 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25' :
+                            node.type === 'LIABILITY' ? 'bg-amber-500/12 text-amber-600 dark:text-amber-400 border border-amber-500/25' :
+                            node.type === 'REVENUE' || node.type === 'INCOME' ? 'bg-primary/12 text-primary border border-primary/25' :
+                            'bg-rose-500/12 text-rose-600 dark:text-rose-400 border border-rose-500/25'
                         }`}>
-                        {hasChildren ? <Folder size={18} /> : <FileText size={18} />}
-                    </div>
-
-                    <div className="flex-1">
-                        <div className="flex items-center gap-3">
-                            <span className="text-slate-900 dark:text-white font-bold">{node.name}</span>
-                            <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-widest bg-slate-100 dark:bg-slate-900 px-2 py-0.5 rounded-full border border-slate-200 dark:border-slate-800">
-                                {node.code}
-                            </span>
+                            {hasChildren ? <Folder className="size-4" /> : <FileText className="size-4" />}
                         </div>
-                        <p className="text-[10px] text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wider">{node.type}</p>
+
+                        <div className="min-w-0 flex-1">
+                            <div className="flex items-center gap-2 flex-wrap">
+                                <span className="text-sm font-bold text-foreground truncate">{node.name}</span>
+                                <span className="text-[10px] font-mono font-bold text-muted-foreground uppercase tracking-wider bg-muted/60 px-2 py-0.5 rounded-md border border-border shrink-0">
+                                    {node.code}
+                                </span>
+                            </div>
+                            <p className="text-[10px] text-muted-foreground font-bold uppercase tracking-wider mt-0.5">{node.type}</p>
+                        </div>
                     </div>
 
-                    <div className="mr-4">
-                        {node.isPosting ? (
-                            <span className="px-2 py-0.5 rounded text-[10px] uppercase font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-500 border border-emerald-500/20">
-                                Posting
-                            </span>
-                        ) : (
-                            <span className="px-2 py-0.5 rounded text-[10px] uppercase font-bold bg-slate-500/10 text-slate-600 dark:text-slate-400 border border-slate-500/20">
-                                Group
-                            </span>
-                        )}
-                    </div>
+                    <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                        <div className="hidden min-[480px]:block">
+                            {node.isPosting ? (
+                                <span className="px-2 py-0.5 rounded-full text-[10px] uppercase font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25">
+                                    Posting
+                                </span>
+                            ) : (
+                                <span className="px-2 py-0.5 rounded-full text-[10px] uppercase font-bold bg-muted text-muted-foreground border border-border">
+                                    Group
+                                </span>
+                            )}
+                        </div>
 
-                    <div className="opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-2">
-                        <button
-                            onClick={() => {
-                                setEditingAccount(node);
-                                setFormData({
-                                    id: node.id,
-                                    code: node.code,
-                                    name: node.name,
-                                    type: node.type,
-                                    description: node.description || '',
-                                    parentId: node.parentId || '',
-                                    isPosting: node.isPosting,
-                                    openingBalance: node.openingBalance?.toString() || '0',
-                                    openingBalanceType: node.openingBalanceType || 'DR' as any
-                                });
-                                setShowModal(true);
-                            }}
-                            className="p-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-500 hover:text-blue-500 dark:hover:text-blue-400 shadow-sm transition-all font-bold"
-                        >
-                            <Edit3 size={16} />
-                        </button>
-                        <button
-                            onClick={() => {
-                                setEditingAccount(null);
-                                setFormData({
-                                    id: '',
-                                    code: '',
-                                    name: '',
-                                    type: node.type,
-                                    description: '',
-                                    parentId: node.id,
-                                    isPosting: true,
-                                    openingBalance: '0',
-                                    openingBalanceType: 'DR'
-                                });
-                                setShowModal(true);
-                            }}
-                            className="p-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-500 hover:text-emerald-500 dark:hover:text-emerald-400 shadow-sm transition-all font-bold"
-                        >
-                            <Plus size={16} />
-                        </button>
-                        <button
-                            onClick={() => handleDeleteAccount(node.id)}
-                            className="p-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-500 hover:text-rose-500 dark:hover:text-rose-400 shadow-sm transition-all font-bold"
-                        >
-                            <Trash2 size={16} />
-                        </button>
+                        <div className="opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity flex items-center gap-1">
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    setEditingAccount(node);
+                                    setFormData({
+                                        id: node.id,
+                                        code: node.code,
+                                        name: node.name,
+                                        type: node.type,
+                                        description: node.description || '',
+                                        parentId: node.parentId || '',
+                                        isPosting: node.isPosting,
+                                        openingBalance: node.openingBalance?.toString() || '0',
+                                        openingBalanceType: node.openingBalanceType || 'DR' as any
+                                    });
+                                    setShowModal(true);
+                                }}
+                                title="Edit Account"
+                                className="p-1.5 sm:p-2 rounded-lg bg-card border border-border text-muted-foreground hover:text-primary hover:border-primary/40 transition-all cursor-pointer"
+                            >
+                                <Edit3 className="size-3.5 sm:size-4" />
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    setEditingAccount(null);
+                                    setFormData({
+                                        id: '',
+                                        code: '',
+                                        name: '',
+                                        type: node.type,
+                                        description: '',
+                                        parentId: node.id,
+                                        isPosting: true,
+                                        openingBalance: '0',
+                                        openingBalanceType: 'DR'
+                                    });
+                                    setShowModal(true);
+                                }}
+                                title="Add Child Account"
+                                className="p-1.5 sm:p-2 rounded-lg bg-card border border-border text-muted-foreground hover:text-emerald-500 hover:border-emerald-500/40 transition-all cursor-pointer"
+                            >
+                                <Plus className="size-3.5 sm:size-4" />
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => handleDeleteAccount(node.id)}
+                                title="Delete Account"
+                                className="p-1.5 sm:p-2 rounded-lg bg-card border border-border text-muted-foreground hover:text-destructive hover:border-destructive/40 transition-all cursor-pointer"
+                            >
+                                <Trash2 className="size-3.5 sm:size-4" />
+                            </button>
+                        </div>
                     </div>
                 </div>
                 {isExpanded && hasChildren && (
@@ -335,96 +353,105 @@ export default function ChartOfAccountsPage() {
 
     return (
         <MainLayout>
-            <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
+            <div className="space-y-6 sm:space-y-7">
                 {/* Header */}
-                <div className="flex items-center justify-between">
-                    <div>
-                        <h1 className="text-3xl font-bold tracking-tight bg-gradient-to-r from-slate-900 to-slate-500 dark:from-white dark:to-slate-400 bg-clip-text text-transparent">
+                <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                    <div className="space-y-1 min-w-0">
+                        <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.12em] text-primary">
+                            Financial Structure &amp; Hierarchy
+                        </span>
+                        <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground">
                             Chart of Accounts
                         </h1>
-                        <p className="text-slate-500 mt-1 uppercase text-[10px] font-bold tracking-widest">Financial Structure & Hierarchy</p>
+                        <p className="text-xs sm:text-sm text-muted-foreground">
+                            Organize Assets, Liabilities, Equity, Income &amp; Expenses
+                        </p>
                     </div>
-                    <div className="flex gap-3">
+                    <div className="flex flex-col sm:flex-row gap-2.5 w-full sm:w-auto shrink-0">
                         <button
+                            type="button"
                             onClick={toggleAllExpand}
-                            className="px-4 py-2 border border-slate-200 dark:border-slate-800 bg-white/50 dark:bg-slate-900/40 backdrop-blur-md rounded-xl text-sm font-medium hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors flex items-center gap-2"
+                            className="w-full sm:w-auto h-10 px-4 border border-border bg-card hover:bg-muted/40 text-foreground rounded-xl text-sm font-semibold transition-colors flex items-center justify-center gap-2 cursor-pointer"
                         >
-                            <Layers size={16} />
-                            {expandedIds.size > accounts.length / 2 ? 'Collapse All' : 'Full Expand'}
+                            <Layers className="size-4 shrink-0" />
+                            <span>{expandedIds.size > accounts.length / 2 ? 'Collapse All' : 'Full Expand'}</span>
                         </button>
                         {accounts.length === 0 && (
                             <button
+                                type="button"
                                 onClick={handleSeedCOA}
                                 disabled={seeding}
-                                className="px-4 py-2 bg-emerald-600 text-white rounded-xl text-sm font-bold shadow-lg shadow-emerald-500/20 hover:scale-105 transition-all flex items-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:scale-100"
+                                className="w-full sm:w-auto h-10 px-4 bg-emerald-600 text-white rounded-xl text-sm font-semibold shadow-sm hover:bg-emerald-500 transition-all flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
                             >
                                 {seeding ? (
-                                    <><div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" /> Seeding...</>
+                                    <><div className="size-4 border-2 border-white border-t-transparent rounded-full animate-spin" /> Seeding...</>
                                 ) : (
-                                    <><Sparkles size={16} /> Auto Seed COA</>
+                                    <><Sparkles className="size-4" /> Auto Seed COA</>
                                 )}
                             </button>
                         )}
                         <button
+                            type="button"
                             onClick={() => {
                                 setEditingAccount(null);
                                 setFormData({ id: '', code: '', name: '', type: 'ASSET', description: '', parentId: '', isPosting: true, openingBalance: '0', openingBalanceType: 'DR' });
                                 setShowModal(true);
                             }}
-                            className="px-4 py-2 bg-indigo-600 text-white rounded-xl text-sm font-bold shadow-lg shadow-indigo-500/20 hover:scale-105 transition-all flex items-center gap-2"
+                            className="w-full sm:w-auto h-10 px-4 bg-primary text-primary-foreground hover:bg-primary/90 rounded-xl text-sm font-semibold shadow-sm transition-all active:scale-[0.98] flex items-center justify-center gap-2 cursor-pointer"
                         >
-                            <Plus size={18} strokeWidth={3} />
-                            New Account
+                            <Plus className="size-4 shrink-0" strokeWidth={2.5} />
+                            <span>New Account</span>
                         </button>
                     </div>
                 </div>
 
                 {/* Seed Result Toast */}
                 {seedResult && (
-                    <div className={`flex items-center gap-3 px-5 py-4 rounded-2xl border text-sm font-bold animate-in slide-in-from-top-2 duration-300 ${
+                    <div className={`flex items-center gap-3 px-4 py-3.5 rounded-xl border text-xs sm:text-sm font-semibold animate-in slide-in-from-top-2 duration-300 ${
                         seedResult.type === 'success'
-                            ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-700 dark:text-emerald-400'
-                            : 'bg-rose-500/10 border-rose-500/30 text-rose-700 dark:text-rose-400'
+                            ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-600 dark:text-emerald-400'
+                            : 'bg-destructive/10 border-destructive/30 text-destructive'
                     }`}>
-                        {seedResult.type === 'success' ? <CheckCircle2 size={18} /> : <AlertCircle size={18} />}
-                        {seedResult.message}
+                        {seedResult.type === 'success' ? <CheckCircle2 className="size-4 shrink-0" /> : <AlertCircle className="size-4 shrink-0" />}
+                        <span>{seedResult.message}</span>
                     </div>
                 )}
 
-                <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
-                    <div className="lg:col-span-3">
-                        <div className="relative group">
-                            <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-indigo-500 transition-colors" size={18} />
+                <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 items-stretch">
+                    <div className="sm:col-span-8 lg:col-span-9 flex items-center">
+                        <div className="relative group w-full">
+                            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground group-focus-within:text-primary transition-colors size-4" />
                             <input
                                 type="text"
                                 placeholder="Search by name, code or type..."
-                                className="w-full bg-white dark:bg-slate-900/40 shadow-sm border border-slate-200 dark:border-slate-800 rounded-2xl py-3 pl-12 pr-4 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/50 transition-all placeholder:text-slate-400 dark:text-white"
+                                className="w-full h-11 bg-card border border-border rounded-xl pl-10 pr-4 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary transition-all shadow-sm"
                                 value={searchTerm}
                                 onChange={(e) => setSearchTerm(e.target.value)}
                             />
                         </div>
                     </div>
-                    <div className="p-4 bg-white dark:bg-slate-900/40 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm flex items-center justify-between">
+                    <div className="sm:col-span-4 lg:col-span-3 group p-4 bg-gradient-to-br from-card via-primary/[0.04] to-primary/[0.12] border border-primary/25 rounded-xl shadow-sm flex items-center justify-between">
                         <div>
-                            <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-1">Total Accounts</p>
-                            <p className="text-2xl font-bold dark:text-white">{accounts.length}</p>
+                            <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-[0.12em] mb-0.5">Total Accounts</p>
+                            <p className="text-2xl font-extrabold font-mono tabular-nums text-foreground">{accounts.length}</p>
                         </div>
-                        <div className="w-10 h-10 bg-indigo-500/10 rounded-xl flex items-center justify-center">
-                            <PieChart size={20} className="text-indigo-600 dark:text-indigo-400" />
+                        <div className="size-10 bg-primary/10 text-primary border border-primary/20 rounded-xl flex items-center justify-center transition-all duration-300 group-hover:scale-110 group-hover:rotate-6">
+                            <PieChart className="size-5" />
                         </div>
                     </div>
                 </div>
 
-                <div className="bg-white dark:bg-slate-900/40 rounded-3xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm min-h-[400px]">
+                <div className="bg-card rounded-2xl p-3 sm:p-5 border border-border shadow-sm min-h-[380px]">
                     {loading ? (
                         <div className="h-[300px] flex flex-col items-center justify-center">
-                            <div className="animate-spin w-8 h-8 border-4 border-indigo-600 border-t-transparent rounded-full mb-4" />
-                            <p className="text-slate-500 font-bold uppercase tracking-widest text-[10px]">Loading Hierarchy...</p>
+                            <div className="animate-spin size-8 border-4 border-primary border-t-transparent rounded-full mb-3" />
+                            <p className="text-muted-foreground font-bold uppercase tracking-widest text-[11px]">Loading Hierarchy...</p>
                         </div>
                     ) : tree.length === 0 ? (
-                        <div className="h-[300px] flex flex-col items-center justify-center opacity-40">
-                            <BookOpen size={40} className="text-slate-400 mb-4" />
-                            <p className="text-slate-500 font-bold uppercase tracking-widest text-xs">No accounts found</p>
+                        <div className="h-[300px] flex flex-col items-center justify-center text-muted-foreground">
+                            <BookOpen className="size-10 mb-3 opacity-40" />
+                            <p className="text-sm font-semibold text-foreground">No accounts found</p>
+                            <p className="text-xs text-muted-foreground mt-1">Try adjusting your search or create a new account.</p>
                         </div>
                     ) : (
                         <div className="space-y-1">
@@ -434,13 +461,13 @@ export default function ChartOfAccountsPage() {
                 </div>
 
                 {/* Info Card */}
-                <div className="bg-white dark:bg-slate-900/40 border border-slate-200 dark:border-slate-800 p-8 rounded-[2.5rem] flex items-start gap-6 shadow-sm">
-                    <div className="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-indigo-500 dark:text-slate-400 flex-shrink-0">
-                        <Info size={24} />
+                <div className="bg-gradient-to-br from-card via-primary/[0.02] to-primary/[0.07] border border-primary/20 p-5 sm:p-6 rounded-xl flex items-start gap-4 shadow-sm">
+                    <div className="size-10 rounded-xl bg-primary/10 text-primary border border-primary/20 flex items-center justify-center shrink-0">
+                        <Info className="size-5" />
                     </div>
-                    <div>
-                        <h4 className="text-slate-900 dark:text-white font-black uppercase tracking-tight mb-2">Hierarchy Management</h4>
-                        <p className="text-slate-600 dark:text-slate-500 text-sm font-medium leading-relaxed">
+                    <div className="min-w-0">
+                        <h4 className="text-sm font-bold text-foreground mb-1">Hierarchy Management</h4>
+                        <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
                             Use the Chart of Accounts to define your financial reporting structure. Parent accounts act as headers (aggregators), while child accounts are used for direct transaction entries.
                         </p>
                     </div>
@@ -448,36 +475,38 @@ export default function ChartOfAccountsPage() {
 
                 {/* Management Modal */}
                 {showModal && (
-                    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-                        {/* Backdrop - no onClick handler to prevent accidental close */}
-                        <div className="absolute inset-0 bg-slate-900/40 dark:bg-slate-950/60 backdrop-blur-sm" />
-                        
-                        <div className="relative bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 w-full max-w-lg rounded-[2rem] shadow-2xl overflow-hidden animate-in zoom-in-95 duration-300">
-                            <div className="p-6 border-b border-slate-100 dark:border-slate-800 flex justify-between items-center bg-slate-50/50 dark:bg-slate-900/50">
+                    <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4 lg:p-6">
+                        <div className="relative bg-card border border-border w-full max-w-2xl rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[92vh] animate-in zoom-in-95 duration-200">
+                            <div className="p-4 sm:p-6 border-b border-border flex justify-between items-center bg-muted/20">
                                 <div>
-                                    <h3 className="text-xl font-black text-slate-900 dark:text-white">{editingAccount ? 'Edit Account' : 'New Account'}</h3>
-                                    <p className="text-slate-500 text-[10px] font-bold uppercase tracking-widest mt-1">Manage Financial Structure</p>
+                                    <h3 className="text-base sm:text-lg font-bold text-foreground">{editingAccount ? 'Edit Account' : 'New Account'}</h3>
+                                    <p className="text-muted-foreground text-xs mt-0.5">Manage Financial Structure</p>
                                 </div>
-                                <button onClick={() => setShowModal(false)} className="p-2 text-slate-400 hover:text-rose-500 hover:bg-rose-500/10 rounded-xl transition-all">
-                                    <CloseIcon size={20} />
+                                <button
+                                    type="button"
+                                    onClick={() => setShowModal(false)}
+                                    className="p-2 text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-xl transition-colors cursor-pointer"
+                                    aria-label="Close modal"
+                                >
+                                    <CloseIcon className="size-5" />
                                 </button>
                             </div>
-                            <form onSubmit={handleSaveAccount} className="p-6 space-y-5">
-                                <div className="grid grid-cols-2 gap-5">
-                                    <div className="space-y-2">
-                                        <label className="text-[10px] font-black text-slate-500 dark:text-slate-400 uppercase tracking-widest ml-1">Account Code</label>
+                            <form onSubmit={handleSaveAccount} className="p-4 sm:p-6 space-y-4 overflow-y-auto flex-1">
+                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                    <div className="space-y-1.5">
+                                        <label className="text-xs font-semibold text-foreground block">Account Code</label>
                                         <input
                                             required
-                                            className="w-full bg-slate-50 dark:bg-slate-950/50 border border-slate-200 dark:border-slate-800 rounded-2xl px-4 py-3 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500/50 font-mono transition-all placeholder:text-slate-400"
+                                            className="w-full h-10 bg-background border border-border rounded-xl px-3.5 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary font-mono transition-all placeholder:text-muted-foreground"
                                             value={formData.code}
                                             onChange={e => setFormData({ ...formData, code: e.target.value })}
                                             placeholder="e.g. 1000"
                                         />
                                     </div>
-                                    <div className="space-y-2">
-                                        <label className="text-[10px] font-black text-slate-500 dark:text-slate-400 uppercase tracking-widest ml-1">Type</label>
+                                    <div className="space-y-1.5">
+                                        <label className="text-xs font-semibold text-foreground block">Type</label>
                                         <select
-                                            className="w-full bg-slate-50 dark:bg-slate-950/50 border border-slate-200 dark:border-slate-800 rounded-2xl px-4 py-3 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500/50 text-xs font-black uppercase tracking-widest transition-all"
+                                            className="w-full h-10 bg-background border border-border rounded-xl px-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary font-semibold transition-all"
                                             value={formData.type}
                                             onChange={e => setFormData({ ...formData, type: e.target.value as any })}
                                         >
@@ -489,23 +518,27 @@ export default function ChartOfAccountsPage() {
                                         </select>
                                     </div>
                                 </div>
-                                <div className="space-y-2">
-                                    <label className="text-[10px] font-black text-slate-500 dark:text-slate-400 uppercase tracking-widest ml-1">Account Name</label>
+                                <div className="space-y-1.5">
+                                    <label className="text-xs font-semibold text-foreground block">Account Name</label>
                                     <input
                                         required
-                                        className="w-full bg-slate-50 dark:bg-slate-950/50 border border-slate-200 dark:border-slate-800 rounded-2xl px-4 py-3 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500/50 transition-all placeholder:text-slate-400"
+                                        className="w-full h-10 bg-background border border-border rounded-xl px-3.5 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary transition-all placeholder:text-muted-foreground"
                                         value={formData.name}
                                         onChange={e => setFormData({ ...formData, name: e.target.value })}
                                         placeholder="e.g. Cash in Hand"
                                     />
                                 </div>
-                                <div className="space-y-2">
-                                    <label className="text-[10px] font-black text-slate-500 dark:text-slate-400 uppercase tracking-widest ml-1">Parent Account</label>
-                                    <select
-                                        className="w-full bg-slate-50 dark:bg-slate-950/50 border border-slate-200 dark:border-slate-800 rounded-2xl px-4 py-3 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500/50 text-sm font-bold transition-all"
+                                <div className="space-y-1.5">
+                                    <label className="text-xs font-semibold text-foreground block">Parent Account</label>
+                                    <Combobox
+                                        options={[
+                                            { value: '', label: 'Root Account (No Parent)' },
+                                            ...accounts
+                                                .filter(a => a.id !== formData.id)
+                                                .map(a => ({ value: a.id, label: `(${a.code}) ${a.name}` }))
+                                        ]}
                                         value={formData.parentId}
-                                        onChange={e => {
-                                            const pid = e.target.value;
+                                        onChange={(pid) => {
                                             const parent = accounts.find(a => a.id === pid);
                                             setFormData({
                                                 ...formData,
@@ -513,15 +546,11 @@ export default function ChartOfAccountsPage() {
                                                 type: parent ? parent.type : formData.type
                                             });
                                         }}
-                                    >
-                                        <option value="">Root Account (No Parent)</option>
-                                        {accounts.filter(a => a.id !== formData.id).map(a => (
-                                            <option key={a.id} value={a.id}>({a.code}) {a.name}</option>
-                                        ))}
-                                    </select>
+                                        placeholder="Select parent account..."
+                                    />
                                 </div>
-                                <div className="space-y-4 pt-2">
-                                    <label className="flex items-center gap-3 cursor-pointer group">
+                                <div className="pt-1">
+                                    <label className="flex items-center gap-3 cursor-pointer select-none">
                                         <div className="relative">
                                             <input
                                                 type="checkbox"
@@ -529,30 +558,30 @@ export default function ChartOfAccountsPage() {
                                                 checked={formData.isPosting}
                                                 onChange={e => setFormData({ ...formData, isPosting: e.target.checked })}
                                             />
-                                            <div className="w-10 h-6 bg-slate-200 dark:bg-slate-800 rounded-full peer-checked:bg-indigo-600 transition-colors"></div>
-                                            <div className="absolute left-1 top-1 w-4 h-4 bg-white rounded-full transition-transform peer-checked:translate-x-4 shadow-sm"></div>
+                                            <div className="w-10 h-6 bg-input rounded-full peer-checked:bg-primary transition-colors"></div>
+                                            <div className="absolute left-1 top-1 w-4 h-4 bg-card rounded-full transition-transform peer-checked:translate-x-4 shadow-sm"></div>
                                         </div>
                                         <div>
-                                            <p className="text-xs font-bold text-slate-900 dark:text-slate-300">Is Posting Account?</p>
-                                            <p className="text-[10px] text-slate-500">Allow transactions to be posted to this account</p>
+                                            <p className="text-xs sm:text-sm font-semibold text-foreground">Is Posting Account?</p>
+                                            <p className="text-[11px] text-muted-foreground">Allow transactions to be posted to this account</p>
                                         </div>
                                     </label>
                                 </div>
-                                <div className="grid grid-cols-2 gap-5">
-                                    <div className="space-y-2">
-                                        <label className="text-[10px] font-black text-slate-500 dark:text-slate-400 uppercase tracking-widest ml-1">Opening Balance</label>
+                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                    <div className="space-y-1.5">
+                                        <label className="text-xs font-semibold text-foreground block">Opening Balance</label>
                                         <input
                                             type="number"
-                                            className="w-full bg-slate-50 dark:bg-slate-950/50 border border-slate-200 dark:border-slate-800 rounded-2xl px-4 py-3 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500/50 transition-all placeholder:text-slate-400"
+                                            className="w-full h-10 bg-background border border-border rounded-xl px-3.5 text-sm font-mono text-foreground focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary transition-all placeholder:text-muted-foreground"
                                             value={formData.openingBalance}
                                             onChange={e => setFormData({ ...formData, openingBalance: e.target.value })}
                                             placeholder="0.00"
                                         />
                                     </div>
-                                    <div className="space-y-2">
-                                        <label className="text-[10px] font-black text-slate-500 dark:text-slate-400 uppercase tracking-widest ml-1">Balance Type</label>
+                                    <div className="space-y-1.5">
+                                        <label className="text-xs font-semibold text-foreground block">Balance Type</label>
                                         <select
-                                            className="w-full bg-slate-50 dark:bg-slate-950/50 border border-slate-200 dark:border-slate-800 rounded-2xl px-4 py-3 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500/50 text-[10px] font-black uppercase tracking-widest transition-all"
+                                            className="w-full h-10 bg-background border border-border rounded-xl px-3 text-sm font-semibold text-foreground focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary transition-all"
                                             value={formData.openingBalanceType}
                                             onChange={e => setFormData({ ...formData, openingBalanceType: e.target.value as any })}
                                         >
@@ -561,27 +590,27 @@ export default function ChartOfAccountsPage() {
                                         </select>
                                     </div>
                                 </div>
-                                <div className="space-y-2">
-                                    <label className="text-[10px] font-black text-slate-500 dark:text-slate-400 uppercase tracking-widest ml-1">Description</label>
+                                <div className="space-y-1.5">
+                                    <label className="text-xs font-semibold text-foreground block">Description</label>
                                     <textarea
                                         rows={2}
-                                        className="w-full bg-slate-50 dark:bg-slate-950/50 border border-slate-200 dark:border-slate-800 rounded-2xl px-4 py-3 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500/50 text-sm transition-all placeholder:text-slate-400"
+                                        className="w-full bg-background border border-border rounded-xl p-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary transition-all placeholder:text-muted-foreground resize-none"
                                         value={formData.description}
                                         onChange={e => setFormData({ ...formData, description: e.target.value })}
                                         placeholder="Optional description"
                                     />
                                 </div>
-                                <div className="flex gap-3 pt-4">
+                                <div className="flex flex-col-reverse sm:flex-row gap-3 pt-3 border-t border-border/60">
                                     <button
                                         type="button"
                                         onClick={() => setShowModal(false)}
-                                        className="flex-1 px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400 font-bold uppercase tracking-widest text-[10px] hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white transition-all"
+                                        className="flex-1 h-10 px-4 rounded-xl border border-border bg-card text-foreground text-sm font-semibold hover:bg-muted/40 transition-colors cursor-pointer"
                                     >
                                         Cancel
                                     </button>
                                     <button
                                         type="submit"
-                                        className="flex-1 bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-3 rounded-xl text-[10px] uppercase tracking-widest shadow-lg shadow-indigo-600/30 transition-all active:scale-95"
+                                        className="flex-1 h-10 bg-primary hover:bg-primary/90 text-primary-foreground font-semibold rounded-xl text-sm shadow-sm transition-all active:scale-[0.98] cursor-pointer"
                                     >
                                         {editingAccount ? 'Update Account' : 'Create Account'}
                                     </button>

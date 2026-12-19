@@ -151,11 +151,11 @@ export default function Combobox({
                 ref={triggerRef}
                 disabled={disabled}
                 className={cn(
-                    "w-full border flex justify-between items-center transition-all shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 text-left cursor-pointer",
+                    "w-full border flex justify-between items-center transition-all shadow-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary text-left cursor-pointer",
                     sizeClasses,
                     isDark 
-                        ? "bg-slate-900/60 border-slate-700 text-white placeholder:text-slate-400 hover:border-slate-600 focus:ring-offset-slate-900" 
-                        : "bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 hover:border-slate-300 dark:hover:border-slate-600 dark:focus:ring-offset-slate-900",
+                        ? "bg-slate-900/60 border-slate-700 text-white placeholder:text-slate-400 hover:border-slate-600" 
+                        : "bg-card border-border text-foreground hover:border-primary/40",
                     disabled && "opacity-50 cursor-not-allowed",
                     className
                 )}
@@ -176,8 +176,8 @@ export default function Combobox({
                 <span className={cn(
                     "block truncate font-medium flex-1 mr-2",
                     !selectedOption 
-                        ? (isDark ? "text-slate-400" : "text-slate-400 dark:text-slate-500 font-normal")
-                        : (isDark ? "text-white" : "text-slate-900 dark:text-white")
+                        ? (isDark ? "text-slate-400" : "text-muted-foreground font-normal")
+                        : (isDark ? "text-white" : "text-foreground")
                 )}>
                     {selectedOption?.label || placeholder}
                 </span>
@@ -213,25 +213,25 @@ export default function Combobox({
             {isOpen && (
                 <div 
                     className={cn(
-                        "absolute z-[9999] w-full border rounded-2xl shadow-2xl max-h-72 flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-150",
+                        "absolute z-[9999] w-full border rounded-xl shadow-2xl max-h-72 flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-150",
                         isDark 
                             ? "bg-slate-900 border-slate-700 text-white shadow-black/70" 
-                            : "bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white shadow-xl shadow-slate-900/10"
+                            : "bg-popover border-border text-popover-foreground shadow-xl"
                     )}
                     style={position === 'top' ? { bottom: '100%', marginBottom: '6px' } : { top: '100%', marginTop: '6px' }}
                 >
                     {/* Search Input Bar */}
                     <div className={cn(
                         "p-2.5 border-b sticky top-0 z-10 flex items-center gap-2",
-                        isDark ? "border-slate-800 bg-slate-900" : "border-slate-100 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-900/80 backdrop-blur-sm"
+                        isDark ? "border-slate-800 bg-slate-900" : "border-border bg-muted/30 backdrop-blur-sm"
                     )}>
-                        <Search size={15} className={cn("shrink-0", isDark ? "text-slate-400" : "text-slate-400 dark:text-slate-500")} />
+                        <Search size={15} className={cn("shrink-0", isDark ? "text-slate-400" : "text-muted-foreground")} />
                         <input
                             ref={inputRef}
                             type="text"
                             className={cn(
-                                "w-full text-sm outline-none bg-transparent placeholder:text-slate-400 dark:placeholder:text-slate-500 font-medium",
-                                isDark ? "text-white" : "text-slate-900 dark:text-white"
+                                "w-full text-sm outline-none bg-transparent font-medium",
+                                isDark ? "text-white placeholder:text-slate-400" : "text-foreground placeholder:text-muted-foreground"
                             )}
                             placeholder={searchPlaceholder}
                             value={searchTerm}
@@ -261,12 +261,12 @@ export default function Combobox({
                                         key={`${option.value}-${idx}`}
                                         data-combobox-item
                                         className={cn(
-                                            "px-3 py-2 text-sm rounded-xl cursor-pointer transition-colors flex items-center justify-between gap-2",
+                                            "px-3 py-2 text-sm rounded-lg cursor-pointer transition-colors flex items-center justify-between gap-2",
                                             isSelected 
-                                                ? (isDark ? "bg-indigo-600/25 text-indigo-300 font-bold" : "bg-indigo-50 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 font-bold")
+                                                ? (isDark ? "bg-indigo-600/25 text-indigo-300 font-bold" : "bg-primary/15 text-primary font-semibold")
                                                 : isHighlighted
-                                                    ? (isDark ? "bg-slate-800 text-white font-medium" : "bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-white font-medium")
-                                                    : (isDark ? "text-slate-300 hover:bg-slate-800/60" : "text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/60")
+                                                    ? (isDark ? "bg-slate-800 text-white font-medium" : "bg-muted/70 text-foreground font-medium")
+                                                    : (isDark ? "text-slate-300 hover:bg-slate-800/60" : "text-foreground/85 hover:bg-muted/40")
                                         )}
                                         onMouseDown={(e) => {
                                             // Prevent input from losing focus prematurely
@@ -290,7 +290,7 @@ export default function Combobox({
                                             )}
                                         </div>
                                         {isSelected && (
-                                            <Check size={15} className="shrink-0 text-indigo-500 dark:text-indigo-400" />
+                                            <Check size={15} className="shrink-0 text-primary" />
                                         )}
                                     </div>
                                 );

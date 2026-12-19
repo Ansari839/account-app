@@ -16,7 +16,7 @@ import {
 import { TrendingUp, PieChart as PieChartIcon } from 'lucide-react';
 
 interface DashboardChartsProps {
-    chartData?: { name: string; revenue: number }[];
+    chartData?: { name: string; revenue: number; purchases?: number }[];
     monthlySales: number;
     totalPurchases: number;
     totalReceivables: number;
@@ -51,12 +51,12 @@ export default function DashboardCharts({
     const revenueSeries = React.useMemo(() => {
         if (chartData && chartData.length > 0) return chartData;
         return [
-            { name: 'Jul', revenue: 0 },
-            { name: 'Aug', revenue: 0 },
-            { name: 'Sep', revenue: 0 },
-            { name: 'Oct', revenue: 0 },
-            { name: 'Nov', revenue: 0 },
-            { name: 'Dec', revenue: 0 },
+            { name: 'Jul', revenue: 0, purchases: 0 },
+            { name: 'Aug', revenue: 0, purchases: 0 },
+            { name: 'Sep', revenue: 0, purchases: 0 },
+            { name: 'Oct', revenue: 0, purchases: 0 },
+            { name: 'Nov', revenue: 0, purchases: 0 },
+            { name: 'Dec', revenue: 0, purchases: 0 },
         ];
     }, [chartData]);
 
@@ -86,16 +86,23 @@ export default function DashboardCharts({
                         </div>
                         <div className="min-w-0">
                             <h3 className="text-base sm:text-lg font-bold text-foreground truncate">
-                                Monthly Revenue Trend
+                                Monthly Revenue &amp; Purchases
                             </h3>
                             <p className="text-xs text-muted-foreground truncate">
-                                Fiscal year income performance by month
+                                Fiscal year income vs procurement trend
                             </p>
                         </div>
                     </div>
-                    <span className="hidden sm:inline-flex items-center px-2.5 py-1 rounded-lg bg-primary/10 text-primary border border-primary/20 text-[11px] font-mono font-bold shrink-0">
-                        {formatCompactMoney(monthlySales, currencySymbol)}
-                    </span>
+                    <div className="hidden sm:flex items-center gap-2 shrink-0">
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-primary/10 text-primary border border-primary/20 text-[11px] font-mono font-bold">
+                            <span className="size-2 rounded-full bg-primary" />
+                            Sales: {formatCompactMoney(monthlySales, currencySymbol)}
+                        </span>
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 text-[11px] font-mono font-bold">
+                            <span className="size-2 rounded-full bg-emerald-500" />
+                            Purchases: {formatCompactMoney(totalPurchases, currencySymbol)}
+                        </span>
+                    </div>
                 </div>
 
                 <div className="h-[260px] sm:h-[290px] w-full">
@@ -108,6 +115,10 @@ export default function DashboardCharts({
                                     <linearGradient id="revenueAreaGrad" x1="0" y1="0" x2="0" y2="1">
                                         <stop offset="5%" stopColor="var(--primary)" stopOpacity={0.35} />
                                         <stop offset="95%" stopColor="var(--primary)" stopOpacity={0.02} />
+                                    </linearGradient>
+                                    <linearGradient id="purchaseAreaGrad" x1="0" y1="0" x2="0" y2="1">
+                                        <stop offset="5%" stopColor="var(--chart-2)" stopOpacity={0.35} />
+                                        <stop offset="95%" stopColor="var(--chart-2)" stopOpacity={0.02} />
                                     </linearGradient>
                                 </defs>
                                 <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
@@ -122,18 +133,20 @@ export default function DashboardCharts({
                                     tick={{ fill: 'var(--muted-foreground)', fontSize: 11, fontFamily: 'var(--font-mono)' }}
                                     axisLine={false}
                                     tickLine={false}
-                                    width={60}
+                                    width={64}
                                 />
                                 <Tooltip
                                     content={({ active, payload, label }) => {
                                         if (!active || !payload?.length) return null;
-                                        const val = Number(payload[0].value || 0);
                                         return (
-                                            <div className="bg-popover text-popover-foreground border border-border rounded-xl shadow-xl px-3.5 py-2.5 text-xs">
-                                                <div className="font-bold text-muted-foreground uppercase tracking-wider mb-1">{label}</div>
-                                                <div className="font-mono font-extrabold text-sm text-primary">
-                                                    {currencySymbol}{val.toLocaleString()}
-                                                </div>
+                                            <div className="bg-popover text-popover-foreground border border-border rounded-xl shadow-xl px-3.5 py-2.5 text-xs space-y-1">
+                                                <div className="font-bold text-muted-foreground uppercase tracking-wider">{label}</div>
+                                                {payload.map((entry: any) => (
+                                                    <div key={entry.dataKey} className="flex items-center justify-between gap-4 font-mono font-bold">
+                                                        <span className="capitalize text-muted-foreground">{entry.dataKey}:</span>
+                                                        <span className="text-foreground">{currencySymbol}{Number(entry.value || 0).toLocaleString()}</span>
+                                                    </div>
+                                                ))}
                                             </div>
                                         );
                                     }}
@@ -147,6 +160,16 @@ export default function DashboardCharts({
                                     fill="url(#revenueAreaGrad)"
                                     isAnimationActive={true}
                                     animationDuration={900}
+                                />
+                                <Area
+                                    type="monotone"
+                                    dataKey="purchases"
+                                    stroke="var(--chart-2)"
+                                    strokeWidth={2.5}
+                                    fillOpacity={1}
+                                    fill="url(#purchaseAreaGrad)"
+                                    isAnimationActive={true}
+                                    animationDuration={1000}
                                 />
                             </AreaChart>
                         </ResponsiveContainer>
