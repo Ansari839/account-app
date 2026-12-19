@@ -97,7 +97,7 @@ export default function NewBOMPage() {
         }
     };
 
-    const productOptions = products.map(p => ({ value: p.id, label: `${p.name} (${p.code})` }));
+    const productOptions = products.map(p => ({ value: p.id, label: `${p.name} (${p.code})${p.hsCode ? ` [HS: ${p.hsCode}]` : ''}` }));
 
     return (
         <MainLayout>

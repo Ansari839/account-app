@@ -102,7 +102,7 @@ export default function ReportViewer() {
                     if (Array.isArray(list)) {
                         const flat = list.map((p: any) => ({
                             value: p.id,
-                            label: `${p.code} - ${p.name}`
+                            label: `${p.code} - ${p.name}${p.hsCode ? ` [HS: ${p.hsCode}]` : ''}`
                         }));
                         setProducts(flat);
                     }
@@ -1456,7 +1456,12 @@ export default function ReportViewer() {
             const rowWithIds = filteredLedger.map((r: any, i: number) => ({ ...r, id: `sl-${i}` }));
             const columns: Column<any>[] = [
                 { header: 'Date', accessor: (row: any) => <span className="font-mono text-sm">{new Date(row.date || row.createdAt).toLocaleDateString()}</span> },
-                { header: 'Product', accessor: (row: any) => <span className="font-bold">{row.product?.name}</span> },
+                { header: 'Product', accessor: (row: any) => (
+                    <div>
+                        <span className="font-bold">{row.product?.name}</span>
+                        {row.product?.hsCode && <span className="ml-1.5 text-[10px] font-mono text-slate-400">(HS: {row.product.hsCode})</span>}
+                    </div>
+                ) },
                 { header: 'Warehouse', accessor: (row: any) => <span className="text-slate-500 font-medium">{row.warehouse?.name}</span> },
                 { header: 'Ref Type', accessor: (row: any) => <span className="text-[10px] font-black uppercase bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 px-2 py-1 rounded-full">{row.refType}</span> },
                 {

@@ -178,7 +178,7 @@ export default function CreatePurchaseReturnPage() {
 
     const productOptions = products.map(p => ({
         value: p.id,
-        label: `${p.name} (${p.code})`,
+        label: `${p.name} (${p.code})${p.hsCode ? ` [HS: ${p.hsCode}]` : ''}`,
         sublabel: p.category?.name ? `Category: ${p.category.name}` : undefined
     }));
 

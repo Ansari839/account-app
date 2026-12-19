@@ -212,7 +212,7 @@ export default function NewPurchaseInvoicePage() {
     const [stockLotExtraSplits, setStockLotExtraSplits] = useState<Record<string, Array<{ id: string; allocatedQty: number; targetAccrualId: string }>>>({});
     const [availableLots, setAvailableLots] = useState<any[]>([]);
     const [lotTableSearch, setLotTableSearch] = useState("");
-    const [lotTableFilter, setLotTableFilter] = useState<"ALL" | "SELECTED_ONLY" | "LOCAL" | "IMPORT_EFS" | "IMPORT_COMMERCIAL" | "OPENING">("ALL");
+    const [lotTableFilter, setLotTableFilter] = useState<"ALL" | "ASSIGNED_HS" | "SELECTED_ONLY" | "LOCAL" | "IMPORT_EFS" | "IMPORT_COMMERCIAL" | "OPENING">("ALL");
 
     // Settled Accruals History (CRUD: View, Edit, Revert)
     const [bulkModalTab, setBulkModalTab] = useState<"PENDING" | "SETTLED_HISTORY">("PENDING");
@@ -798,6 +798,21 @@ export default function NewPurchaseInvoicePage() {
         return false;
     };
 
+    const assignedAskHsSet = useMemo(() => {
+        const set = new Set<string>();
+        stockSettleAsks.forEach(a => {
+            const hs = (a.hsCode || "").trim().toLowerCase();
+            if (hs) set.add(hs);
+        });
+        return set;
+    }, [stockSettleAsks]);
+
+    const lotMatchesAssignedHs = React.useCallback((lot: any) => {
+        if (assignedAskHsSet.size === 0) return false;
+        const hs = (lot.hsCode || "").trim().toLowerCase();
+        return hs ? assignedAskHsSet.has(hs) : false;
+    }, [assignedAskHsSet]);
+
     // Filtered lots for the stock lots table (strictly matched to 3 stages: Dyeing/Print/Bleach/Finish, Knit/Weave, Yarn)
     const filteredStockLots = useMemo(() => {
         return availableLots
@@ -812,6 +827,7 @@ export default function NewPurchaseInvoicePage() {
             })
             .filter(lot => {
                 if (lotTableFilter === "ALL") return true;
+                if (lotTableFilter === "ASSIGNED_HS") return lotMatchesAssignedHs(lot);
                 if (lotTableFilter === "SELECTED_ONLY") {
                     return Boolean(stockLotAllocations[lot.id]?.selected && Number(stockLotAllocations[lot.id]?.allocatedQty) > 0);
                 }
@@ -839,9 +855,13 @@ export default function NewPurchaseInvoicePage() {
                 const bSel = Boolean(stockLotAllocations[b.id]?.selected);
                 if (aSel && !bSel) return -1;
                 if (!aSel && bSel) return 1;
+                const aHs = lotMatchesAssignedHs(a);
+                const bHs = lotMatchesAssignedHs(b);
+                if (aHs && !bHs) return -1;
+                if (!aHs && bHs) return 1;
                 return b.qty - a.qty;
             });
-    }, [availableLots, lotTableFilter, lotTableSearch, isYarnStageActive, isWeavingStageActive, isFinishStageActive, stockLotAllocations]);
+    }, [availableLots, lotTableFilter, lotTableSearch, isYarnStageActive, isWeavingStageActive, isFinishStageActive, stockLotAllocations, lotMatchesAssignedHs]);
 
     // Live accrual ask coverage calculation
     const accrualCoverage = useMemo(() => {
@@ -2873,8 +2893,13 @@ export default function NewPurchaseInvoicePage() {
                                                             </span>
                                                         )}
                                                     </div>
-                                                    <div className="text-[10px] text-slate-400 font-mono">
-                                                        {ask.productCode ? `${ask.productCode} ` : ''}{ask.hsCode ? `• HS: ${ask.hsCode}` : ''}
+                                                    <div className="text-[10px] text-slate-400 font-mono flex items-center gap-1.5 flex-wrap">
+                                                        {ask.productCode && <span>{ask.productCode}</span>}
+                                                        {ask.hsCode && (
+                                                            <span className="px-1.5 py-0.5 rounded bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 border border-indigo-400/30 font-bold">
+                                                                Assigned HS: {ask.hsCode}
+                                                            </span>
+                                                        )}
                                                     </div>
                                                     {(ask.outputProductName || ask.batchNo) && (
                                                         <div className="text-[10px] font-medium text-indigo-600 dark:text-indigo-400 flex items-center gap-1 flex-wrap">
@@ -3009,6 +3034,7 @@ export default function NewPurchaseInvoicePage() {
                                         <div className="flex items-center gap-1 overflow-x-auto">
                                             {[
                                                 { id: "ALL", label: `All Lots (${filteredStockLots.length})` },
+                                                ...(assignedAskHsSet.size > 0 ? [{ id: "ASSIGNED_HS", label: `★ Assigned HS (${availableLots.filter(l => lotMatchesAssignedHs(l)).length})` }] : []),
                                                 { id: "SELECTED_ONLY", label: `Selected Only (${Object.values(stockLotAllocations).filter(v => v.selected && v.allocatedQty > 0).length})` },
                                                 { id: "IMPORT_EFS", label: "Import EFS" },
                                                 { id: "IMPORT_COMMERCIAL", label: "Commercial Import" },
@@ -3092,8 +3118,13 @@ export default function NewPurchaseInvoicePage() {
 
                                                             {/* Yarn Product Info */}
                                                             <td className="p-3 align-middle">
-                                                                <div className="font-bold text-slate-900 dark:text-white">
-                                                                    {lot.productName}
+                                                                <div className="font-bold text-slate-900 dark:text-white flex items-center gap-1.5 flex-wrap">
+                                                                    <span>{lot.productName}</span>
+                                                                    {lotMatchesAssignedHs(lot) && (
+                                                                        <span className="px-1.5 py-0.5 rounded text-[9px] font-black uppercase bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 border border-indigo-400/30">
+                                                                            ★ Assigned HS
+                                                                        </span>
+                                                                    )}
                                                                 </div>
                                                                 <div className="text-[11px] text-slate-400 font-mono mt-0.5">
                                                                     {lot.productCode} {lot.hsCode ? `• HS: ${lot.hsCode}` : ''}

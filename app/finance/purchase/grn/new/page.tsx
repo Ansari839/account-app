@@ -225,7 +225,7 @@ export default function NewGRNPage() {
 
     const productOptions = products.map(p => ({
         value: p.id,
-        label: `${p.name} (${p.code})`,
+        label: `${p.name} (${p.code})${p.hsCode ? ` [HS: ${p.hsCode}]` : ''}`,
         sublabel: [
             p.hsCode ? `HS: ${p.hsCode}` : null,
             p.category?.name ? `Category: ${p.category.name}` : null

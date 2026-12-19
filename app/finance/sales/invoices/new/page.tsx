@@ -382,7 +382,7 @@ export default function NewSalesInvoicePage() {
 
     const productOptions = products.map(p => ({
         value: p.id,
-        label: `${p.name} ${p.category?.name ? `[${p.category.name}]` : ''} - ${p.code}`,
+        label: `${p.name} ${p.category?.name ? `[${p.category.name}]` : ''}${p.hsCode ? ` [HS: ${p.hsCode}]` : ''} - ${p.code}`,
         sublabel: p.hsCode ? `HS: ${p.hsCode}` : undefined
     }));
 
