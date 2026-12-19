@@ -753,37 +753,62 @@ export default function NewPurchaseInvoicePage() {
         return false;
     };
 
-    const isYarnStageActive = useMemo(() => {
-        return stockSettleAsks.some(a => 
-            a.stage === "RAW" || 
-            a.serviceType === "RAW_YARN" || 
-            a.productName?.toUpperCase().includes("YARN")
-        );
+    const isFinishStageActive = useMemo(() => {
+        return stockSettleAsks.some(a => {
+            const st = (a.stage || "").toUpperCase();
+            const svc = (a.serviceType || "").toUpperCase();
+            return st === "FINISH" || ["DYEING", "PRINTING", "BLEACHING", "FINISHING", "PROCESSING"].includes(svc);
+        });
     }, [stockSettleAsks]);
 
     const isWeavingStageActive = useMemo(() => {
-        return stockSettleAsks.some(a => 
-            a.stage === "GREY" || 
-            a.serviceType === "WEAVING" || 
-            a.serviceType === "KNITTING"
-        );
+        return stockSettleAsks.some(a => {
+            const st = (a.stage || "").toUpperCase();
+            const svc = (a.serviceType || "").toUpperCase();
+            return st === "GREY" || ["WEAVING", "KNITTING"].includes(svc);
+        });
     }, [stockSettleAsks]);
 
-    // Filtered lots for the stock lots table (strictly Yarn when settling Yarn accruals)
+    const isYarnStageActive = useMemo(() => {
+        return stockSettleAsks.some(a => {
+            const st = (a.stage || "").toUpperCase();
+            const svc = (a.serviceType || "").toUpperCase();
+            if (st === "FINISH" || st === "GREY") return false;
+            if (["DYEING", "PRINTING", "BLEACHING", "FINISHING", "PROCESSING", "WEAVING", "KNITTING"].includes(svc)) return false;
+            return st === "RAW" || svc === "RAW_YARN" || a.productName?.toUpperCase().includes("YARN");
+        });
+    }, [stockSettleAsks]);
+
+    const isWeavingLot = (lot: any) => {
+        if (isYarnProduct(lot)) return false;
+        const name = (lot.productName || "").toUpperCase();
+        const stage = (lot.stage || "").toUpperCase();
+        return stage === "GREY" || name.includes("WEAV") || name.includes("KNIT") || name.includes("GREY") || name.includes("FABRIC");
+    };
+
+    const isFinishLot = (lot: any) => {
+        if (isYarnProduct(lot)) return false;
+        const name = (lot.productName || "").toUpperCase();
+        const stage = (lot.stage || "").toUpperCase();
+        const hasFinishKeyword = name.includes("DYE") || name.includes("PRINT") || name.includes("BLEACH") || name.includes("FINISH") || name.includes("PROCESS");
+        if (hasFinishKeyword || stage === "FINISH") return true;
+        if (lot.isService) {
+            return !(name.includes("WEAV") || name.includes("KNIT") || stage === "GREY");
+        }
+        return false;
+    };
+
+    // Filtered lots for the stock lots table (strictly matched to 3 stages: Dyeing/Print/Bleach/Finish, Knit/Weave, Yarn)
     const filteredStockLots = useMemo(() => {
         return availableLots
             .filter(lot => {
-                // If settling a Yarn accrual, strictly show ONLY Yarn lots!
-                if (isYarnStageActive) {
-                    return isYarnProduct(lot);
-                }
-                // If settling a Weaving/Grey accrual, strictly show fabric/grey lots
-                if (isWeavingStageActive) {
-                    const name = (lot.productName || '').toUpperCase();
-                    const stage = (lot.stage || '').toUpperCase();
-                    return stage === 'GREY' || name.includes('FABRIC') || name.includes('GREY');
-                }
-                return true;
+                const anyStageActive = isYarnStageActive || isWeavingStageActive || isFinishStageActive;
+                if (!anyStageActive) return true;
+                return (
+                    (isYarnStageActive && isYarnProduct(lot)) ||
+                    (isWeavingStageActive && isWeavingLot(lot)) ||
+                    (isFinishStageActive && isFinishLot(lot))
+                );
             })
             .filter(lot => {
                 if (lotTableFilter === "ALL") return true;
@@ -816,7 +841,7 @@ export default function NewPurchaseInvoicePage() {
                 if (!aSel && bSel) return 1;
                 return b.qty - a.qty;
             });
-    }, [availableLots, lotTableFilter, lotTableSearch, isYarnStageActive, isWeavingStageActive, stockLotAllocations]);
+    }, [availableLots, lotTableFilter, lotTableSearch, isYarnStageActive, isWeavingStageActive, isFinishStageActive, stockLotAllocations]);
 
     // Live accrual ask coverage calculation
     const accrualCoverage = useMemo(() => {
@@ -2953,7 +2978,17 @@ export default function NewPurchaseInvoicePage() {
                                             📦 Step 2: Warehouse Physical Stock Lots (Tick to Allocate)
                                         </span>
                                         <span className="text-xs text-slate-400 font-semibold">
-                                            {isYarnStageActive && "(Strictly Raw Yarn)"}
+                                            {[
+                                                isFinishStageActive && "Dyeing / Print / Bleach / Finish",
+                                                isWeavingStageActive && "Knit / Weave / Grey",
+                                                isYarnStageActive && "Raw Yarn"
+                                            ].filter(Boolean).length > 0 && (
+                                                `(Strictly ${[
+                                                    isFinishStageActive && "Dyeing / Print / Bleach / Finish",
+                                                    isWeavingStageActive && "Knit / Weave / Grey",
+                                                    isYarnStageActive && "Raw Yarn"
+                                                ].filter(Boolean).join(" + ")})`
+                                            )}
                                         </span>
                                     </div>
 
