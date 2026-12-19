@@ -144,6 +144,10 @@ export async function middleware(request: NextRequest) {
                 }
             }
 
+            if (path === '/') {
+                return NextResponse.redirect(new URL('/finance/dashboard', request.url));
+            }
+
             return NextResponse.next();
         } catch (error) {
             console.error('JWT verify error:', error);
