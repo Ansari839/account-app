@@ -1,5 +1,6 @@
 import React from 'react';
 import { LucideIcon } from 'lucide-react';
+import { cn } from '@/lib/utils';
 
 interface StatCardProps {
     label: string;
@@ -10,28 +11,76 @@ interface StatCardProps {
     loading?: boolean;
 }
 
+const ICON_COLOR_MAP: Record<string, { icon: string; orb: string; hoverBorder: string }> = {
+    indigo: {
+        icon: 'bg-primary/12 text-primary border-primary/20 group-hover:bg-primary group-hover:text-primary-foreground',
+        orb: 'bg-primary/10 group-hover:bg-primary/20',
+        hoverBorder: 'hover:border-primary/50 hover:shadow-primary/15',
+    },
+    sky: {
+        icon: 'bg-sky-500/12 text-sky-600 dark:text-sky-400 border-sky-500/20 group-hover:bg-sky-500 group-hover:text-white',
+        orb: 'bg-sky-500/10 group-hover:bg-sky-500/20',
+        hoverBorder: 'hover:border-sky-500/50 hover:shadow-sky-500/15',
+    },
+    rose: {
+        icon: 'bg-rose-500/12 text-rose-600 dark:text-rose-400 border-rose-500/20 group-hover:bg-rose-500 group-hover:text-white',
+        orb: 'bg-rose-500/10 group-hover:bg-rose-500/20',
+        hoverBorder: 'hover:border-rose-500/50 hover:shadow-rose-500/15',
+    },
+    amber: {
+        icon: 'bg-amber-500/12 text-amber-600 dark:text-amber-400 border-amber-500/20 group-hover:bg-amber-500 group-hover:text-white',
+        orb: 'bg-amber-500/10 group-hover:bg-amber-500/20',
+        hoverBorder: 'hover:border-amber-500/50 hover:shadow-amber-500/15',
+    },
+    emerald: {
+        icon: 'bg-emerald-500/12 text-emerald-600 dark:text-emerald-400 border-emerald-500/20 group-hover:bg-emerald-500 group-hover:text-white',
+        orb: 'bg-emerald-500/10 group-hover:bg-emerald-500/20',
+        hoverBorder: 'hover:border-emerald-500/50 hover:shadow-emerald-500/15',
+    },
+};
+
 export default function StatCard({ label, value, icon: Icon, color, change, loading }: StatCardProps) {
+    const tone = ICON_COLOR_MAP[color] || ICON_COLOR_MAP.indigo;
+
     return (
-        <div className="group p-8 min-h-[160px] bg-white/50 dark:bg-slate-900/40 backdrop-blur-xl border border-slate-200/60 dark:border-slate-800/60 rounded-3xl shadow-sm hover:shadow-2xl hover:shadow-indigo-500/10 hover:-translate-y-2 transition-all duration-300 relative overflow-hidden cursor-default flex flex-col justify-between">
-            {/* Animated glowing background circle */}
-            <div className={`absolute top-0 right-0 w-32 h-32 bg-${color}-500/10 rounded-full -mr-10 -mt-10 group-hover:scale-[1.8] group-hover:bg-${color}-500/15 transition-transform duration-700 ease-out pointer-events-none`}></div>
-            
-            <div className="flex justify-between items-start relative z-10 mb-4">
-                <p className="text-sm font-bold text-slate-500 dark:text-slate-400 uppercase tracking-widest">{label}</p>
-                <div className={`p-4 rounded-2xl bg-${color}-500/10 text-${color}-600 dark:text-${color}-400 group-hover:scale-110 group-hover:rotate-3 transition-transform duration-300`}>
-                    <Icon className="w-8 h-8" strokeWidth={2.5} />
+        <div className={cn(
+            "group p-6 min-h-[168px] bg-gradient-to-br from-card via-primary/[0.04] to-primary/[0.11] border border-primary/25 rounded-xl shadow-sm hover:shadow-xl hover:-translate-y-1.5 transition-all duration-300 relative overflow-hidden flex flex-col justify-between min-w-0 cursor-default",
+            tone.hoverBorder
+        )}>
+            {/* Animated glowing corner orb */}
+            <div className={cn(
+                "absolute top-0 right-0 w-28 h-28 rounded-full -mr-8 -mt-8 group-hover:scale-[1.9] transition-transform duration-700 ease-out pointer-events-none",
+                tone.orb
+            )} />
+
+            <div className="flex justify-between items-start gap-3 relative z-10 mb-4">
+                <p className="text-[11px] font-bold text-muted-foreground uppercase tracking-[0.12em] leading-snug">
+                    {label}
+                </p>
+                <div className={cn(
+                    "size-11 rounded-xl border flex items-center justify-center shrink-0 transition-all duration-300 group-hover:scale-110 group-hover:rotate-6 shadow-sm",
+                    tone.icon
+                )}>
+                    <Icon className="size-5" strokeWidth={2.25} />
                 </div>
             </div>
 
-            <div className="flex items-end justify-between relative z-10">
+            <div className="flex items-end justify-between gap-2 relative z-10 min-w-0">
                 {loading ? (
-                    <div className="h-10 w-28 bg-slate-200 dark:bg-slate-800 animate-pulse rounded-xl"></div>
+                    <div className="h-9 w-28 bg-muted animate-pulse rounded-xl" />
                 ) : (
-                    <h2 className="text-4xl font-black text-slate-900 dark:text-white tracking-tight">{value}</h2>
+                    <h2 className="text-2xl sm:text-3xl font-extrabold font-mono tabular-nums text-foreground tracking-tight truncate">
+                        {value}
+                    </h2>
                 )}
-                
+
                 {change && (
-                    <span className={`text-xs font-bold px-3 py-1.5 rounded-full shadow-sm ${change.startsWith('+') ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400' : 'bg-rose-500/15 text-rose-700 dark:text-rose-400'}`}>
+                    <span className={cn(
+                        "text-[11px] font-mono font-bold px-2.5 py-1 rounded-lg border shrink-0 transition-transform duration-300 group-hover:scale-105",
+                        change.startsWith('+')
+                            ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/25'
+                            : 'bg-destructive/10 text-destructive border-destructive/25'
+                    )}>
                         {change}
                     </span>
                 )}

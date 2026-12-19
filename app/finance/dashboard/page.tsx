@@ -55,7 +55,7 @@ export default function DashboardPage() {
     }, [viewMode]);
 
     const renderDashboard = () => {
-        if (loading && !stats) return <div className="flex h-64 items-center justify-center"><div className="w-8 h-8 border-4 border-indigo-500 border-t-transparent rounded-full animate-spin"></div></div>;
+        if (loading && !stats) return <div className="flex h-64 items-center justify-center"><div className="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin"></div></div>;
 
         if (dashboardType === 'GLOBAL') {
             return <SuperAdminDashboard stats={stats} loading={loading} />;
@@ -80,7 +80,7 @@ export default function DashboardPage() {
                     <div className="absolute top-0 right-0 z-10 -mt-2">
                         <button
                             onClick={() => setViewMode(viewMode === 'default' ? 'global' : 'default')}
-                            className="bg-slate-800 text-white text-xs px-3 py-1 rounded-full hover:bg-slate-700 transition-colors border border-slate-600 shadow-lg"
+                            className="bg-card text-foreground text-xs font-semibold px-3 py-1.5 rounded-full hover:bg-muted/40 transition-colors border border-border shadow-sm cursor-pointer"
                         >
                             Switch to {viewMode === 'default' ? 'Global View' : 'Company View'}
                         </button>

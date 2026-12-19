@@ -79,12 +79,16 @@ const adminItems = [
     { name: 'Backup & Restore', icon: Database, path: '/admin/backup' },
 ];
 
-export default function Sidebar() {
+export default function Sidebar({ mobileOpen = false, onCloseMobile }: { mobileOpen?: boolean; onCloseMobile?: () => void } = {}) {
     const pathname = usePathname();
     const [isCollapsed, setIsCollapsed] = useState(false);
     const [openDropdown, setOpenDropdown] = useState<string | null>(null);
     const [user, setUser] = useState<{ fullName: string; email: string; isSuperAdmin?: boolean } | null>(null);
     const { canAccess, permissionsRefreshing, activeCompany, permissionsLoaded, clearCompany, isManufacturing } = useCompany();
+
+    useEffect(() => {
+        if (onCloseMobile) onCloseMobile();
+    }, [pathname]);
 
     useEffect(() => {
         const userStr = localStorage.getItem('user');
@@ -171,50 +175,65 @@ export default function Sidebar() {
     };
 
     return (
+        <>
+        {mobileOpen && (
+            <div
+                onClick={onCloseMobile}
+                className="fixed inset-0 z-40 bg-black/60 backdrop-blur-sm lg:hidden"
+                aria-hidden="true"
+            />
+        )}
         <aside
             className={cn(
-                "h-screen bg-[#0B1120] text-slate-300 transition-all duration-300 ease-in-out border-r border-slate-800/80 flex flex-col sticky top-0 z-50",
-                isCollapsed ? "w-20" : "w-64"
+                "h-screen bg-sidebar text-sidebar-foreground transition-all duration-300 ease-in-out border-r border-sidebar-border flex flex-col z-50",
+                "fixed inset-y-0 left-0 lg:sticky lg:top-0",
+                mobileOpen ? "translate-x-0 w-[280px] max-w-[85vw] shadow-2xl" : "-translate-x-full lg:translate-x-0",
+                isCollapsed ? "lg:w-20" : "lg:w-64"
             )}
         >
             {/* Logo Section */}
-            <div className="p-6 flex items-center justify-between border-b border-slate-800/50">
-                {!isCollapsed && (
-                    <div className="flex items-center gap-3 animate-in fade-in duration-500">
-                        <div className="w-10 h-10 rounded-xl bg-indigo-600 flex items-center justify-center font-bold text-white shadow-lg shadow-indigo-500/20">
+            <div className="h-[74px] px-4 flex items-center justify-between border-b border-sidebar-border">
+                {(!isCollapsed || mobileOpen) && (
+                    <div className="flex items-center gap-3 min-w-0">
+                        <div className="size-10 rounded-xl bg-primary text-primary-foreground flex items-center justify-center font-extrabold shadow-sm shrink-0">
                             A
                         </div>
-                        <span className="font-bold text-xl tracking-tight text-white">
-                            Antigravity
-                        </span>
+                        <div className="min-w-0">
+                            <span className="font-extrabold text-lg tracking-tight text-sidebar-foreground block truncate">
+                                Antigravity
+                            </span>
+                            <span className="text-[10px] font-bold uppercase tracking-[0.12em] text-sidebar-foreground/55 block">
+                                SyncPro ERP
+                            </span>
+                        </div>
                     </div>
                 )}
-                {isCollapsed && (
-                    <div className="mx-auto w-10 h-10 rounded-xl bg-indigo-600 flex items-center justify-center font-bold text-white shadow-lg shadow-indigo-500/20">
+                {isCollapsed && !mobileOpen && (
+                    <div className="mx-auto size-10 rounded-xl bg-primary text-primary-foreground flex items-center justify-center font-extrabold shadow-sm">
                         A
                     </div>
                 )}
                 <button
-                    onClick={() => setIsCollapsed(!isCollapsed)}
-                    className="p-2 rounded-lg hover:bg-slate-800 hover:text-white transition-colors"
-                    aria-label={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+                    onClick={() => mobileOpen && onCloseMobile ? onCloseMobile() : setIsCollapsed(!isCollapsed)}
+                    className="p-2 rounded-xl hover:bg-sidebar-accent text-sidebar-foreground/60 hover:text-sidebar-foreground transition-colors cursor-pointer shrink-0"
+                    aria-label={mobileOpen ? "Close sidebar" : (isCollapsed ? "Expand sidebar" : "Collapse sidebar")}
                 >
-                    {isCollapsed ? <Menu size={20} /> : <X size={20} />}
+                    {mobileOpen ? <X size={18} /> : (isCollapsed ? <Menu size={18} /> : <X size={18} />)}
                 </button>
             </div>
 
             {/* Company Switcher */}
-            <div className="px-4 mt-4">
-                <CompanySwitcher isCollapsed={isCollapsed} />
+            <div className="px-3 mt-4">
+                <CompanySwitcher isCollapsed={isCollapsed && !mobileOpen} />
             </div>
 
             {/* Navigation */}
-            <nav className="flex-1 px-4 py-6 space-y-1.5 overflow-y-auto">
+            <nav className="flex-1 px-3 py-4 space-y-1.5 overflow-y-auto">
                 {/* Loading skeleton while permissions first load */}
                 {!permissionsLoaded && (
                     <div className="space-y-1.5 animate-pulse">
                         {[...Array(5)].map((_, i) => (
-                            <div key={i} className="h-10 rounded-xl bg-slate-800/60" style={{ opacity: 1 - i * 0.15 }} />
+                            <div key={i} className="h-10 rounded-xl bg-muted/60" style={{ opacity: 1 - i * 0.15 }} />
                         ))}
                     </div>
                 )}
@@ -223,6 +242,7 @@ export default function Sidebar() {
                     const Icon = item.icon;
                     const hasSub = !!(item.sub && item.sub.length > 0);
                     const isOpen = openDropdown === item.name;
+                    const showLabels = !isCollapsed || mobileOpen;
 
                     if (hasSub) {
                         return (
@@ -231,37 +251,33 @@ export default function Sidebar() {
                                     type="button"
                                     onClick={() => handleToggleDropdown(item.name)}
                                     className={cn(
-                                        "w-full flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all duration-200 group relative text-left",
+                                        "w-full h-11 flex items-center gap-3 px-3 rounded-xl transition-all duration-200 group relative text-left text-sm font-medium cursor-pointer",
                                         isSectionActive
-                                            ? "bg-indigo-500/10 text-indigo-400 font-medium"
-                                            : "hover:bg-slate-800/50 hover:text-white text-slate-300"
+                                            ? "bg-primary/15 text-primary font-semibold shadow-[inset_2px_0_0_var(--color-primary)]"
+                                            : "text-sidebar-foreground/80 hover:bg-sidebar-accent hover:text-sidebar-foreground"
                                     )}
                                     aria-expanded={isOpen}
                                 >
-                                    <Icon size={22} className={cn(
-                                        "transition-colors flex-shrink-0",
-                                        isSectionActive ? "text-indigo-400" : "text-slate-400 group-hover:text-indigo-400"
+                                    <Icon size={19} className={cn(
+                                        "transition-colors shrink-0",
+                                        isSectionActive ? "text-primary" : "text-sidebar-foreground/60 group-hover:text-primary"
                                     )} />
 
-                                    {!isCollapsed && (
+                                    {showLabels && (
                                         <span className="flex-1 truncate">{item.name}</span>
                                     )}
 
-                                    {!isCollapsed && (
+                                    {showLabels && (
                                         <ChevronDown size={14} className={cn(
-                                            "transition-transform duration-200 opacity-50 group-hover:opacity-100 flex-shrink-0",
-                                            isOpen && "rotate-180 opacity-100 text-indigo-400"
+                                            "transition-transform duration-200 opacity-60 group-hover:opacity-100 shrink-0",
+                                            isOpen && "rotate-180 opacity-100 text-primary"
                                         )} />
-                                    )}
-
-                                    {isSectionActive && (
-                                        <div className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-6 bg-indigo-500 rounded-r-full" />
                                     )}
                                 </button>
 
                                 {/* Sub-menu rendering */}
-                                {!isCollapsed && isOpen && (
-                                    <div className="ml-9 border-l border-slate-700/50 space-y-1 py-1 animate-in slide-in-from-top-1 duration-200">
+                                {showLabels && isOpen && (
+                                    <div className="ml-7 border-l border-sidebar-border pl-2 space-y-1 py-1 animate-in slide-in-from-top-1 duration-200">
                                         {item.sub!.map((sub, idx) => {
                                             const { label, subPath, hasAccess, isSubActive } = getSubDetails(item, sub);
                                             if (!hasAccess) return null;
@@ -272,10 +288,10 @@ export default function Sidebar() {
                                                     key={`${key}-${idx}`}
                                                     href={subPath}
                                                     className={cn(
-                                                        "block px-4 py-2 text-sm rounded-md transition-colors",
+                                                        "block px-3 py-2 text-xs sm:text-sm rounded-lg transition-colors",
                                                         isSubActive
-                                                            ? "text-indigo-400 font-medium bg-indigo-500/10"
-                                                            : "text-slate-400 hover:text-white hover:bg-slate-800/30"
+                                                            ? "text-primary font-semibold bg-primary/10"
+                                                            : "text-sidebar-foreground/65 hover:text-sidebar-foreground hover:bg-sidebar-accent"
                                                     )}
                                                 >
                                                     {label}
@@ -293,23 +309,19 @@ export default function Sidebar() {
                             <Link
                                 href={item.path}
                                 className={cn(
-                                    "flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all duration-200 group relative",
+                                    "h-11 flex items-center gap-3 px-3 rounded-xl transition-all duration-200 group relative text-sm font-medium",
                                     isSectionActive
-                                        ? "bg-indigo-500/10 text-indigo-400 font-medium"
-                                        : "hover:bg-slate-800/50 hover:text-white text-slate-300"
+                                        ? "bg-primary/15 text-primary font-semibold shadow-[inset_2px_0_0_var(--color-primary)]"
+                                        : "text-sidebar-foreground/80 hover:bg-sidebar-accent hover:text-sidebar-foreground"
                                 )}
                             >
-                                <Icon size={22} className={cn(
-                                    "transition-colors flex-shrink-0",
-                                    isSectionActive ? "text-indigo-400" : "text-slate-400 group-hover:text-indigo-400"
+                                <Icon size={19} className={cn(
+                                    "transition-colors shrink-0",
+                                    isSectionActive ? "text-primary" : "text-sidebar-foreground/60 group-hover:text-primary"
                                 )} />
 
-                                {!isCollapsed && (
+                                {showLabels && (
                                     <span className="flex-1 truncate">{item.name}</span>
-                                )}
-
-                                {isSectionActive && (
-                                    <div className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-6 bg-indigo-500 rounded-r-full" />
                                 )}
                             </Link>
                         </div>
@@ -318,9 +330,9 @@ export default function Sidebar() {
 
                 {/* Admin Section */}
                 {isSuperAdmin && (
-                    <div className="pt-6 mt-6 border-t border-slate-800/80">
-                        {!isCollapsed && (
-                            <h3 className="px-3 text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-3">
+                    <div className="pt-4 mt-4 border-t border-sidebar-border">
+                        {(!isCollapsed || mobileOpen) && (
+                            <h3 className="px-3 text-[10px] font-bold text-sidebar-foreground/50 uppercase tracking-[0.12em] mb-2">
                                 Administrator
                             </h3>
                         )}
@@ -333,10 +345,10 @@ export default function Sidebar() {
                                     key={item.name}
                                     href={item.path}
                                     className={cn(
-                                        "flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all duration-200 group",
+                                        "h-11 flex items-center gap-3 px-3 rounded-xl transition-all duration-200 group text-sm font-medium",
                                         isActive
-                                            ? "bg-rose-500/10 text-rose-500 font-medium"
-                                            : "hover:bg-slate-800/50 hover:text-white"
+                                            ? "bg-destructive/10 text-destructive font-semibold"
+                                            : "text-sidebar-foreground/80 hover:bg-sidebar-accent hover:text-sidebar-foreground"
                                     )}
                                 >
                                     <Icon size={22} className={cn(
@@ -354,21 +366,24 @@ export default function Sidebar() {
             </nav>
 
             {/* User Block */}
-            <div className="p-4 border-t border-slate-800/80 bg-[#0B1120]">
-                <div className={cn(
-                    "flex items-center gap-3 p-2 rounded-xl hover:bg-slate-800 group cursor-pointer transition-all duration-200",
-                    isCollapsed && "justify-center"
-                )}>
-                    <div className="w-9 h-9 rounded-lg bg-slate-800 border border-slate-700 flex items-center justify-center text-sm font-bold shadow-inner group-hover:border-indigo-500/50 group-hover:text-indigo-400 transition-colors">
+            <div className="p-3 border-t border-sidebar-border bg-sidebar">
+                <div
+                    onClick={logout}
+                    className={cn(
+                        "flex items-center gap-3 p-2.5 rounded-xl hover:bg-sidebar-accent group cursor-pointer transition-all duration-200",
+                        isCollapsed && !mobileOpen && "justify-center"
+                    )}
+                >
+                    <div className="size-9 rounded-lg bg-primary/15 text-primary border border-primary/25 flex items-center justify-center text-sm font-bold shrink-0">
                         {user?.fullName?.charAt(0) || 'U'}
                     </div>
 
-                    {!isCollapsed && (
-                        <div className="flex-1 min-w-0" onClick={logout}>
-                            <p className="text-sm font-semibold truncate group-hover:text-white text-slate-200">
+                    {(!isCollapsed || mobileOpen) && (
+                        <div className="flex-1 min-w-0">
+                            <p className="text-sm font-semibold truncate text-sidebar-foreground">
                                 {user?.fullName || 'User'}
                             </p>
-                            <p className="text-[10px] uppercase tracking-wider text-slate-500 font-bold flex items-center gap-1 group-hover:text-rose-500 transition-colors">
+                            <p className="text-[10px] uppercase tracking-wider text-sidebar-foreground/60 font-bold flex items-center gap-1 group-hover:text-destructive transition-colors">
                                 <LogOut size={10} /> Logout
                             </p>
                         </div>
@@ -376,5 +391,6 @@ export default function Sidebar() {
                 </div>
             </div>
         </aside>
+        </>
     );
 }

@@ -1,16 +1,20 @@
 "use client";
 
 import React from 'react';
-import { useTheme } from '@/context/ThemeContext';
+import { useRouter } from 'next/navigation';
+import { useTheme, COLOR_THEME_PRESETS } from '@/context/ThemeContext';
 import { useNotifications } from '@/context/NotificationContext';
 import { useCompany } from '@/context/CompanyContext';
-import { Search, Moon, Sun, Bell, LogOut } from 'lucide-react';
+import { Search, Moon, Sun, Bell, LogOut, Menu, Calendar, Plus, Building2, Settings, ChevronDown, Palette, Check } from 'lucide-react';
 import { authenticatedFetch } from '@/lib/api-client';
+import { cn } from '@/lib/utils';
 
-export default function Header() {
-    const { theme, toggleTheme } = useTheme();
+export default function Header({ onOpenMobileMenu }: { onOpenMobileMenu?: () => void }) {
+    const router = useRouter();
+    const { theme, toggleTheme, colorTheme, setColorTheme } = useTheme();
     const { notifications } = useNotifications();
     const [user, setUser] = React.useState<any>(null);
+    const [profileOpen, setProfileOpen] = React.useState(false);
 
     React.useEffect(() => {
         const storedUser = localStorage.getItem('user');
@@ -69,70 +73,201 @@ export default function Header() {
         window.location.href = '/auth/login';
     };
 
+    const initials = React.useMemo(() => {
+        const name = (user?.fullName || 'Administrator').trim();
+        const parts = name.split(/\s+/);
+        if (parts.length >= 2) return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
+        return name.slice(0, 2).toUpperCase();
+    }, [user?.fullName]);
+
     return (
-        <header className="h-20 border-b border-slate-200/50 dark:border-slate-800/50 bg-white/60 dark:bg-slate-900/40 backdrop-blur-xl flex items-center justify-between px-8 sticky top-0 z-40 transition-all duration-300 shadow-sm">
-            <div className="flex items-center gap-6">
+        <header className="h-[74px] border-b border-sidebar-border bg-sidebar text-sidebar-foreground flex items-center justify-between gap-3 px-4 sm:px-6 lg:px-8 sticky top-0 z-40 transition-colors duration-300 shadow-sm">
+            <div className="flex items-center gap-3 sm:gap-4 min-w-0">
+                {onOpenMobileMenu && (
+                    <button
+                        type="button"
+                        onClick={onOpenMobileMenu}
+                        className="lg:hidden size-10 rounded-xl border border-sidebar-border bg-sidebar-accent hover:bg-sidebar-accent/80 text-sidebar-foreground flex items-center justify-center transition-colors cursor-pointer shrink-0"
+                        aria-label="Open navigation menu"
+                    >
+                        <Menu className="size-5" />
+                    </button>
+                )}
                 {/* Search Bar */}
-                <div className="relative group">
-                    <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 group-focus-within:text-indigo-500 transition-colors" strokeWidth={2.5} />
+                <div className="relative group hidden sm:block">
+                    <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 size-4 text-sidebar-foreground/50 group-focus-within:text-primary transition-colors" strokeWidth={2.25} />
                     <input
                         type="text"
                         placeholder="Global search"
-                        className="pl-12 pr-16 py-2.5 bg-slate-100/80 dark:bg-slate-800/50 border border-transparent focus:border-indigo-500/30 rounded-2xl w-72 text-sm focus:ring-4 focus:ring-indigo-500/10 transition-all outline-none text-slate-700 dark:text-slate-200 placeholder-slate-400"
+                        className="h-10 pl-10 pr-16 bg-sidebar-accent/80 border border-sidebar-border focus:border-primary rounded-xl w-52 md:w-72 text-sm focus:ring-2 focus:ring-primary/25 transition-all outline-none text-sidebar-foreground placeholder:text-sidebar-foreground/45"
                     />
                     <div className="absolute right-3 top-1/2 -translate-y-1/2 flex gap-1 pointer-events-none">
-                        <kbd className="hidden sm:inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-white dark:bg-slate-700 text-[10px] font-bold text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-600 shadow-sm">Alt</kbd>
-                        <kbd className="hidden sm:inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-white dark:bg-slate-700 text-[10px] font-bold text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-600 shadow-sm">K</kbd>
+                        <kbd className="hidden md:inline-flex items-center px-1.5 py-0.5 rounded-md bg-sidebar text-[10px] font-mono font-bold text-sidebar-foreground/60 border border-sidebar-border">Alt</kbd>
+                        <kbd className="hidden md:inline-flex items-center px-1.5 py-0.5 rounded-md bg-sidebar text-[10px] font-mono font-bold text-sidebar-foreground/60 border border-sidebar-border">K</kbd>
                     </div>
                 </div>
             </div>
 
-            <div className="flex items-center gap-5">
+            <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+                {/* Active FY Badge */}
+                <div className="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-xl border border-emerald-500/25 bg-emerald-500/10">
+                    <Calendar className="size-3.5 text-emerald-400 shrink-0" />
+                    <span className="text-xs font-mono font-bold text-emerald-400 tracking-wider">{activeFY || 'Loading...'}</span>
+                    <span className="size-2 rounded-full bg-emerald-400 animate-pulse" />
+                </div>
+
                 {/* Theme Toggle */}
                 <button
+                    type="button"
                     onClick={toggleTheme}
-                    className="p-2.5 rounded-xl bg-slate-100/80 dark:bg-slate-800/50 border border-transparent hover:border-slate-200 dark:hover:border-slate-700 hover:shadow-lg text-slate-500 dark:text-slate-400 hover:text-indigo-500 dark:hover:text-indigo-400 transition-all active:scale-95"
+                    className="size-10 rounded-xl bg-sidebar-accent/80 border border-sidebar-border hover:border-primary/40 text-sidebar-foreground/75 hover:text-primary flex items-center justify-center transition-all active:scale-95 cursor-pointer"
                     title={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}
+                    aria-label="Toggle Light/Dark theme"
                 >
-                    {theme === 'light' ? <Moon className="w-5 h-5" strokeWidth={2.5} /> : <Sun className="w-5 h-5" strokeWidth={2.5} />}
+                    {theme === 'light' ? <Moon className="size-4" strokeWidth={2.25} /> : <Sun className="size-4" strokeWidth={2.25} />}
                 </button>
 
                 {/* Notifications */}
-                <button className="relative p-2.5 rounded-xl bg-slate-100/80 dark:bg-slate-800/50 border border-transparent hover:border-slate-200 dark:hover:border-slate-700 hover:shadow-lg text-slate-500 dark:text-slate-400 hover:text-rose-500 dark:hover:text-rose-400 transition-all active:scale-95">
-                    <Bell className="w-5 h-5" strokeWidth={2.5} />
+                <button
+                    type="button"
+                    className="relative size-10 rounded-xl bg-sidebar-accent/80 border border-sidebar-border hover:border-primary/40 text-sidebar-foreground/75 hover:text-primary flex items-center justify-center transition-all active:scale-95 cursor-pointer"
+                    aria-label="Notifications"
+                >
+                    <Bell className="size-4" strokeWidth={2.25} />
                     {notifications.length > 0 && (
-                        <span className="absolute top-2 right-2 w-2.5 h-2.5 bg-rose-500 rounded-full border-2 border-white dark:border-slate-900 animate-pulse"></span>
+                        <span className="absolute top-2 right-2 size-2.5 bg-rose-500 rounded-full border-2 border-sidebar animate-pulse" />
                     )}
                 </button>
 
-                <div className="h-8 w-px bg-slate-200 dark:bg-slate-700"></div>
+                {/* Quick New Voucher */}
+                <button
+                    type="button"
+                    onClick={() => router.push('/finance/vouchers/journal/new')}
+                    className="hidden xl:inline-flex items-center gap-1.5 h-10 px-3.5 rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 text-xs font-semibold shadow-sm transition-all active:scale-[0.98] cursor-pointer"
+                >
+                    <Plus className="size-4" strokeWidth={2.5} />
+                    <span>New Voucher</span>
+                </button>
 
-                {/* FY Badge */}
-                <div className="flex items-center gap-2 px-4 py-2 rounded-xl border border-emerald-500/20 bg-emerald-500/5 shadow-sm hover:shadow-md hover:bg-emerald-500/10 transition-all cursor-default">
-                    <span className="text-xs font-black text-emerald-600 dark:text-emerald-400 tracking-wider">{activeFY || 'Loading...'}</span>
-                    <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shadow-[0_0_8px_rgba(16,185,129,0.8)]"></span>
-                </div>
+                <div className="hidden sm:block h-7 w-px bg-sidebar-border mx-0.5" />
 
-                {/* User Profile */}
-                <div className="flex items-center gap-3 ml-2 group cursor-pointer p-1.5 rounded-2xl hover:bg-slate-100/80 dark:hover:bg-slate-800/50 transition-all">
-                    <div className="text-right hidden sm:block">
-                        <p className="text-sm font-bold text-slate-900 dark:text-white truncate max-w-[120px]">{user?.fullName || 'Administrator'}</p>
-                        <p className="text-[10px] text-indigo-500 dark:text-indigo-400 font-bold tracking-widest uppercase">Power User</p>
-                    </div>
+                {/* User Profile Dropdown */}
+                <div className="relative">
                     <button
-                        onClick={handleLogout}
-                        className="w-11 h-11 rounded-xl border border-slate-200 dark:border-slate-700 flex items-center justify-center overflow-hidden relative transition-all active:scale-95 shadow-sm group-hover:border-rose-500/50"
-                        title="Logout"
+                        type="button"
+                        onClick={() => setProfileOpen(prev => !prev)}
+                        className="flex items-center gap-2.5 p-1.5 pr-2.5 rounded-xl bg-sidebar-accent/60 hover:bg-sidebar-accent border border-sidebar-border transition-all cursor-pointer"
+                        aria-expanded={profileOpen}
                     >
-                        <div className="absolute inset-0 bg-rose-500 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-10">
-                            <LogOut className="w-5 h-5" strokeWidth={2.5} />
+                        <div className="size-8 rounded-lg bg-primary text-primary-foreground flex items-center justify-center text-xs font-extrabold shrink-0 shadow-sm">
+                            {initials}
                         </div>
-                        <img
-                            src={`https://ui-avatars.com/api/?name=${encodeURIComponent(user?.fullName || 'Administrator')}&background=4f46e5&color=fff&bold=true`}
-                            alt="User"
-                            className="w-full h-full object-cover transition-transform group-hover:scale-110 duration-300"
-                        />
+                        <div className="text-left hidden sm:block min-w-0">
+                            <p className="text-xs font-bold text-sidebar-foreground truncate max-w-[120px] leading-tight">
+                                {user?.fullName || 'Administrator'}
+                            </p>
+                            <p className="text-[10px] text-sidebar-foreground/60 font-semibold uppercase tracking-wider truncate max-w-[120px]">
+                                {activeCompany?.role || (user?.isSuperAdmin ? 'Super Admin' : 'Power User')}
+                            </p>
+                        </div>
+                        <ChevronDown className={cn("size-3.5 text-sidebar-foreground/60 transition-transform duration-200 hidden sm:block", profileOpen && "rotate-180")} />
                     </button>
+
+                    {profileOpen && (
+                        <>
+                            <div
+                                className="fixed inset-0 z-40"
+                                onClick={() => setProfileOpen(false)}
+                            />
+                            <div className="absolute right-0 mt-2 w-64 rounded-2xl border border-sidebar-border bg-sidebar text-sidebar-foreground shadow-2xl z-50 overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+                                <div className="p-3.5 border-b border-sidebar-border bg-sidebar-accent/40">
+                                    <div className="flex items-center gap-3">
+                                        <div className="size-10 rounded-xl bg-primary text-primary-foreground flex items-center justify-center text-sm font-extrabold shrink-0">
+                                            {initials}
+                                        </div>
+                                        <div className="min-w-0">
+                                            <p className="text-sm font-bold text-sidebar-foreground truncate">{user?.fullName || 'Administrator'}</p>
+                                            <p className="text-xs text-sidebar-foreground/60 truncate">{user?.email || 'Power User'}</p>
+                                        </div>
+                                    </div>
+                                    {activeCompany?.name && (
+                                        <div className="mt-2.5 pt-2 border-t border-sidebar-border/70 flex items-center justify-between text-[11px]">
+                                            <span className="text-sidebar-foreground/60 truncate">{activeCompany.name}</span>
+                                            <span className="px-1.5 py-0.5 rounded bg-primary/15 text-primary font-bold uppercase text-[9px] shrink-0">
+                                                {activeCompany.role}
+                                            </span>
+                                        </div>
+                                    )}
+                                </div>
+
+                                <div className="p-1.5 space-y-0.5">
+                                    <button
+                                        type="button"
+                                        onClick={() => { setProfileOpen(false); router.push('/auth/select-company'); }}
+                                        className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs sm:text-sm text-sidebar-foreground/85 hover:bg-sidebar-accent hover:text-sidebar-foreground transition-colors cursor-pointer"
+                                    >
+                                        <Building2 className="size-4 text-primary shrink-0" />
+                                        <span>Switch Workspace</span>
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={() => { setProfileOpen(false); router.push('/settings/company'); }}
+                                        className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs sm:text-sm text-sidebar-foreground/85 hover:bg-sidebar-accent hover:text-sidebar-foreground transition-colors cursor-pointer"
+                                    >
+                                        <Settings className="size-4 text-sidebar-foreground/70 shrink-0" />
+                                        <span>Account &amp; Settings</span>
+                                    </button>
+                                </div>
+
+                                {/* 6-Color Theme Switcher */}
+                                <div className="px-3 py-2.5 border-t border-sidebar-border">
+                                    <div className="flex items-center justify-between mb-2">
+                                        <span className="text-[10px] font-bold uppercase tracking-[0.12em] text-sidebar-foreground/60 flex items-center gap-1.5">
+                                            <Palette className="size-3 text-primary" />
+                                            Theme Color
+                                        </span>
+                                        <span className="text-[10px] font-semibold text-sidebar-foreground/80">
+                                            {COLOR_THEME_PRESETS.find(p => p.id === colorTheme)?.label}
+                                        </span>
+                                    </div>
+                                    <div className="grid grid-cols-6 gap-1.5">
+                                        {COLOR_THEME_PRESETS.map((preset) => {
+                                            const active = colorTheme === preset.id;
+                                            return (
+                                                <button
+                                                    key={preset.id}
+                                                    type="button"
+                                                    onClick={() => setColorTheme(preset.id)}
+                                                    title={preset.label}
+                                                    aria-label={`Select ${preset.label} theme`}
+                                                    className={cn(
+                                                        "size-8 rounded-lg flex items-center justify-center transition-all cursor-pointer border",
+                                                        active
+                                                            ? "border-white scale-110 shadow-md"
+                                                            : "border-white/15 hover:scale-105 opacity-85 hover:opacity-100"
+                                                    )}
+                                                    style={{ backgroundColor: preset.swatch }}
+                                                >
+                                                    {active && <Check className="size-3.5 text-white stroke-[3]" />}
+                                                </button>
+                                            );
+                                        })}
+                                    </div>
+                                </div>
+
+                                <div className="p-1.5 border-t border-sidebar-border">
+                                    <button
+                                        type="button"
+                                        onClick={() => { setProfileOpen(false); handleLogout(); }}
+                                        className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold text-rose-400 hover:bg-rose-500/10 transition-colors cursor-pointer"
+                                    >
+                                        <LogOut className="size-4 shrink-0" />
+                                        <span>Sign Out</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </>
+                    )}
                 </div>
             </div>
         </header>

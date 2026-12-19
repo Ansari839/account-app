@@ -8,19 +8,27 @@ import {
     ArrowRight,
     Loader2,
     ShieldCheck,
-    HelpCircle,
-    User
+    Sun,
+    Moon,
+    Eye,
+    EyeOff,
+    Sparkles,
+    Layers,
+    BarChart3
 } from 'lucide-react';
 import { useNotifications } from '@/context/NotificationContext';
 import { useCompany } from '@/context/CompanyContext';
+import { useTheme } from '@/context/ThemeContext';
 import { cn } from '@/lib/utils';
 
 export default function LoginPage() {
     const router = useRouter();
     const { showNotification } = useNotifications();
     const { clearCompany } = useCompany();
+    const { theme, toggleTheme } = useTheme();
     const [email, setEmail] = useState('admin@antigravity.erp');
     const [password, setPassword] = useState('Admin@123');
+    const [showPassword, setShowPassword] = useState(false);
     const [isLoading, setIsLoading] = useState(false);
 
     useEffect(() => {
@@ -66,125 +74,160 @@ export default function LoginPage() {
     };
 
     return (
-        <div className="min-h-screen bg-white dark:bg-slate-950 flex font-sans transition-colors duration-500">
-            {/* Left Side: Branding Panel (Hidden on Mobile) */}
-            <div className="hidden lg:flex w-[55%] relative overflow-hidden bg-slate-950 flex-col justify-between p-16">
-                {/* Abstract Background Elements */}
-                <div className="absolute top-[-10%] left-[-10%] w-[70%] h-[70%] bg-indigo-600/30 rounded-full blur-[150px] mix-blend-screen animate-pulse"></div>
-                <div className="absolute bottom-[-10%] right-[-10%] w-[70%] h-[70%] bg-fuchsia-600/20 rounded-full blur-[150px] mix-blend-screen animate-pulse delay-1000"></div>
-                
-                {/* Grid Overlay */}
-                <div className="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.02)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.02)_1px,transparent_1px)] bg-[size:64px_64px]"></div>
+        <div className="min-h-screen bg-background text-foreground flex flex-col lg:flex-row font-sans transition-colors duration-300">
+            {/* Left Side: Theme-Aware Branding Panel (Desktop) */}
+            <div className="hidden lg:flex lg:w-[52%] relative overflow-hidden bg-gradient-to-br from-card via-primary/[0.06] to-primary/[0.16] border-r border-border flex-col justify-between p-12 xl:p-16">
+                {/* Subtle Glow & Grid Overlay */}
+                <div className="absolute -top-24 -left-24 w-96 h-96 bg-primary/15 rounded-full blur-3xl pointer-events-none" />
+                <div className="absolute -bottom-24 -right-24 w-96 h-96 bg-primary/10 rounded-full blur-3xl pointer-events-none" />
+                <div className="absolute inset-0 bg-[linear-gradient(to_right,var(--border)_1px,transparent_1px),linear-gradient(to_bottom,var(--border)_1px,transparent_1px)] bg-[size:64px_64px] opacity-25 pointer-events-none" />
 
-                <div className="relative z-10 flex items-center gap-4">
-                    <div className="w-14 h-14 bg-gradient-to-br from-indigo-500 to-violet-600 rounded-2xl flex items-center justify-center shadow-2xl shadow-indigo-500/50">
-                        <span className="text-2xl font-black text-white">A</span>
+                <div className="relative z-10 flex items-center gap-3.5">
+                    <div className="size-12 rounded-xl bg-primary text-primary-foreground flex items-center justify-center shadow-lg shadow-primary/25 font-black text-xl">
+                        A
                     </div>
-                    <span className="text-2xl font-black tracking-tight text-white">
-                        Antigravity <span className="text-indigo-400">ERP</span>
-                    </span>
+                    <div>
+                        <span className="text-xl font-extrabold tracking-tight text-foreground">
+                            Antigravity <span className="text-primary">ERP</span>
+                        </span>
+                        <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
+                            Enterprise Accounting
+                        </p>
+                    </div>
                 </div>
 
                 <div className="relative z-10 space-y-6 max-w-xl">
-                    <h1 className="text-5xl font-black text-white leading-[1.1] tracking-tight">
+                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-[0.12em] bg-primary/10 text-primary border border-primary/25">
+                        <Sparkles className="size-3.5 shrink-0" />
+                        SyncPro Console
+                    </span>
+                    <h1 className="text-4xl xl:text-5xl font-extrabold text-foreground leading-[1.12] tracking-tight">
                         Financial clarity, <br />
-                        <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-fuchsia-400">
-                            engineered for scale.
-                        </span>
+                        <span className="text-primary">engineered for scale.</span>
                     </h1>
-                    <p className="text-lg text-slate-400 font-medium leading-relaxed">
-                        The unified operating system for your business. Manage multi-company accounts, intelligent vouchers, and real-time ledgers in one secure console.
+                    <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
+                        The unified operating system for your business. Manage multi-company accounts, import GDs, production accruals, and real-time ledgers in one secure console.
                     </p>
-                    
-                    <div className="flex items-center gap-6 pt-8">
-                        <div className="flex -space-x-4">
-                            {[1, 2, 3, 4].map((i) => (
-                                <div key={i} className={`w-12 h-12 rounded-full border-2 border-slate-900 bg-slate-800 flex items-center justify-center shadow-lg`}>
-                                    <User size={16} className="text-slate-400" />
-                                </div>
-                            ))}
+
+                    <div className="grid grid-cols-2 gap-4 pt-4">
+                        <div className="p-4 rounded-2xl border border-primary/20 bg-gradient-to-br from-card via-primary/[0.03] to-primary/[0.08] space-y-1.5">
+                            <div className="size-9 rounded-xl bg-primary/10 text-primary flex items-center justify-center">
+                                <Layers className="size-4" />
+                            </div>
+                            <div className="text-sm font-bold text-foreground">Multi-Company ERP</div>
+                            <p className="text-xs text-muted-foreground">Role-based access &amp; instant workspace switching</p>
                         </div>
-                        <div className="text-sm">
-                            <div className="text-white font-bold">Trusted by 10,000+ users</div>
-                            <div className="text-slate-500">Enterprise grade security</div>
+                        <div className="p-4 rounded-2xl border border-primary/20 bg-gradient-to-br from-card via-primary/[0.03] to-primary/[0.08] space-y-1.5">
+                            <div className="size-9 rounded-xl bg-primary/10 text-primary flex items-center justify-center">
+                                <BarChart3 className="size-4" />
+                            </div>
+                            <div className="text-sm font-bold text-foreground">Real-Time Ledgers</div>
+                            <p className="text-xs text-muted-foreground">Automated GL, Inventory &amp; Production costing</p>
                         </div>
                     </div>
+                </div>
+
+                <div className="relative z-10 flex items-center gap-2 text-xs font-semibold text-muted-foreground">
+                    <ShieldCheck className="size-4 text-emerald-500 shrink-0" />
+                    <span>8-Hour Persistent Session &bull; End-to-End Encrypted</span>
                 </div>
             </div>
 
             {/* Right Side: Auth Form */}
-            <div className="w-full lg:w-[45%] flex flex-col items-center justify-center p-8 sm:p-12 lg:p-16 relative bg-slate-50 dark:bg-slate-950">
-                <div className="w-full max-w-md space-y-10 relative z-10 animate-in fade-in slide-in-from-bottom-8 duration-700">
-                    
-                    {/* Mobile Branding Header */}
-                    <div className="lg:hidden text-center space-y-4 mb-8">
-                        <div className="w-16 h-16 bg-gradient-to-br from-indigo-500 to-violet-600 rounded-[2rem] mx-auto flex items-center justify-center shadow-xl shadow-indigo-500/30">
-                            <span className="text-3xl font-black text-white">A</span>
+            <div className="w-full lg:w-[48%] flex-1 flex flex-col items-center justify-center p-4 sm:p-8 lg:p-12 relative bg-background">
+                {/* Top-Right Theme Toggle */}
+                <div className="w-full max-w-md flex items-center justify-between lg:justify-end mb-6 lg:mb-0 lg:absolute lg:top-6 lg:right-6">
+                    <div className="flex lg:hidden items-center gap-2.5">
+                        <div className="size-9 rounded-xl bg-primary text-primary-foreground flex items-center justify-center font-black text-base shadow-sm">
+                            A
                         </div>
-                        <h1 className="text-3xl font-black tracking-tight text-slate-900 dark:text-white">
-                            Antigravity <span className="text-indigo-500">ERP</span>
-                        </h1>
+                        <span className="text-base font-extrabold tracking-tight text-foreground">
+                            Antigravity <span className="text-primary">ERP</span>
+                        </span>
                     </div>
+                    <button
+                        type="button"
+                        onClick={toggleTheme}
+                        className="size-10 rounded-xl border border-border bg-card hover:bg-muted/40 text-muted-foreground hover:text-primary flex items-center justify-center transition-all cursor-pointer active:scale-95 shadow-sm"
+                        title={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}
+                        aria-label="Toggle Light/Dark theme"
+                    >
+                        {theme === 'light' ? <Moon className="size-4" /> : <Sun className="size-4" />}
+                    </button>
+                </div>
 
-                    <div className="space-y-3">
-                        <h2 className="text-3xl font-black tracking-tight text-slate-900 dark:text-white">
+                <div className="w-full max-w-md rounded-2xl border border-primary/20 bg-gradient-to-br from-card via-primary/[0.02] to-primary/[0.06] shadow-xl p-6 sm:p-8 space-y-6">
+                    <div className="space-y-1.5">
+                        <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.12em] text-primary">
+                            Secure Sign In
+                        </span>
+                        <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground">
                             Welcome back
                         </h2>
-                        <p className="text-slate-500 dark:text-slate-400 font-medium text-sm">
+                        <p className="text-xs sm:text-sm text-muted-foreground">
                             Enter your credentials to access your console
                         </p>
                     </div>
 
-                    <form onSubmit={handleLogin} className="space-y-6">
-                        <div className="space-y-5">
-                            <div className="space-y-2">
-                                <label className="text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-widest ml-1">
+                    <form onSubmit={handleLogin} className="space-y-5">
+                        <div className="space-y-4">
+                            <div className="space-y-1.5">
+                                <label className="block text-xs sm:text-sm font-semibold text-foreground">
                                     Work Email
                                 </label>
                                 <div className="relative group">
-                                    <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-slate-400 group-focus-within:text-indigo-500 transition-colors">
-                                        <Mail size={18} />
+                                    <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-muted-foreground group-focus-within:text-primary transition-colors">
+                                        <Mail className="size-4 shrink-0" />
                                     </div>
                                     <input
                                         type="email"
                                         value={email}
                                         onChange={(e) => setEmail(e.target.value)}
                                         required
-                                        className="w-full pl-11 pr-4 py-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 outline-none transition-all placeholder:text-slate-400 font-medium text-sm shadow-sm"
+                                        className="w-full h-11 pl-10 pr-3.5 rounded-xl bg-background border border-border text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary transition-all"
                                         placeholder="name@company.com"
                                     />
                                 </div>
                             </div>
 
-                            <div className="space-y-2">
-                                <label className="text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-widest ml-1">
+                            <div className="space-y-1.5">
+                                <label className="block text-xs sm:text-sm font-semibold text-foreground">
                                     Password
                                 </label>
                                 <div className="relative group">
-                                    <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-slate-400 group-focus-within:text-indigo-500 transition-colors">
-                                        <Lock size={18} />
+                                    <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-muted-foreground group-focus-within:text-primary transition-colors">
+                                        <Lock className="size-4 shrink-0" />
                                     </div>
                                     <input
-                                        type="password"
+                                        type={showPassword ? 'text' : 'password'}
                                         value={password}
                                         onChange={(e) => setPassword(e.target.value)}
                                         required
-                                        className="w-full pl-11 pr-4 py-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 outline-none transition-all placeholder:text-slate-400 font-medium text-sm shadow-sm"
+                                        className="w-full h-11 pl-10 pr-10 rounded-xl bg-background border border-border text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary transition-all"
                                         placeholder="••••••••"
                                     />
+                                    <button
+                                        type="button"
+                                        onClick={() => setShowPassword(p => !p)}
+                                        className="absolute inset-y-0 right-0 pr-3 flex items-center text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+                                        aria-label={showPassword ? 'Hide password' : 'Show password'}
+                                    >
+                                        {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+                                    </button>
                                 </div>
                             </div>
                         </div>
 
-                        <div className="flex items-center justify-between text-sm">
-                            <label className="flex items-center gap-2.5 text-slate-600 dark:text-slate-400 cursor-pointer group">
+                        <div className="flex items-center justify-between gap-2 text-xs sm:text-sm">
+                            <label className="flex items-center gap-2 text-muted-foreground cursor-pointer select-none">
                                 <input
                                     type="checkbox"
-                                    className="w-4.5 h-4.5 rounded-md border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-indigo-500 focus:ring-indigo-500/30 focus:ring-offset-0 transition-colors"
+                                    defaultChecked
+                                    className="size-4 rounded border-border accent-primary cursor-pointer"
                                 />
-                                <span className="font-bold group-hover:text-slate-900 dark:group-hover:text-white transition-colors">Remember me</span>
+                                <span className="font-medium text-foreground">Remember me (8h)</span>
                             </label>
-                            <a href="#" className="text-indigo-600 dark:text-indigo-400 font-bold hover:text-indigo-700 dark:hover:text-indigo-300 transition-colors">
+                            <a href="#" className="text-primary font-semibold hover:underline">
                                 Forgot password?
                             </a>
                         </div>
@@ -193,31 +236,28 @@ export default function LoginPage() {
                             type="submit"
                             disabled={isLoading}
                             className={cn(
-                                "w-full py-4.5 bg-slate-900 dark:bg-indigo-600 hover:bg-slate-800 dark:hover:bg-indigo-500 text-white font-black rounded-2xl shadow-xl shadow-slate-900/10 dark:shadow-indigo-500/20 hover:-translate-y-0.5 active:translate-y-0 transition-all disabled:opacity-50 flex items-center justify-center gap-3 group text-sm uppercase tracking-widest mt-4",
-                                isLoading && "cursor-not-allowed hover:-translate-y-0"
+                                "w-full h-11 px-6 rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 font-semibold text-sm shadow-sm transition-all active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 cursor-pointer group",
+                                isLoading && "cursor-not-allowed"
                             )}
                         >
                             {isLoading ? (
-                                <Loader2 className="w-5 h-5 animate-spin" />
+                                <Loader2 className="size-4 animate-spin" />
                             ) : (
                                 <>
                                     <span>Sign In to Console</span>
-                                    <ArrowRight size={18} className="group-hover:translate-x-1.5 transition-transform" />
+                                    <ArrowRight className="size-4 group-hover:translate-x-1 transition-transform" />
                                 </>
                             )}
                         </button>
                     </form>
 
-                    <div className="pt-10 mt-10 border-t border-slate-200 dark:border-slate-800 text-center space-y-4">
-                        <div className="flex items-center justify-center gap-2 text-slate-500 dark:text-slate-400 text-xs font-bold uppercase tracking-widest">
-                            <ShieldCheck size={16} className="text-emerald-500" />
+                    <div className="pt-4 border-t border-border/60 flex items-center justify-between text-[11px] text-muted-foreground">
+                        <span className="flex items-center gap-1.5 font-semibold">
+                            <ShieldCheck className="size-3.5 text-emerald-500 shrink-0" />
                             End-to-End Encrypted
-                        </div>
+                        </span>
+                        <span className="font-mono">&copy; 2026 Antigravity</span>
                     </div>
-                </div>
-
-                <div className="absolute bottom-6 text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-[0.2em] pointer-events-none">
-                    &copy; Antigravity Accounting 2026
                 </div>
             </div>
         </div>

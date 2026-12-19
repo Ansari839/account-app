@@ -3,7 +3,6 @@
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import {
-    LayoutDashboard,
     ArrowRight,
     LogOut,
     Star,
@@ -13,14 +12,18 @@ import {
     Crown,
     ShieldCheck,
     User,
-    Loader2
+    Loader2,
+    Sun,
+    Moon
 } from 'lucide-react';
 import { useCompany, CompanyInfo } from '@/context/CompanyContext';
+import { useTheme } from '@/context/ThemeContext';
 import { cn } from '@/lib/utils';
 
 export default function SelectCompanyPage() {
     const router = useRouter();
     const { companies, setCompanies, switchCompany, activeCompany, permissionsLoaded } = useCompany();
+    const { theme, toggleTheme } = useTheme();
     const [hoveredId, setHoveredId] = useState<string | null>(null);
     const [isLoading, setIsLoading] = useState(true);
     const [stats, setStats] = useState<Record<string, { sales: number; users: number }>>({});
@@ -121,146 +124,172 @@ export default function SelectCompanyPage() {
     };
 
     return (
-        <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex items-center justify-center p-4 relative overflow-hidden font-sans transition-colors duration-500">
-            {/* Background Aesthetic Orbs */}
-            <div className="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none">
-                <div className="absolute top-[-15%] right-[-10%] w-[60%] h-[60%] bg-indigo-500/20 dark:bg-indigo-500/10 rounded-full blur-[150px] animate-pulse"></div>
-                <div className="absolute bottom-[-15%] left-[-10%] w-[60%] h-[60%] bg-fuchsia-500/20 dark:bg-fuchsia-500/10 rounded-full blur-[150px] animate-pulse delay-1000"></div>
+        <div className="min-h-screen bg-background text-foreground flex flex-col items-center justify-center p-4 sm:p-6 relative overflow-hidden font-sans transition-colors duration-300">
+            {/* Subtle Theme Glow */}
+            <div className="absolute -top-32 -right-32 w-96 h-96 bg-primary/10 rounded-full blur-3xl pointer-events-none" />
+            <div className="absolute -bottom-32 -left-32 w-96 h-96 bg-primary/10 rounded-full blur-3xl pointer-events-none" />
+
+            {/* Top-Right Theme Toggle */}
+            <div className="w-full max-w-2xl flex justify-end mb-4 sm:mb-0 sm:fixed sm:top-6 sm:right-6 z-20">
+                <button
+                    type="button"
+                    onClick={toggleTheme}
+                    className="size-10 rounded-xl border border-border bg-card hover:bg-muted/40 text-muted-foreground hover:text-primary flex items-center justify-center transition-all cursor-pointer active:scale-95 shadow-sm"
+                    title={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}
+                    aria-label="Toggle Light/Dark theme"
+                >
+                    {theme === 'light' ? <Moon className="size-4" /> : <Sun className="size-4" />}
+                </button>
             </div>
 
-            <div className="w-full max-w-2xl relative z-10 animate-in fade-in slide-in-from-bottom-6 duration-700">
+            <div className="w-full max-w-2xl relative z-10 space-y-8">
                 {/* Header */}
-                <div className="text-center mb-10 space-y-3">
-                    <div className="w-16 h-16 bg-gradient-to-br from-indigo-500 to-violet-600 rounded-[2rem] mx-auto flex items-center justify-center shadow-2xl shadow-indigo-500/30 mb-6 rotate-12 hover:rotate-0 hover:scale-105 transition-all duration-500">
-                        <span className="text-2xl font-black text-white">A</span>
+                <div className="text-center space-y-2.5">
+                    <div className="size-14 rounded-2xl bg-primary text-primary-foreground mx-auto flex items-center justify-center shadow-lg shadow-primary/25 font-black text-2xl mb-4">
+                        A
                     </div>
-                    <h1 className="text-3xl font-black text-slate-900 dark:text-white tracking-tight">Select Company</h1>
-                    <p className="text-slate-500 dark:text-slate-400 font-medium text-sm">Choose a workspace to continue to your dashboard</p>
+                    <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.12em] text-primary">
+                        Workspace Selection
+                    </span>
+                    <h1 className="text-2xl sm:text-3xl font-extrabold text-foreground tracking-tight">
+                        Select Company
+                    </h1>
+                    <p className="text-xs sm:text-sm text-muted-foreground">
+                        Choose a workspace to continue to your dashboard
+                    </p>
                 </div>
 
-                {/* Company Cards Grid */}
+                {/* Company Cards */}
                 <div className="grid gap-4">
                     {companies.map((company) => {
                         const role = getRoleConfig(company.role);
                         const RoleIcon = role.icon;
+                        const isHovered = hoveredId === company.id;
 
                         return (
                             <button
                                 key={company.id}
+                                type="button"
                                 onClick={() => handleSelectCompany(company)}
                                 onMouseEnter={() => setHoveredId(company.id)}
                                 onMouseLeave={() => setHoveredId(null)}
                                 className={cn(
-                                    "w-full text-left p-6 rounded-3xl border-2 transition-all duration-300 group relative overflow-hidden",
-                                    hoveredId === company.id
-                                        ? 'bg-white dark:bg-slate-800 border-indigo-500 shadow-xl shadow-indigo-500/20 -translate-y-1 scale-[1.01]'
-                                        : 'bg-white/70 dark:bg-slate-900/70 border-transparent hover:border-slate-300 dark:hover:border-slate-700 shadow-lg shadow-slate-200/50 dark:shadow-none backdrop-blur-md'
+                                    "w-full text-left p-4 sm:p-6 rounded-2xl border transition-all duration-300 group relative overflow-hidden cursor-pointer",
+                                    "bg-gradient-to-br from-card via-primary/[0.03] to-primary/[0.10]",
+                                    isHovered
+                                        ? "border-primary shadow-lg shadow-primary/10 -translate-y-0.5"
+                                        : "border-primary/20 shadow-sm hover:border-primary/50"
                                 )}
                             >
-                                <div className="flex items-center gap-5 relative z-10">
+                                <div className="flex items-start sm:items-center gap-4 sm:gap-5 relative z-10">
                                     {/* Company Icon */}
                                     <div className={cn(
-                                        "w-16 h-16 rounded-2xl border flex items-center justify-center shadow-sm flex-shrink-0 transition-all duration-500 group-hover:scale-110 group-hover:rotate-3",
-                                        hoveredId === company.id 
-                                            ? "bg-gradient-to-br from-indigo-500 to-violet-600 text-white border-indigo-400/50"
-                                            : "bg-slate-100 dark:bg-slate-800/50 text-slate-500 dark:text-slate-400 border-slate-200 dark:border-slate-700/50"
+                                        "size-12 sm:size-14 rounded-xl border flex items-center justify-center shrink-0 transition-all duration-300 group-hover:scale-110 group-hover:rotate-3",
+                                        isHovered
+                                            ? "bg-primary text-primary-foreground border-primary shadow-md shadow-primary/25"
+                                            : "bg-primary/10 text-primary border-primary/20"
                                     )}>
                                         {company.logo ? (
-                                            <img src={company.logo} alt="" className="w-10 h-10 rounded-lg object-cover" />
+                                            <img src={company.logo} alt={company.name} className="size-9 rounded-lg object-cover" />
                                         ) : (
-                                            <Building2 size={24} />
+                                            <Building2 className="size-6" />
                                         )}
                                     </div>
 
                                     {/* Company Info */}
                                     <div className="flex-1 min-w-0">
-                                        <div className="flex items-center gap-2">
-                                            <h3 className="text-lg font-bold text-slate-900 dark:text-white truncate transition-colors">
+                                        <div className="flex items-center gap-2 flex-wrap">
+                                            <h3 className="text-base sm:text-lg font-bold text-foreground truncate">
                                                 {company.name}
                                             </h3>
                                             {company.isDefault && (
-                                                <Star size={14} className="fill-amber-400 text-amber-400 drop-shadow-sm" />
+                                                <Star className="size-3.5 fill-amber-400 text-amber-400 shrink-0" />
                                             )}
+                                            <span className={cn(
+                                                "inline-flex sm:hidden items-center gap-1 px-2 py-0.5 rounded-full border text-[10px] font-bold uppercase tracking-wider",
+                                                role.bg,
+                                                role.color,
+                                                "border-current/20"
+                                            )}>
+                                                <RoleIcon className="size-3" />
+                                                {role.label}
+                                            </span>
                                         </div>
                                         {company.email && (
-                                            <p className="text-xs text-slate-500 dark:text-slate-400 truncate font-medium">{company.email}</p>
+                                            <p className="text-xs text-muted-foreground truncate mt-0.5">{company.email}</p>
                                         )}
 
                                         {/* Quick Stats */}
-                                        <div className="flex gap-5 mt-4">
+                                        <div className="flex flex-wrap gap-4 sm:gap-6 mt-3">
                                             <div className="flex items-center gap-2">
-                                                <div className="p-1.5 rounded-lg bg-emerald-500/10 text-emerald-500">
-                                                    <TrendingUp size={14} />
+                                                <div className="size-7 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                                                    <TrendingUp className="size-3.5" />
                                                 </div>
-                                                <div className="flex flex-col">
-                                                    <span className="text-[9px] uppercase font-bold text-slate-400 tracking-wider">Sales</span>
-                                                    <span className="text-xs font-black text-slate-700 dark:text-slate-300">
+                                                <div>
+                                                    <div className="text-[10px] uppercase font-bold text-muted-foreground tracking-wider">Sales</div>
+                                                    <div className="text-xs font-mono font-bold tabular-nums text-foreground">
                                                         {stats[company.id]?.sales ? `$${(stats[company.id].sales / 1000).toFixed(1)}k` : '$12.5k'}
-                                                    </span>
+                                                    </div>
                                                 </div>
                                             </div>
                                             <div className="flex items-center gap-2">
-                                                <div className="p-1.5 rounded-lg bg-indigo-500/10 text-indigo-500">
-                                                    <Users size={14} />
+                                                <div className="size-7 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0">
+                                                    <Users className="size-3.5" />
                                                 </div>
-                                                <div className="flex flex-col">
-                                                    <span className="text-[9px] uppercase font-bold text-slate-400 tracking-wider">Team</span>
-                                                    <span className="text-xs font-black text-slate-700 dark:text-slate-300">
-                                                        {stats[company.id]?.users || '5'}
-                                                    </span>
+                                                <div>
+                                                    <div className="text-[10px] uppercase font-bold text-muted-foreground tracking-wider">Team</div>
+                                                    <div className="text-xs font-mono font-bold tabular-nums text-foreground">
+                                                        {stats[company.id]?.users || '4'}
+                                                    </div>
                                                 </div>
                                             </div>
                                         </div>
                                     </div>
 
                                     {/* Role Badge + Arrow */}
-                                    <div className="flex items-center gap-4 flex-shrink-0">
+                                    <div className="flex items-center gap-3 shrink-0 self-center">
                                         <div className={cn(
-                                            "hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-[10px] font-bold uppercase tracking-widest transition-all",
+                                            "hidden sm:flex items-center gap-1.5 px-3 py-1 rounded-full border text-[10px] font-bold uppercase tracking-wider",
                                             role.bg,
                                             role.color,
                                             "border-current/20"
                                         )}>
-                                            <RoleIcon size={12} />
+                                            <RoleIcon className="size-3" />
                                             {role.label}
                                         </div>
                                         <div className={cn(
-                                            "w-10 h-10 rounded-full border flex items-center justify-center transition-all duration-500 group-hover:translate-x-1",
-                                            hoveredId === company.id 
-                                                ? "bg-gradient-to-r from-indigo-500 to-indigo-600 text-white border-indigo-400"
-                                                : "bg-transparent text-slate-400 border-slate-200 dark:border-slate-700/50"
+                                            "size-9 sm:size-10 rounded-xl border flex items-center justify-center transition-all duration-300 group-hover:translate-x-1",
+                                            isHovered
+                                                ? "bg-primary text-primary-foreground border-primary"
+                                                : "bg-card text-muted-foreground border-border"
                                         )}>
-                                            <ArrowRight size={20} />
+                                            <ArrowRight className="size-4" />
                                         </div>
                                     </div>
                                 </div>
-
-                                {hoveredId === company.id && (
-                                    <div className="absolute top-0 right-0 w-32 h-32 bg-indigo-500/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2"></div>
-                                )}
                             </button>
                         );
                     })}
                 </div>
 
                 {/* Logout Link */}
-                <div className="text-center mt-10">
+                <div className="text-center pt-2">
                     <button
+                        type="button"
                         onClick={() => {
                             localStorage.clear();
                             router.push('/auth/login');
                         }}
-                        className="group flex items-center gap-2 mx-auto text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white text-xs font-bold uppercase tracking-widest transition-all"
+                        className="group inline-flex items-center gap-2 px-4 py-2 rounded-xl text-muted-foreground hover:text-foreground hover:bg-muted/40 text-xs font-bold uppercase tracking-wider transition-all cursor-pointer"
                     >
-                        <LogOut size={16} className="group-hover:-translate-x-1 transition-transform" />
+                        <LogOut className="size-4 group-hover:-translate-x-0.5 transition-transform" />
                         Sign out and switch account
                     </button>
                 </div>
-            </div>
 
-            {/* Subtle Footer branding */}
-            <div className="absolute bottom-6 left-1/2 -translate-x-1/2 text-[10px] font-bold text-slate-500/30 dark:text-slate-400/30 uppercase tracking-[0.3em] pointer-events-none">
-                &copy; Antigravity Accounting 2026
+                <div className="text-center text-[10px] font-mono text-muted-foreground/60 uppercase tracking-[0.2em]">
+                    &copy; Antigravity Accounting 2026
+                </div>
             </div>
         </div>
     );
