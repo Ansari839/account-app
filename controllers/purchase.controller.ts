@@ -2134,8 +2134,10 @@ export class PurchaseController {
                 hasDiscount, 
                 discountAmount, 
                 discountType, 
-                foreignTotal 
+                foreignTotal,
+                status
             } = body;
+            const isDraft = status === 'DRAFT';
 
             const result = await prisma.$transaction(async (tx) => {
                 // Generate Invoice Number
@@ -2357,6 +2359,7 @@ export class PurchaseController {
                         discountAmount: discount,
                         discountType: discountType || null,
                         isImport: true,
+                        status: isDraft ? 'DRAFT' : 'POSTED',
                         exchangeRate: docRate,
                         docExchangeRate: docRate,
                         customsExchangeRate: customsRate,
@@ -2407,6 +2410,10 @@ export class PurchaseController {
                     },
                     include: { items: true, taxes: true }
                 });
+
+                if (isDraft) {
+                    return invoice;
+                }
 
                 // Update Stock Ledger
                 let finalWarehouseId = (warehouseId && typeof warehouseId === 'string' && warehouseId.trim() !== '') ? warehouseId : null;
@@ -2703,8 +2710,10 @@ export class PurchaseController {
                 hasDiscount, 
                 discountAmount, 
                 discountType,
-                foreignTotal
+                foreignTotal,
+                status
             } = body;
+            const isDraft = status === 'DRAFT';
 
             const result = await prisma.$transaction(async (tx) => {
                 // 1. Delete previous stock ledger entries for this invoice
@@ -2888,6 +2897,8 @@ export class PurchaseController {
                     data: {
                         supplierId: supplier ? supplier.id : existing.supplierId,
                         warehouseId: (warehouseId && warehouseId.trim() !== '') ? warehouseId : null,
+                        status: isDraft ? 'DRAFT' : 'POSTED',
+                        ...(isDraft ? { journalEntryId: null } : {}),
                         date: new Date(date),
                         dueDate: (dueDate && dueDate.trim() !== '') ? new Date(dueDate) : null,
                         totalAmount: grandTotalPKR,
@@ -2944,6 +2955,13 @@ export class PurchaseController {
                     },
                     include: { items: true, taxes: true }
                 });
+
+                if (isDraft) {
+                    if (existing.journalEntryId) {
+                        await tx.journalEntry.delete({ where: { id: existing.journalEntryId } }).catch(() => {});
+                    }
+                    return updatedInvoice;
+                }
 
                 // Re-create Stock Ledger
                 let finalWarehouseId = (warehouseId && typeof warehouseId === 'string' && warehouseId.trim() !== '') ? warehouseId : null;

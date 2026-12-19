@@ -309,6 +309,11 @@ export default function PurchaseInvoicesPage() {
                         <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-black uppercase tracking-wider bg-sky-500/10 text-sky-600 dark:text-sky-400 border border-sky-500/20">
                             IMPORT
                         </span>
+                        {row.status === 'DRAFT' && (
+                            <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-black uppercase tracking-wider bg-amber-500/20 text-amber-600 dark:text-amber-300 border border-amber-500/40">
+                                DRAFT / INCOMPLETE
+                            </span>
+                        )}
                         {hasEFS && (
                             <span className="inline-flex items-center px-1.5 py-0.5 rounded-md text-[9px] font-black uppercase tracking-tighter bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30">
                                 EFS

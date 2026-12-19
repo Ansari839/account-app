@@ -54,7 +54,7 @@ export async function GET(req: NextRequest) {
             }),
             prisma.purchaseInvoiceItem.findMany({
                 where: {
-                    PurchaseInvoice: { companyId },
+                    PurchaseInvoice: { companyId, status: { not: 'DRAFT' } },
                     Product: { isService: true }
                 },
                 include: {
@@ -93,7 +93,7 @@ export async function GET(req: NextRequest) {
             }),
             prisma.purchaseInvoiceItem.findMany({
                 where: {
-                    PurchaseInvoice: { companyId },
+                    PurchaseInvoice: { companyId, status: { not: 'DRAFT' } },
                     Product: { isManufactured: false }
                 },
                 include: {

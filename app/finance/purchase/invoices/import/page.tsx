@@ -36,7 +36,11 @@ function ImportInvoiceForm() {
     const editId = searchParams.get('id');
     const { showNotification } = useNotifications();
 
+    const [activeEditId, setActiveEditId] = useState<string | null>(editId);
+    const [invoiceStatus, setInvoiceStatus] = useState<'DRAFT' | 'POSTED'>('DRAFT');
     const [isSubmitting, setIsSubmitting] = useState(false);
+    const [isSavingDraft, setIsSavingDraft] = useState(false);
+    const [lastSavedAt, setLastSavedAt] = useState<string | null>(null);
     const [isLoadingInvoice, setIsLoadingInvoice] = useState(false);
     
     // Master Data
@@ -215,7 +219,19 @@ function ImportInvoiceForm() {
 
             // If editId is present, fetch and populate the invoice details
             if (editId) {
+                setActiveEditId(editId);
                 await loadInvoiceForEdit(editId, accs);
+            } else {
+                try {
+                    const savedLocal = localStorage.getItem('import_invoice_draft');
+                    if (savedLocal) {
+                        const parsed = JSON.parse(savedLocal);
+                        if (parsed?.formData) setFormData(parsed.formData);
+                        if (Array.isArray(parsed?.otherExpenses)) setOtherExpenses(parsed.otherExpenses);
+                        if (parsed?.lastSavedAt) setLastSavedAt(parsed.lastSavedAt);
+                        showNotification('info', 'Restored unsaved local import draft.');
+                    }
+                } catch {}
             }
         } catch (error) {
             console.error("Error fetching dropdowns:", error);
@@ -232,6 +248,7 @@ function ImportInvoiceForm() {
                 return;
             }
             const inv = json.data;
+            setInvoiceStatus(inv.status === 'DRAFT' ? 'DRAFT' : 'POSTED');
 
             const mappedItems = (inv.items || []).map((it: any) => ({
                 id: it.id,
@@ -917,6 +934,147 @@ function ImportInvoiceForm() {
         }));
     };
 
+    const buildImportPayload = (status: 'DRAFT' | 'POSTED', validItems: any[]) => {
+        const summary = calculateSummary();
+        const dutyRates = getDutyRates();
+        const finalTaxes = [...(formData.gdTaxes || [])];
+
+        if (summary.insPKR > 0) {
+            finalTaxes.push({
+                taxName: `Marine Insurance (${insuranceType === 'PERCENT' ? `${insuranceValue}%` : insuranceType === 'FC' ? `$${insuranceValue}` : 'Fixed PKR'})`,
+                rate: insuranceType === 'PERCENT' ? Number(insuranceValue) : 0,
+                baseAmount: summary.totalAssessedPKR > 0 ? summary.totalAssessedPKR : summary.subtotal,
+                taxAmount: summary.insPKR,
+                isCapitalized: isInsuranceCapitalized,
+                accountId: insuranceAccountId || null
+            });
+        }
+
+        if (summary.landPKR > 0) {
+            finalTaxes.push({
+                taxName: `Landing Charges (${landingType === 'PERCENT' ? `${landingValue}%` : landingType === 'FC' ? `$${landingValue}` : 'Fixed PKR'})`,
+                rate: landingType === 'PERCENT' ? Number(landingValue) : 0,
+                baseAmount: summary.totalAssessedPKR > 0 ? (summary.totalAssessedPKR + summary.insPKR) : (summary.subtotal + summary.insPKR),
+                taxAmount: summary.landPKR,
+                isCapitalized: isLandingCapitalized,
+                accountId: landingAccountId || null
+            });
+        }
+
+        otherExpenses.forEach((exp: any) => {
+            const amt = Number(exp.amount) || 0;
+            if (amt > 0) {
+                finalTaxes.push({
+                    taxName: exp.narration ? `${exp.title || 'Other Landed Expense'} (${exp.narration})` : (exp.title || 'Other Landed Expense'),
+                    calculation: 'OTHER_EXPENSE',
+                    rate: 0,
+                    baseAmount: amt,
+                    taxAmount: amt,
+                    isCapitalized: Boolean(exp.isCapitalized),
+                    accountId: exp.accountId || null
+                });
+            }
+        });
+
+        const processedItemsToSubmit = validItems.map((it: any) => {
+            const qty = Number(it.qty || 0);
+            const assessedVal = Math.round(Number(it.assessedValuePKR || 0));
+            const isAuto = it.isAutoDuties !== false;
+
+            const autoCD = it.isEFS ? 0 : Math.round(assessedVal * (dutyRates.cdRate / 100));
+            const autoRD = it.isEFS ? 0 : Math.round(assessedVal * (dutyRates.rdRate / 100));
+            const autoACD = it.isEFS ? 0 : Math.round(assessedVal * (dutyRates.acdRate / 100));
+
+            const cd = it.isEFS ? 0 : (isAuto ? autoCD : (it.cdAmount !== undefined && it.cdAmount !== null && it.cdAmount !== '' ? Number(it.cdAmount) : autoCD));
+            const rd = it.isEFS ? 0 : (isAuto ? autoRD : (it.rdAmount !== undefined && it.rdAmount !== null && it.rdAmount !== '' ? Number(it.rdAmount) : autoRD));
+            const acd = it.isEFS ? 0 : (isAuto ? autoACD : (it.acdAmount !== undefined && it.acdAmount !== null && it.acdAmount !== '' ? Number(it.acdAmount) : autoACD));
+            const itp = qty > 0 ? Number(((assessedVal + cd + rd + acd) / qty).toFixed(4)) : 0;
+
+            return {
+                ...it,
+                assessedValuePKR: assessedVal,
+                cdAmount: cd,
+                rdAmount: rd,
+                acdAmount: acd,
+                itpRate: itp
+            };
+        });
+
+        return {
+            ...formData,
+            status,
+            items: processedItemsToSubmit,
+            gdTaxes: finalTaxes
+        };
+    };
+
+    const handleSaveDraft = async () => {
+        if (isSubmitting || isSavingDraft) return;
+        const nowStr = new Date().toLocaleTimeString();
+
+        if (!formData.supplierId) {
+            try {
+                localStorage.setItem('import_invoice_draft', JSON.stringify({ formData, otherExpenses, lastSavedAt: nowStr }));
+                setLastSavedAt(nowStr);
+                showNotification('info', 'Local draft saved! Select a Supplier to save it in Database as Draft.');
+            } catch {
+                showNotification('error', 'Failed to save local draft.');
+            }
+            return;
+        }
+
+        setIsSavingDraft(true);
+        try {
+            const validItems = formData.items.filter((i: any) => i.productId && Number(i.qty) > 0);
+            const payload = buildImportPayload('DRAFT', validItems);
+            const targetId = activeEditId || editId;
+            const url = targetId ? `/api/finance/purchase/invoices/import?id=${targetId}` : '/api/finance/purchase/invoices/import';
+            const method = targetId ? 'PUT' : 'POST';
+
+            const res = await authenticatedFetch(url, {
+                method,
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(payload),
+            });
+
+            if (res.ok) {
+                const json = await res.json().catch(() => ({}));
+                const savedId = json?.data?.id || targetId;
+                const savedInvNo = json?.data?.invoiceNo || formData.invoiceNo;
+                if (savedId && !targetId) {
+                    setActiveEditId(savedId);
+                    window.history.replaceState(null, '', `/finance/purchase/invoices/import?id=${savedId}`);
+                }
+                if (savedInvNo && savedInvNo !== formData.invoiceNo) {
+                    setFormData((prev: any) => ({ ...prev, invoiceNo: savedInvNo }));
+                }
+                localStorage.removeItem('import_invoice_draft');
+                setInvoiceStatus('DRAFT');
+                setLastSavedAt(nowStr);
+                showNotification('success', `Draft saved (${savedInvNo || 'INCOMPLETE'}) — GL/Stock not posted yet.`);
+            } else {
+                const json = await res.json().catch(() => ({}));
+                showNotification('error', json.error || 'Failed to save draft.');
+            }
+        } catch {
+            showNotification('error', 'Network error while saving draft.');
+        } finally {
+            setIsSavingDraft(false);
+        }
+    };
+
+    // Ctrl+S / Cmd+S shortcut to save draft immediately
+    useEffect(() => {
+        const onKeyDown = (e: KeyboardEvent) => {
+            if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+                e.preventDefault();
+                handleSaveDraft();
+            }
+        };
+        window.addEventListener('keydown', onKeyDown);
+        return () => window.removeEventListener('keydown', onKeyDown);
+    });
+
     const handleSubmit = async () => {
         if (!formData.supplierId) {
             showNotification('error', 'Please select a Supplier / Import Account.');
@@ -931,86 +1089,12 @@ function ImportInvoiceForm() {
 
         setIsSubmitting(true);
         try {
-            const summary = calculateSummary();
-            const dutyRates = getDutyRates();
-            const finalTaxes = [...(formData.gdTaxes || [])];
-
-            // Append Insurance to gdTaxes if amount > 0
-            if (summary.insPKR > 0) {
-                finalTaxes.push({
-                    taxName: `Marine Insurance (${insuranceType === 'PERCENT' ? `${insuranceValue}%` : insuranceType === 'FC' ? `$${insuranceValue}` : 'Fixed PKR'})`,
-                    rate: insuranceType === 'PERCENT' ? Number(insuranceValue) : 0,
-                    baseAmount: summary.totalAssessedPKR > 0 ? summary.totalAssessedPKR : summary.subtotal,
-                    taxAmount: summary.insPKR,
-                    isCapitalized: isInsuranceCapitalized,
-                    accountId: insuranceAccountId || null
-                });
-            }
-
-            // Append Landing Charges to gdTaxes if amount > 0
-            if (summary.landPKR > 0) {
-                finalTaxes.push({
-                    taxName: `Landing Charges (${landingType === 'PERCENT' ? `${landingValue}%` : landingType === 'FC' ? `$${landingValue}` : 'Fixed PKR'})`,
-                    rate: landingType === 'PERCENT' ? Number(landingValue) : 0,
-                    baseAmount: summary.totalAssessedPKR > 0 ? (summary.totalAssessedPKR + summary.insPKR) : (summary.subtotal + summary.insPKR),
-                    taxAmount: summary.landPKR,
-                    isCapitalized: isLandingCapitalized,
-                    accountId: landingAccountId || null
-                });
-            }
-
-            // Append Other Landed Expenses to gdTaxes
-            otherExpenses.forEach((exp: any) => {
-                const amt = Number(exp.amount) || 0;
-                if (amt > 0) {
-                    finalTaxes.push({
-                        taxName: exp.narration ? `${exp.title || 'Other Landed Expense'} (${exp.narration})` : (exp.title || 'Other Landed Expense'),
-                        calculation: 'OTHER_EXPENSE',
-                        rate: 0,
-                        baseAmount: amt,
-                        taxAmount: amt,
-                        isCapitalized: Boolean(exp.isCapitalized),
-                        accountId: exp.accountId || null
-                    });
-                }
-            });
-
-            // Map valid items with calculated duties and ITP rate
-            const processedItemsToSubmit = validItems.map((it: any) => {
-                const qty = Number(it.qty || 0);
-                const assessedVal = Math.round(Number(it.assessedValuePKR || 0));
-                const isAuto = it.isAutoDuties !== false;
-
-                const autoCD = it.isEFS ? 0 : Math.round(assessedVal * (dutyRates.cdRate / 100));
-                const autoRD = it.isEFS ? 0 : Math.round(assessedVal * (dutyRates.rdRate / 100));
-                const autoACD = it.isEFS ? 0 : Math.round(assessedVal * (dutyRates.acdRate / 100));
-
-                const cd = it.isEFS ? 0 : (isAuto ? autoCD : (it.cdAmount !== undefined && it.cdAmount !== null && it.cdAmount !== '' ? Number(it.cdAmount) : autoCD));
-                const rd = it.isEFS ? 0 : (isAuto ? autoRD : (it.rdAmount !== undefined && it.rdAmount !== null && it.rdAmount !== '' ? Number(it.rdAmount) : autoRD));
-                const acd = it.isEFS ? 0 : (isAuto ? autoACD : (it.acdAmount !== undefined && it.acdAmount !== null && it.acdAmount !== '' ? Number(it.acdAmount) : autoACD));
-                // ITP Rate = (Assessed Value + RD + CD + ACD) / qty
-                const itp = qty > 0 ? Number(((assessedVal + cd + rd + acd) / qty).toFixed(4)) : 0;
-
-                return {
-                    ...it,
-                    assessedValuePKR: assessedVal,
-                    cdAmount: cd,
-                    rdAmount: rd,
-                    acdAmount: acd,
-                    itpRate: itp
-                };
-            });
-
-            const payload = {
-                ...formData,
-                items: processedItemsToSubmit,
-                gdTaxes: finalTaxes
-            };
-
-            const url = editId 
-                ? `/api/finance/purchase/invoices/import?id=${editId}`
+            const payload = buildImportPayload('POSTED', validItems);
+            const targetId = activeEditId || editId;
+            const url = targetId 
+                ? `/api/finance/purchase/invoices/import?id=${targetId}`
                 : '/api/finance/purchase/invoices/import';
-            const method = editId ? 'PUT' : 'POST';
+            const method = targetId ? 'PUT' : 'POST';
 
             const res = await authenticatedFetch(url, {
                 method,
@@ -1020,14 +1104,16 @@ function ImportInvoiceForm() {
 
             if (res.ok) {
                 const json = await res.json().catch(() => ({}));
-                showNotification('success', editId ? 'Import Invoice updated and Journal Entry re-posted successfully!' : 'Import Invoice created and Journal Entry posted successfully!');
+                localStorage.removeItem('import_invoice_draft');
+                setInvoiceStatus('POSTED');
+                showNotification('success', targetId ? 'Import Invoice updated and Journal Entry posted successfully!' : 'Import Invoice created and Journal Entry posted successfully!');
                 setPostedInvoice({
-                    id: json?.data?.id || editId || "",
+                    id: json?.data?.id || targetId || "",
                     invoiceNo: json?.data?.invoiceNo || formData.invoiceNo || ""
                 });
             } else {
                 const json = await res.json();
-                showNotification('error', json.error || (editId ? 'Failed to update import invoice.' : 'Failed to create import invoice.'));
+                showNotification('error', json.error || (targetId ? 'Failed to update import invoice.' : 'Failed to create import invoice.'));
             }
         } catch (error) {
             showNotification('error', 'Network error while saving import invoice.');
@@ -1097,10 +1183,23 @@ function ImportInvoiceForm() {
                         {/* Title Header */}
                         <div className="lg:col-span-3 space-y-4">
                             <div>
-                                <div className="flex items-center gap-2 mb-2">
+                                <div className="flex items-center gap-2 mb-2 flex-wrap">
                                     <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-black uppercase tracking-wider bg-sky-500/20 text-sky-400 border border-sky-500/30">
-                                        ● {editId ? 'Edit Import Bill' : 'Direct Import Bill'}
+                                        ● {(activeEditId || editId) ? 'Edit Import Bill' : 'Direct Import Bill'}
                                     </span>
+                                    <span className={cn(
+                                        "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-black uppercase tracking-wider border",
+                                        invoiceStatus === 'DRAFT'
+                                            ? "bg-amber-500/20 text-amber-300 border-amber-500/40"
+                                            : "bg-emerald-500/20 text-emerald-300 border-emerald-500/40"
+                                    )}>
+                                        {invoiceStatus === 'DRAFT' ? 'DRAFT / INCOMPLETE' : 'POSTED'}
+                                    </span>
+                                    {lastSavedAt && (
+                                        <span className="text-[11px] text-slate-400 font-mono">
+                                            Saved {lastSavedAt}
+                                        </span>
+                                    )}
                                 </div>
                                 <h1 className="text-3xl font-black text-white tracking-tight">
                                     {editId ? `Edit Import Bill (${formData.invoiceNo || 'IMP'})` : 'New Import Bill'}
@@ -2061,23 +2160,35 @@ function ImportInvoiceForm() {
                             </div>
                         </div>
 
-                        <div className="flex gap-3 w-full md:w-auto shrink-0">
+                        <div className="flex flex-wrap gap-3 w-full md:w-auto shrink-0">
                             <button 
                                 onClick={() => router.back()}
-                                className="flex-1 md:flex-none px-6 py-3.5 rounded-2xl font-black text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors uppercase tracking-widest text-xs"
+                                className="flex-1 md:flex-none px-5 py-3.5 rounded-2xl font-black text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors uppercase tracking-widest text-xs"
                             >
                                 Cancel
                             </button>
                             <button 
+                                type="button"
+                                onClick={handleSaveDraft}
+                                disabled={isSavingDraft || isSubmitting}
+                                className={cn(
+                                    "flex-1 md:flex-none px-6 py-3.5 rounded-2xl font-black text-amber-700 dark:text-amber-300 bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 transition-all uppercase tracking-widest text-xs flex items-center justify-center gap-2",
+                                    (isSavingDraft || isSubmitting) && "opacity-70 cursor-not-allowed"
+                                )}
+                            >
+                                <FileText size={16} />
+                                {isSavingDraft ? 'Saving Draft...' : 'Save Draft (Ctrl+S)'}
+                            </button>
+                            <button 
                                 onClick={handleSubmit}
-                                disabled={isSubmitting || formData.items.length === 0}
+                                disabled={isSubmitting || isSavingDraft || formData.items.length === 0}
                                 className={cn(
                                     "flex-1 md:flex-none px-8 py-3.5 rounded-2xl font-black text-white bg-gradient-to-r from-indigo-500 to-violet-600 hover:from-indigo-600 hover:to-violet-700 shadow-xl shadow-indigo-500/20 transition-all uppercase tracking-widest text-xs flex items-center justify-center gap-2",
-                                    (isSubmitting || formData.items.length === 0) && "opacity-70 cursor-not-allowed"
+                                    (isSubmitting || isSavingDraft || formData.items.length === 0) && "opacity-70 cursor-not-allowed"
                                 )}
                             >
                                 <Save size={16} />
-                                {isSubmitting ? 'Saving...' : (editId ? 'Update Bill' : 'Create Bill')}
+                                {isSubmitting ? 'Posting...' : (invoiceStatus === 'DRAFT' ? 'Complete & Post Bill' : ((activeEditId || editId) ? 'Update & Post Bill' : 'Create & Post Bill'))}
                             </button>
                         </div>
                     </div>
