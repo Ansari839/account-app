@@ -163,39 +163,37 @@ export default function TradingAccountPage() {
             <div className="w-full max-w-[98%] 2xl:max-w-[1700px] mx-auto px-2 sm:px-4 space-y-8 animate-in fade-in duration-700 pb-32">
                 
                 {/* SCREEN ONLY HEADER */}
-                <div className="print:hidden bg-slate-950 rounded-[2rem] p-8 shadow-2xl relative overflow-hidden border border-slate-800 flex flex-col lg:flex-row justify-between lg:items-center gap-6">
-                    <div className="absolute top-0 right-0 w-96 h-96 bg-indigo-500/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2 pointer-events-none"></div>
-                    
-                    <div className="relative z-10">
-                        <div className="flex items-center gap-2 text-xs font-bold text-indigo-400 uppercase tracking-widest mb-3">
-                            <button onClick={() => router.push('/finance/reports')} className="hover:text-indigo-300 transition-colors flex items-center gap-1">
+                <div className="print:hidden bg-gradient-to-br from-card via-primary/[0.04] to-primary/[0.10] rounded-2xl p-5 sm:p-8 shadow-sm relative overflow-hidden border border-primary/20 flex flex-col lg:flex-row justify-between lg:items-center gap-6">
+                    <div>
+                        <div className="flex items-center gap-2 text-xs font-bold text-primary uppercase tracking-wider mb-2">
+                            <button onClick={() => router.push('/finance/reports')} className="hover:text-primary/80 transition-colors flex items-center gap-1 cursor-pointer">
                                 <ArrowLeft size={14}/> Reports Hub
                             </button>
                             <span className="opacity-50">/</span>
-                            <span className="text-white">TRADING ACCOUNT</span>
+                            <span className="text-foreground">TRADING ACCOUNT</span>
                         </div>
-                        <h1 className="text-4xl font-black text-white tracking-tight">Trading Account</h1>
-                        <p className="text-slate-400 font-medium mt-1">Calculate your gross profit or loss accurately.</p>
+                        <h1 className="text-2xl sm:text-4xl font-extrabold text-foreground tracking-tight">Trading Account</h1>
+                        <p className="text-muted-foreground text-xs sm:text-sm mt-1">Calculate your gross profit or loss accurately.</p>
                     </div>
 
-                    <div className="relative z-10 flex flex-wrap gap-3">
+                    <div className="flex flex-wrap gap-2.5 sm:gap-3">
                         <button
                             onClick={fetchData}
-                            className="flex items-center gap-2 px-6 py-3 bg-slate-800/50 border border-slate-700 rounded-xl text-sm font-bold text-white hover:bg-slate-700 transition-all shadow-sm"
+                            className="flex items-center gap-2 px-4 py-2.5 bg-card border border-border rounded-xl text-sm font-semibold text-foreground hover:bg-muted transition-all shadow-sm cursor-pointer"
                         >
                             <RefreshCw size={16} className={loading ? "animate-spin" : ""} /> Refresh Data
                         </button>
                         <button
                             type="button"
                             onClick={() => setIsPrintPreviewOpen(true)}
-                            className="flex items-center gap-2 px-6 py-3 bg-slate-800/80 hover:bg-slate-700 border border-indigo-500/40 text-indigo-300 font-bold rounded-xl shadow-lg transition-all"
+                            className="flex items-center gap-2 px-4 py-2.5 bg-primary/10 hover:bg-primary/15 border border-primary/25 text-primary font-semibold text-sm rounded-xl transition-all cursor-pointer"
                         >
                             <Eye size={16} /> A4 Print Preview
                         </button>
                         <button
                             type="button"
                             onClick={() => window.print()}
-                            className="flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-indigo-500 to-indigo-600 text-white font-black rounded-xl shadow-lg shadow-indigo-500/20 hover:scale-105 transition-transform"
+                            className="flex items-center gap-2 px-5 py-2.5 bg-primary hover:bg-primary/90 text-primary-foreground font-semibold text-sm rounded-xl shadow-sm transition-all cursor-pointer"
                         >
                             <Printer size={16} /> Print / PDF (A4)
                         </button>
@@ -203,32 +201,32 @@ export default function TradingAccountPage() {
                 </div>
 
                 {/* Date Selection - SCREEN ONLY */}
-                <div className="print:hidden p-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl flex flex-col md:flex-row gap-4 md:items-end shadow-sm">
+                <div className="print:hidden p-5 bg-card border border-border rounded-2xl flex flex-col md:flex-row gap-4 md:items-end shadow-sm">
                     <div className="flex-1">
-                        <p className="text-xs font-black text-slate-400 uppercase tracking-widest mb-2 flex items-center gap-2">
-                            <Calendar size={14}/> Start Date
+                        <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-2 flex items-center gap-2">
+                            <Calendar size={14} className="text-primary"/> Start Date
                         </p>
                         <input
                             type="date"
                             value={dateRange.startDate}
                             onChange={(e) => setDateRange({ ...dateRange, startDate: e.target.value })}
-                            className="w-full p-3 bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-700 rounded-xl font-mono text-sm outline-none focus:ring-2 focus:ring-indigo-500 font-bold text-slate-700 dark:text-slate-300"
+                            className="w-full h-11 px-3 bg-background border border-border rounded-xl font-mono text-sm outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary font-semibold text-foreground"
                         />
                     </div>
                     <div className="flex-1">
-                        <p className="text-xs font-black text-slate-400 uppercase tracking-widest mb-2 flex items-center gap-2">
-                            <Calendar size={14}/> End Date
+                        <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-2 flex items-center gap-2">
+                            <Calendar size={14} className="text-primary"/> End Date
                         </p>
                         <input
                             type="date"
                             value={dateRange.endDate}
                             onChange={(e) => setDateRange({ ...dateRange, endDate: e.target.value })}
-                            className="w-full p-3 bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-700 rounded-xl font-mono text-sm outline-none focus:ring-2 focus:ring-indigo-500 font-bold text-slate-700 dark:text-slate-300"
+                            className="w-full h-11 px-3 bg-background border border-border rounded-xl font-mono text-sm outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary font-semibold text-foreground"
                         />
                     </div>
                     <button 
                         onClick={fetchData} 
-                        className="px-8 py-3 bg-indigo-50 dark:bg-indigo-900/20 text-indigo-600 dark:text-indigo-400 font-black rounded-xl hover:bg-indigo-100 dark:hover:bg-indigo-900/40 transition-colors border border-indigo-200 dark:border-indigo-800 whitespace-nowrap h-[46px]"
+                        className="px-6 py-2.5 bg-primary/10 text-primary font-semibold rounded-xl hover:bg-primary/15 transition-colors border border-primary/25 whitespace-nowrap h-11 cursor-pointer"
                     >
                         Apply Filters
                     </button>

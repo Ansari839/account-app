@@ -16,8 +16,8 @@ export async function GET(req: NextRequest) {
 
     try {
         const data = await ReportService.getTaxSummary(companyId, new Date(startDate), new Date(endDate));
-        return NextResponse.json(data);
+        return NextResponse.json({ success: true, data });
     } catch (error: any) {
-        return NextResponse.json({ error: error.message }, { status: 500 });
+        return NextResponse.json({ success: false, error: error.message }, { status: 500 });
     }
 }

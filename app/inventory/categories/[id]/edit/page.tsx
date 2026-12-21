@@ -102,7 +102,7 @@ export default function EditCategoryPage({ params }: { params: { id: string } })
         }
     };
 
-    if (isPageLoading) return <MainLayout><div className="p-8 text-white">Loading...</div></MainLayout>;
+    if (isPageLoading) return <MainLayout><div className="p-8 text-muted-foreground">Loading...</div></MainLayout>;
 
     return (
         <MainLayout>
@@ -111,46 +111,43 @@ export default function EditCategoryPage({ params }: { params: { id: string } })
                 <div className="flex items-center justify-between">
                     <button 
                         onClick={() => router.back()}
-                        className="flex items-center gap-2 text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white transition-colors font-bold text-sm"
+                        className="flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors font-semibold text-sm cursor-pointer"
                     >
                         <ArrowLeft size={16} /> Back to Categories
                     </button>
-                    <div className="flex items-center gap-2 text-sm font-bold text-slate-400">
-                        <Tags size={16} className="text-pink-500" /> Edit Category
+                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/25 text-xs font-semibold text-primary">
+                        <Tags size={14} /> Edit Category
                     </div>
                 </div>
 
-                {/* Premium Dark Header Card */}
-                <div className="bg-slate-950 rounded-[2rem] p-8 shadow-2xl shadow-pink-500/10 relative border border-slate-800">
-                    <div className="absolute inset-0 overflow-hidden rounded-[2rem] pointer-events-none">
-                        <div className="absolute top-0 right-0 w-96 h-96 bg-pink-500/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2"></div>
-                    </div>
-                    
-                    <div className="relative z-10">
-                        <h1 className="text-4xl font-black text-white tracking-tight">Edit Category</h1>
-                        <p className="text-slate-400 font-medium mt-1">Organize your products effectively</p>
+                {/* Form Card */}
+                <div className="bg-gradient-to-br from-card via-primary/[0.03] to-primary/[0.09] rounded-2xl p-6 sm:p-8 shadow-sm relative border border-primary/20">
+                    <div>
+                        <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-primary">Catalog Taxonomy</span>
+                        <h1 className="text-2xl sm:text-3xl font-extrabold text-foreground tracking-tight mt-0.5">Edit Category</h1>
+                        <p className="text-xs sm:text-sm text-muted-foreground mt-1">Organize your products effectively</p>
                         
-                        <div className="mt-8 space-y-6">
+                        <div className="mt-6 space-y-5">
                             <div className="space-y-2">
-                                <label className="flex items-center gap-2 text-xs font-bold text-slate-400 uppercase tracking-widest">
-                                    <Tags size={14} /> Category Name <span className="text-rose-500">*</span>
+                                <label className="flex items-center gap-2 text-xs font-semibold text-foreground uppercase tracking-wider">
+                                    <Tags size={14} className="text-primary" /> Category Name <span className="text-destructive">*</span>
                                 </label>
                                 <input
                                     type="text"
                                     required
                                     placeholder="e.g. Electronics, Clothing..."
-                                    className="w-full p-3 rounded-xl bg-slate-900/50 border border-slate-700 text-white outline-none focus:ring-2 focus:ring-pink-500 font-medium"
+                                    className="w-full h-10 px-3.5 rounded-xl bg-background border border-border text-foreground placeholder:text-muted-foreground outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary text-sm font-medium"
                                     value={formData.name}
                                     onChange={e => setFormData({ ...formData, name: e.target.value })}
                                 />
                             </div>
 
                             <div className="space-y-2">
-                                <label className="flex items-center gap-2 text-xs font-bold text-slate-400 uppercase tracking-widest">
-                                    <FolderTree size={14} /> Parent Category (Optional)
+                                <label className="flex items-center gap-2 text-xs font-semibold text-foreground uppercase tracking-wider">
+                                    <FolderTree size={14} className="text-primary" /> Parent Category (Optional)
                                 </label>
                                 <select
-                                    className="w-full p-3 rounded-xl bg-slate-900/50 border border-slate-700 text-white outline-none focus:ring-2 focus:ring-pink-500 font-medium"
+                                    className="w-full h-10 px-3.5 rounded-xl bg-background border border-border text-foreground outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary text-sm font-medium"
                                     value={formData.parentId}
                                     onChange={e => setFormData({ ...formData, parentId: e.target.value })}
                                 >
@@ -159,29 +156,29 @@ export default function EditCategoryPage({ params }: { params: { id: string } })
                                 </select>
                             </div>
 
-                            <div className="flex items-center gap-3 pt-4 border-t border-slate-800">
+                            <div className="flex items-center gap-3 pt-4 border-t border-border">
                                 <div className="relative flex items-center">
                                     <input
                                         type="checkbox"
                                         id="isService"
-                                        className="w-5 h-5 rounded border-slate-700 bg-slate-900/50 text-pink-500 focus:ring-pink-500/30 transition-colors"
+                                        className="w-4 h-4 rounded border-border accent-primary cursor-pointer"
                                         checked={formData.isService}
                                         onChange={e => setFormData({ ...formData, isService: e.target.checked })}
                                     />
                                 </div>
                                 <div>
-                                    <label htmlFor="isService" className="text-sm font-bold text-white cursor-pointer select-none">
+                                    <label htmlFor="isService" className="text-sm font-semibold text-foreground cursor-pointer select-none">
                                         Is Service Category?
                                     </label>
-                                    <p className="text-xs font-medium text-slate-500">
+                                    <p className="text-xs text-muted-foreground">
                                         Check this if this category is for services (e.g., Weaving, Dyeing) instead of physical items.
                                     </p>
                                 </div>
                             </div>
 
                             {formData.isService && (
-                                <div className="space-y-2 pt-4 border-t border-slate-800 animate-in fade-in slide-in-from-top-2 duration-300">
-                                    <label className="flex items-center gap-2 text-xs font-bold text-slate-400 uppercase tracking-widest">
+                                <div className="space-y-2 pt-4 border-t border-border animate-in fade-in slide-in-from-top-2 duration-300">
+                                    <label className="flex items-center gap-2 text-xs font-semibold text-foreground uppercase tracking-wider">
                                         WIP Clearing Account (Optional)
                                     </label>
                                     <Combobox
@@ -196,10 +193,9 @@ export default function EditCategoryPage({ params }: { params: { id: string } })
                                         onChange={(val) => setFormData({ ...formData, wipAccountId: val })}
                                         placeholder="— Select Current Asset Account —"
                                         searchPlaceholder="Search accounts..."
-                                        forceDark={true}
                                         position="bottom"
                                     />
-                                    <p className="text-xs font-medium text-slate-500 mt-1">
+                                    <p className="text-xs text-muted-foreground mt-1">
                                         When a Purchase Invoice is made for this service, its amount will be debited to this account.
                                     </p>
                                 </div>
@@ -210,12 +206,12 @@ export default function EditCategoryPage({ params }: { params: { id: string } })
             </div>
 
             {/* Sticky Footer */}
-            <div className="fixed bottom-0 left-0 lg:left-64 right-0 p-4 z-40 bg-white/80 dark:bg-slate-950/80 backdrop-blur-xl border-t border-slate-200 dark:border-slate-800 shadow-[0_-10px_40px_rgba(0,0,0,0.05)]">
+            <div className="fixed bottom-0 left-0 lg:left-64 right-0 p-4 z-40 bg-card/95 backdrop-blur-xl border-t border-border shadow-lg">
                 <div className="max-w-3xl mx-auto flex flex-col md:flex-row items-center justify-end gap-4">
                     <div className="flex gap-3 w-full md:w-auto">
                         <button 
                             onClick={() => router.back()}
-                            className="flex-1 md:flex-none px-6 py-4 rounded-2xl font-black text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors uppercase tracking-widest text-sm"
+                            className="flex-1 md:flex-none px-6 py-3 rounded-xl font-semibold text-muted-foreground hover:text-foreground hover:bg-muted transition-colors text-sm cursor-pointer"
                         >
                             Cancel
                         </button>
@@ -223,7 +219,7 @@ export default function EditCategoryPage({ params }: { params: { id: string } })
                             onClick={handleSubmit}
                             disabled={loading || !formData.name.trim()}
                             className={cn(
-                                "flex-1 md:flex-none px-8 py-4 rounded-2xl font-black text-white bg-gradient-to-r from-pink-500 to-rose-600 hover:from-pink-600 hover:to-rose-700 shadow-xl shadow-pink-500/20 transition-all uppercase tracking-widest text-sm flex items-center justify-center gap-2",
+                                "flex-1 md:flex-none px-7 py-3 rounded-xl font-semibold text-primary-foreground bg-primary hover:bg-primary/90 shadow-sm transition-all text-sm flex items-center justify-center gap-2 cursor-pointer",
                                 (loading || !formData.name.trim()) && "opacity-70 cursor-not-allowed"
                             )}
                         >

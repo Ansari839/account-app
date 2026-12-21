@@ -68,23 +68,23 @@ export default function InventorySettings() {
     }
 
     return (
-        <div className="bg-white dark:bg-slate-900 rounded-[2rem] border border-slate-200 dark:border-slate-800 p-8 shadow-sm animate-in fade-in slide-in-from-bottom-4 duration-500">
-            <div className="mb-8 border-b border-slate-200 dark:border-slate-800 pb-6">
-                <h3 className="text-xl font-black text-slate-900 dark:text-white tracking-tight">Purchase & Sales Workflows</h3>
-                <p className="text-sm font-bold text-slate-400 mt-1">Configure mandatory document requirements for inventory transactions</p>
+        <div className="bg-card rounded-2xl border border-border p-8 shadow-sm animate-in fade-in slide-in-from-bottom-4 duration-500">
+            <div className="mb-8 border-b border-border pb-6">
+                <h3 className="text-xl font-black text-foreground tracking-tight">Purchase & Sales Workflows</h3>
+                <p className="text-sm font-bold text-muted-foreground mt-1">Configure mandatory document requirements for inventory transactions</p>
             </div>
 
             <div className="space-y-6">
                 {/* GRN Toggle */}
-                <div className="flex items-start justify-between p-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50 hover:border-indigo-300 dark:hover:border-indigo-800 hover:shadow-lg hover:shadow-indigo-500/5 transition-all group">
+                <div className="flex items-start justify-between p-6 rounded-2xl border border-border bg-muted/25 hover:border-primary/40 hover:shadow-md transition-all group">
                     <div className="flex-1">
                         <div className="flex items-center gap-4 mb-3">
-                            <div className="w-12 h-12 rounded-xl bg-white dark:bg-slate-800 shadow-sm border border-slate-200 dark:border-slate-700 flex items-center justify-center group-hover:scale-110 group-hover:border-indigo-300 transition-all">
-                                <PackageOpen className="w-6 h-6 text-indigo-600 dark:text-indigo-400" />
+                            <div className="w-12 h-12 rounded-xl bg-card shadow-sm border border-border flex items-center justify-center group-hover:scale-110 group-hover:border-primary/40 transition-all">
+                                <PackageOpen className="w-6 h-6 text-primary" />
                             </div>
-                            <p className="font-black text-lg text-slate-900 dark:text-white">Mandatory GRN (Goods Received Note)</p>
+                            <p className="font-black text-lg text-foreground">Mandatory GRN (Goods Received Note)</p>
                         </div>
-                        <p className="text-sm font-medium text-slate-500 ml-13 pl-13">
+                        <p className="text-sm font-medium text-muted-foreground ml-13 pl-13">
                             When enabled, Purchase Invoices can only be created from a GRN.
                             <br />
                             When disabled, you can create Purchase Invoices directly from Purchase Orders.
@@ -98,20 +98,20 @@ export default function InventorySettings() {
                             onChange={(e) => handleToggle('INVENTORY_GRN_MANDATORY', e.target.checked)}
                             disabled={saving}
                         />
-                        <div className="w-12 h-7 bg-slate-200 peer-focus:outline-none rounded-full peer dark:bg-slate-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-6 after:w-6 after:transition-all dark:border-slate-600 peer-checked:bg-indigo-600"></div>
+                        <div className="w-12 h-7 bg-slate-200 peer-focus:outline-none rounded-full peer dark:bg-slate-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-6 after:w-6 after:transition-all dark:border-slate-600 peer-checked:bg-primary"></div>
                     </label>
                 </div>
 
                 {/* DO Toggle */}
-                <div className="flex items-start justify-between p-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50 hover:border-indigo-300 dark:hover:border-indigo-800 hover:shadow-lg hover:shadow-indigo-500/5 transition-all group">
+                <div className="flex items-start justify-between p-6 rounded-2xl border border-border bg-muted/25 hover:border-primary/40 hover:shadow-md transition-all group">
                     <div className="flex-1">
                         <div className="flex items-center gap-4 mb-3">
-                            <div className="w-12 h-12 rounded-xl bg-white dark:bg-slate-800 shadow-sm border border-slate-200 dark:border-slate-700 flex items-center justify-center group-hover:scale-110 group-hover:border-indigo-300 transition-all">
-                                <Truck className="w-6 h-6 text-indigo-600 dark:text-indigo-400" />
+                            <div className="w-12 h-12 rounded-xl bg-card shadow-sm border border-border flex items-center justify-center group-hover:scale-110 group-hover:border-primary/40 transition-all">
+                                <Truck className="w-6 h-6 text-primary" />
                             </div>
-                            <p className="font-black text-lg text-slate-900 dark:text-white">Mandatory DO (Delivery Order)</p>
+                            <p className="font-black text-lg text-foreground">Mandatory DO (Delivery Order)</p>
                         </div>
-                        <p className="text-sm font-medium text-slate-500 ml-13 pl-13">
+                        <p className="text-sm font-medium text-muted-foreground ml-13 pl-13">
                             When enabled, Sales Invoices can only be created from a Delivery Order.
                             <br />
                             When disabled, you can create Sales Invoices directly from Sales Orders.
@@ -125,20 +125,20 @@ export default function InventorySettings() {
                             onChange={(e) => handleToggle('INVENTORY_DO_MANDATORY', e.target.checked)}
                             disabled={saving}
                         />
-                        <div className="w-12 h-7 bg-slate-200 peer-focus:outline-none rounded-full peer dark:bg-slate-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-6 after:w-6 after:transition-all dark:border-slate-600 peer-checked:bg-indigo-600"></div>
+                        <div className="w-12 h-7 bg-slate-200 peer-focus:outline-none rounded-full peer dark:bg-slate-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-6 after:w-6 after:transition-all dark:border-slate-600 peer-checked:bg-primary"></div>
                     </label>
                 </div>
 
                 {/* Production Module Toggle */}
-                <div className="flex items-start justify-between p-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50 hover:border-indigo-300 dark:hover:border-indigo-800 hover:shadow-lg hover:shadow-indigo-500/5 transition-all group">
+                <div className="flex items-start justify-between p-6 rounded-2xl border border-border bg-muted/25 hover:border-primary/40 hover:shadow-md transition-all group">
                     <div className="flex-1">
                         <div className="flex items-center gap-4 mb-3">
-                            <div className="w-12 h-12 rounded-xl bg-white dark:bg-slate-800 shadow-sm border border-slate-200 dark:border-slate-700 flex items-center justify-center group-hover:scale-110 group-hover:border-indigo-300 transition-all">
-                                <Loader2 className="w-6 h-6 text-indigo-600 dark:text-indigo-400" />
+                            <div className="w-12 h-12 rounded-xl bg-card shadow-sm border border-border flex items-center justify-center group-hover:scale-110 group-hover:border-primary/40 transition-all">
+                                <Loader2 className="w-6 h-6 text-primary" />
                             </div>
-                            <p className="font-black text-lg text-slate-900 dark:text-white">Enable Production & Consumption</p>
+                            <p className="font-black text-lg text-foreground">Enable Production & Consumption</p>
                         </div>
-                        <p className="text-sm font-medium text-slate-500 ml-13 pl-13">
+                        <p className="text-sm font-medium text-muted-foreground ml-13 pl-13">
                             When enabled, you can manage Bill of Materials (BOM) and track production overheads / WIP inventory.
                         </p>
                     </div>
@@ -150,13 +150,13 @@ export default function InventorySettings() {
                             onChange={(e) => handleToggle('ENABLE_PRODUCTION_MODULE', e.target.checked)}
                             disabled={saving}
                         />
-                        <div className="w-12 h-7 bg-slate-200 peer-focus:outline-none rounded-full peer dark:bg-slate-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-6 after:w-6 after:transition-all dark:border-slate-600 peer-checked:bg-indigo-600"></div>
+                        <div className="w-12 h-7 bg-slate-200 peer-focus:outline-none rounded-full peer dark:bg-slate-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-6 after:w-6 after:transition-all dark:border-slate-600 peer-checked:bg-primary"></div>
                     </label>
                 </div>
             </div>
 
             {saving && (
-                <div className="mt-6 flex items-center justify-center gap-3 p-4 bg-indigo-50 dark:bg-indigo-500/10 rounded-xl text-indigo-600 dark:text-indigo-400 border border-indigo-100 dark:border-indigo-800/30">
+                <div className="mt-6 flex items-center justify-center gap-3 p-4 bg-primary/10 rounded-xl text-primary border border-primary/25">
                     <Loader2 className="w-5 h-5 animate-spin" />
                     <span className="font-black text-sm uppercase tracking-widest">Saving Preferences...</span>
                 </div>

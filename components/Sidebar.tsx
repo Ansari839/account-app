@@ -53,9 +53,9 @@ const menuItems: MenuItem[] = [
           'profit-loss',
           'balance-sheet',
           'ledger',
-          'inventory',
-          'sales',
-          'purchase'
+          { name: 'Inventory Stock', path: '/finance/reports/stock-summary' },
+          { name: 'Sales (AR Aging)', path: '/finance/reports/aging?type=AR' },
+          { name: 'Purchase (AP Aging)', path: '/finance/reports/aging?type=AP' }
       ] },
     { name: 'Production',       icon: Package,         path: '/finance/production', permissionKey: 'production',
       sub: [

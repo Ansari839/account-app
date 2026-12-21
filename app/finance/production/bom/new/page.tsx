@@ -101,55 +101,55 @@ export default function NewBOMPage() {
 
     return (
         <MainLayout>
-            <div className="w-full max-w-[98%] 2xl:max-w-[1700px] mx-auto px-2 sm:px-4 space-y-6 animate-in fade-in duration-500 pb-20">
+            <div className="w-full max-w-[1600px] mx-auto px-3 sm:px-5 lg:px-8 space-y-6 animate-in fade-in duration-500 pb-20">
                 {/* Header */}
-                <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-slate-900 p-8 rounded-[2rem] shadow-2xl relative overflow-hidden border border-slate-800">
-                    <div className="absolute top-0 right-0 w-96 h-96 bg-indigo-500/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2 pointer-events-none"></div>
-                    <div className="relative z-10">
-                        <h1 className="text-3xl font-black tracking-tight text-white flex items-center gap-3">
+                <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-gradient-to-br from-card via-primary/[0.03] to-primary/[0.09] p-5 sm:p-8 rounded-2xl shadow-sm relative overflow-hidden border border-primary/20">
+                    <div>
+                        <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-primary">Production Recipes</span>
+                        <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground flex items-center gap-3 mt-0.5">
                             Create BOM Template
                         </h1>
-                        <p className="text-slate-400 mt-1 font-medium">Define a new recipe for manufacturing</p>
+                        <p className="text-muted-foreground mt-1 text-xs sm:text-sm">Define a new recipe for manufacturing</p>
                     </div>
                 </div>
 
-                <div className="bg-white dark:bg-slate-900 rounded-[2rem] border border-slate-200 dark:border-slate-800 p-8 shadow-sm space-y-8">
+                <div className="bg-card rounded-2xl border border-border p-5 sm:p-8 shadow-sm space-y-8">
                     {/* Basic Details */}
                     <div>
-                        <h2 className="text-lg font-black text-slate-900 dark:text-white mb-4">Formula Details</h2>
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                            <div className="col-span-2">
-                                <label className="block text-xs font-bold text-slate-500 uppercase tracking-widest mb-2">Recipe Name</label>
+                        <h2 className="text-base sm:text-lg font-bold text-foreground mb-4">Formula Details</h2>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                            <div className="md:col-span-2">
+                                <label className="block text-xs font-semibold text-foreground uppercase tracking-wider mb-2">Recipe Name</label>
                                 <input
                                     type="text"
                                     value={formData.name}
                                     onChange={e => setFormData({ ...formData, name: e.target.value })}
                                     placeholder="e.g. Denim Fabric 75/72 Production"
-                                    className="w-full p-4 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 outline-none focus:ring-2 focus:ring-indigo-500 font-medium"
+                                    className="w-full h-11 px-3.5 rounded-xl bg-background border border-border text-foreground placeholder:text-muted-foreground outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary text-sm font-medium"
                                 />
                             </div>
                             
-                            <div className="col-span-2 md:col-span-1">
-                                <label className="block text-xs font-bold text-slate-500 uppercase tracking-widest mb-2">Output Product (Finished Good)</label>
+                            <div>
+                                <label className="block text-xs font-semibold text-foreground uppercase tracking-wider mb-2">Output Product (Finished Good)</label>
                                 <Combobox
                                     options={productOptions}
                                     value={formData.outputProductId}
                                     onChange={(val) => setFormData({ ...formData, outputProductId: val })}
                                     placeholder="Select output product..."
                                     searchPlaceholder="Search products..."
-                                    className="w-full bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700"
+                                    className="w-full"
                                 />
                             </div>
 
-                            <div className="col-span-2 md:col-span-1">
-                                <label className="block text-xs font-bold text-slate-500 uppercase tracking-widest mb-2">Output Quantity</label>
+                            <div>
+                                <label className="block text-xs font-semibold text-foreground uppercase tracking-wider mb-2">Output Quantity</label>
                                 <input
                                     type="number"
                                     value={formData.outputQuantity}
                                     onChange={e => setFormData({ ...formData, outputQuantity: parseFloat(e.target.value) })}
                                     min="0.01"
                                     step="any"
-                                    className="w-full p-4 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 outline-none focus:ring-2 focus:ring-indigo-500 font-medium"
+                                    className="w-full h-11 px-3.5 rounded-xl bg-background border border-border text-foreground outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary text-sm font-mono tabular-nums font-medium"
                                 />
                             </div>
                         </div>
@@ -158,10 +158,10 @@ export default function NewBOMPage() {
                     {/* Inputs */}
                     <div>
                         <div className="flex items-center justify-between mb-4">
-                            <h2 className="text-lg font-black text-slate-900 dark:text-white">Raw Materials (Inputs)</h2>
+                            <h2 className="text-base sm:text-lg font-bold text-foreground">Raw Materials (Inputs)</h2>
                             <button 
                                 onClick={addInput}
-                                className="flex items-center gap-2 text-indigo-600 bg-indigo-50 px-4 py-2 rounded-lg font-bold hover:bg-indigo-100 transition-colors text-sm"
+                                className="flex items-center gap-2 text-primary bg-primary/10 border border-primary/20 px-4 py-2 rounded-xl font-semibold hover:bg-primary/15 transition-colors text-sm cursor-pointer"
                             >
                                 <Plus size={16} /> Add Material
                             </button>
@@ -169,24 +169,24 @@ export default function NewBOMPage() {
                         
                         <div className="space-y-3">
                             {formData.inputs.map((input, index) => (
-                                <div key={input.id} className="grid grid-cols-12 gap-4 items-center bg-slate-50 dark:bg-slate-800/50 p-4 rounded-2xl border border-slate-100 dark:border-slate-700/50">
-                                    <div className="col-span-1 flex justify-center">
-                                        <div className="w-8 h-8 rounded-full bg-slate-200 dark:bg-slate-700 flex items-center justify-center font-bold text-slate-500 text-xs">
+                                <div key={input.id} className="grid grid-cols-12 gap-3 sm:gap-4 items-center bg-muted/25 p-3.5 rounded-xl border border-border/70">
+                                    <div className="col-span-2 sm:col-span-1 flex justify-center">
+                                        <div className="w-8 h-8 rounded-full bg-muted flex items-center justify-center font-bold text-muted-foreground text-xs font-mono">
                                             {index + 1}
                                         </div>
                                     </div>
-                                    <div className="col-span-7">
+                                    <div className="col-span-10 sm:col-span-7">
                                         <Combobox
                                             options={productOptions}
                                             value={input.productId}
                                             onChange={(val) => updateInput(input.id, 'productId', val)}
                                             placeholder="Select raw material..."
                                             searchPlaceholder="Search materials..."
-                                            className="w-full bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700"
+                                            className="w-full"
                                             position={formData.inputs.length > 2 && index >= formData.inputs.length - 2 ? 'top' : 'bottom'}
                                         />
                                     </div>
-                                    <div className="col-span-3">
+                                    <div className="col-span-9 sm:col-span-3">
                                         <input
                                             type="number"
                                             value={input.quantity}
@@ -194,13 +194,13 @@ export default function NewBOMPage() {
                                             placeholder="Qty"
                                             min="0"
                                             step="any"
-                                            className="w-full p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 outline-none focus:ring-2 focus:ring-indigo-500 text-sm font-medium text-center"
+                                            className="w-full p-2.5 rounded-xl bg-background border border-border text-foreground outline-none focus:ring-2 focus:ring-primary/25 text-sm font-mono tabular-nums font-medium text-center"
                                         />
                                     </div>
-                                    <div className="col-span-1 flex justify-center">
+                                    <div className="col-span-3 sm:col-span-1 flex justify-center">
                                         <button 
                                             onClick={() => removeInput(input.id)}
-                                            className="p-2 text-red-500 hover:bg-red-50 dark:hover:bg-red-500/10 rounded-lg transition-colors"
+                                            className="p-2 text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-lg transition-colors cursor-pointer"
                                         >
                                             <Trash2 size={18} />
                                         </button>
@@ -208,8 +208,8 @@ export default function NewBOMPage() {
                                 </div>
                             ))}
                             {formData.inputs.length === 0 && (
-                                <div className="text-center py-10 bg-slate-50 dark:bg-slate-800/50 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700">
-                                    <p className="text-slate-500 font-medium">No raw materials added. Click "Add Material" to define inputs.</p>
+                                <div className="text-center py-10 bg-muted/20 rounded-2xl border border-dashed border-border">
+                                    <p className="text-muted-foreground font-medium text-sm">No raw materials added. Click &quot;Add Material&quot; to define inputs.</p>
                                 </div>
                             )}
                         </div>
@@ -217,17 +217,17 @@ export default function NewBOMPage() {
                 </div>
 
                 {/* Actions */}
-                <div className="flex items-center justify-end gap-4">
+                <div className="flex items-center justify-end gap-3">
                     <button 
                         onClick={() => router.back()}
-                        className="px-6 py-3 font-bold text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition-all"
+                        className="px-6 py-2.5 font-semibold text-muted-foreground hover:text-foreground hover:bg-muted rounded-xl transition-all text-sm cursor-pointer"
                     >
                         Cancel
                     </button>
                     <button 
                         onClick={handleSave}
                         disabled={saving}
-                        className="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white px-8 py-3 rounded-xl font-bold transition-all shadow-lg shadow-indigo-500/30"
+                        className="flex items-center gap-2 bg-primary hover:bg-primary/90 disabled:opacity-50 text-primary-foreground px-7 py-2.5 rounded-xl font-semibold transition-all shadow-sm text-sm cursor-pointer"
                     >
                         {saving ? <Loader2 className="animate-spin w-5 h-5" /> : <Save className="w-5 h-5" />}
                         {saving ? "Saving..." : "Save Template"}

@@ -164,55 +164,51 @@ export default function NewPurchaseOrderPage() {
 
     return (
         <MainLayout>
-            <div className="max-w-[98%] 2xl:max-w-[1700px] mx-auto px-2 sm:px-4 space-y-6 pb-32 animate-in fade-in duration-500">
+            <div className="w-full max-w-[1600px] mx-auto px-3 sm:px-5 lg:px-8 space-y-6 pb-32 animate-in fade-in duration-500">
                 {/* Header Action Bar */}
                 <div className="flex items-center justify-between">
                     <button 
                         onClick={() => router.back()}
-                        className="flex items-center gap-2 text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white transition-colors font-bold text-sm"
+                        className="flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors font-semibold text-sm cursor-pointer"
                     >
                         <ArrowLeft size={16} /> Back to Orders
                     </button>
-                    <div className="flex items-center gap-2 text-sm font-bold text-slate-400">
-                        <CheckCircle2 size={16} className="text-emerald-500" /> Draft Mode
+                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-status-posted/10 border border-status-posted/25 text-xs font-semibold text-status-posted">
+                        <CheckCircle2 size={14} /> Draft Mode
                     </div>
                 </div>
 
-                {/* Premium Dark Header Card */}
-                <div className="bg-slate-950 rounded-[2rem] p-8 shadow-2xl shadow-indigo-500/10 relative border border-slate-800 z-20">
-                    {/* Background Orbs */}
-                    <div className="absolute inset-0 overflow-hidden rounded-[2rem] pointer-events-none">
-                        <div className="absolute top-0 right-0 w-96 h-96 bg-indigo-500/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2"></div>
-                    </div>
-                    
-                    <div className="relative z-10 grid grid-cols-1 md:grid-cols-12 gap-8">
-                        <div className="col-span-12 md:col-span-4 space-y-2">
-                            <h1 className="text-4xl font-black text-white tracking-tight">New PO</h1>
-                            <p className="text-slate-400 font-medium">Create a new purchase order</p>
+                {/* Header Card */}
+                <div className="bg-gradient-to-br from-card via-primary/[0.03] to-primary/[0.10] rounded-2xl p-5 sm:p-8 shadow-sm relative border border-primary/20 z-20">
+                    <div className="grid grid-cols-1 md:grid-cols-12 gap-6 sm:gap-8">
+                        <div className="col-span-12 md:col-span-4 space-y-1.5">
+                            <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-primary">Purchase Order</span>
+                            <h1 className="text-2xl sm:text-3xl font-extrabold text-foreground tracking-tight">New PO</h1>
+                            <p className="text-xs sm:text-sm text-muted-foreground">Create a new purchase order</p>
                         </div>
                         
-                        <div className="col-span-12 md:col-span-8 grid grid-cols-1 md:grid-cols-3 gap-6">
-                            <div className="md:col-span-2 space-y-2">
-                                <label className="flex items-center gap-2 text-xs font-bold text-slate-400 uppercase tracking-widest">
-                                    <Building2 size={14} /> Supplier Account
+                        <div className="col-span-12 md:col-span-8 grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6">
+                            <div className="sm:col-span-2 space-y-2">
+                                <label className="flex items-center gap-2 text-xs font-semibold text-foreground uppercase tracking-wider">
+                                    <Building2 size={14} className="text-primary" /> Supplier Account
                                 </label>
                                 <Combobox
                                     options={supplierOptions}
                                     value={formData.supplierId}
                                     onChange={(val) => setFormData({ ...formData, supplierId: val })}
                                     placeholder="Select supplier..."
-                                    className="w-full bg-slate-900/60 border-slate-700 text-white"
+                                    className="w-full"
                                 />
                             </div>
                             <div className="space-y-2">
-                                <label className="flex items-center gap-2 text-xs font-bold text-slate-400 uppercase tracking-widest">
-                                    <Calendar size={14} /> Order Date
+                                <label className="flex items-center gap-2 text-xs font-semibold text-foreground uppercase tracking-wider">
+                                    <Calendar size={14} className="text-primary" /> Order Date
                                 </label>
                                 <input
                                     type="date"
                                     value={formData.date}
                                     onChange={e => setFormData({ ...formData, date: e.target.value })}
-                                    className="w-full p-2.5 rounded-xl bg-slate-900/50 border border-slate-700 text-white outline-none focus:ring-2 focus:ring-indigo-500"
+                                    className="w-full h-10 px-3 rounded-xl bg-background border border-border text-foreground font-mono text-sm outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary"
                                 />
                             </div>
                         </div>
@@ -220,97 +216,99 @@ export default function NewPurchaseOrderPage() {
                 </div>
 
                 {/* Items Section */}
-                <div className="bg-white dark:bg-slate-900 rounded-[2rem] border border-slate-200 dark:border-slate-800 shadow-sm">
-                    <div className="p-6 border-b border-slate-100 dark:border-slate-800 flex justify-between items-center bg-slate-50/50 dark:bg-slate-900/50 rounded-t-[2rem]">
-                        <h2 className="text-lg font-black text-slate-800 dark:text-white flex items-center gap-2">
-                            <PackageOpen size={20} className="text-indigo-500" /> Line Items
+                <div className="bg-card rounded-2xl border border-border shadow-sm">
+                    <div className="p-4 sm:p-6 border-b border-border flex flex-col sm:flex-row justify-between sm:items-center gap-3 bg-muted/20 rounded-t-2xl">
+                        <h2 className="text-base sm:text-lg font-bold text-foreground flex items-center gap-2">
+                            <PackageOpen size={20} className="text-primary" /> Line Items
                         </h2>
                         <button 
                             onClick={addItem}
-                            className="flex items-center gap-2 px-4 py-2 bg-indigo-50 dark:bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 rounded-xl font-bold text-sm hover:bg-indigo-100 dark:hover:bg-indigo-500/20 transition-colors"
+                            className="flex items-center justify-center gap-2 px-4 py-2 bg-primary/10 text-primary border border-primary/20 rounded-xl font-semibold text-sm hover:bg-primary/15 transition-colors cursor-pointer"
                         >
                             <Plus size={16} /> Add Product
                         </button>
                     </div>
 
-                    <div className="p-6 min-h-[250px]">
-                        <div className="grid grid-cols-12 gap-4 mb-3 px-4 text-xs font-bold uppercase tracking-widest text-slate-400">
-                            <div className="col-span-5">Product</div>
-                            <div className="col-span-2">Unit</div>
-                            <div className="col-span-2">Quantity</div>
-                            <div className="col-span-2 text-right">Rate / Total</div>
-                            <div className="col-span-1 text-center">Act</div>
-                        </div>
+                    <div className="p-4 sm:p-6 min-h-[250px] overflow-x-auto">
+                        <div className="min-w-[720px]">
+                            <div className="grid grid-cols-12 gap-4 mb-3 px-4 py-2.5 rounded-xl bg-primary/12 border border-primary/20 text-[11px] font-bold uppercase tracking-wider text-foreground">
+                                <div className="col-span-5">Product</div>
+                                <div className="col-span-2">Unit</div>
+                                <div className="col-span-2">Quantity</div>
+                                <div className="col-span-2 text-right">Rate / Total</div>
+                                <div className="col-span-1 text-center">Act</div>
+                            </div>
 
-                        <div className="space-y-3">
-                            {formData.items.map((item, index) => (
-                                <div key={item.id} className="grid grid-cols-12 gap-4 items-center bg-slate-50 dark:bg-slate-800/50 p-3 rounded-2xl border border-slate-100 dark:border-slate-700/50 transition-all hover:border-indigo-200 dark:hover:border-indigo-500/30">
-                                    <div className="col-span-5">
-                                        <Combobox
-                                            options={productOptions}
-                                            value={item.productId}
-                                            onChange={val => updateItem(item.id, 'productId', val)}
-                                            placeholder="Select a product..."
-                                            size="sm"
-                                        />
+                            <div className="space-y-3">
+                                {formData.items.map((item) => (
+                                    <div key={item.id} className="grid grid-cols-12 gap-4 items-center bg-muted/25 p-3 rounded-xl border border-border/70 transition-all hover:border-primary/30 hover:bg-primary/[0.03]">
+                                        <div className="col-span-5">
+                                            <Combobox
+                                                options={productOptions}
+                                                value={item.productId}
+                                                onChange={val => updateItem(item.id, 'productId', val)}
+                                                placeholder="Select a product..."
+                                                size="sm"
+                                            />
+                                        </div>
+                                        <div className="col-span-2">
+                                            <Combobox
+                                                options={unitOptions}
+                                                value={item.unitId}
+                                                onChange={val => updateItem(item.id, 'unitId', val)}
+                                                placeholder="Unit"
+                                                size="sm"
+                                            />
+                                        </div>
+                                        <div className="col-span-2">
+                                            <input
+                                                type="number"
+                                                value={item.qty || ''}
+                                                onChange={e => updateItem(item.id, 'qty', e.target.value)}
+                                                placeholder="0"
+                                                min="1"
+                                                className="w-full p-2.5 rounded-xl bg-background border border-border text-foreground outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary text-sm font-mono tabular-nums"
+                                            />
+                                        </div>
+                                        <div className="col-span-2 flex flex-col items-end">
+                                            <input
+                                                type="number"
+                                                value={item.rate || ''}
+                                                onChange={e => updateItem(item.id, 'rate', e.target.value)}
+                                                placeholder="0.00"
+                                                min="0"
+                                                className="w-full p-2.5 rounded-xl bg-background border border-border text-foreground outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary text-sm font-mono tabular-nums text-right mb-1"
+                                            />
+                                            <span className="text-xs font-bold font-mono tabular-nums text-primary tracking-tight">
+                                                $ {item.total.toLocaleString(undefined, { minimumFractionDigits: 2 })}
+                                            </span>
+                                        </div>
+                                        <div className="col-span-1 flex justify-center">
+                                            <button 
+                                                onClick={() => removeItem(item.id)}
+                                                className="p-2 text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-xl transition-colors cursor-pointer"
+                                            >
+                                                <Trash2 size={18} />
+                                            </button>
+                                        </div>
                                     </div>
-                                    <div className="col-span-2">
-                                        <Combobox
-                                            options={unitOptions}
-                                            value={item.unitId}
-                                            onChange={val => updateItem(item.id, 'unitId', val)}
-                                            placeholder="Unit"
-                                            size="sm"
-                                        />
-                                    </div>
-                                    <div className="col-span-2">
-                                        <input
-                                            type="number"
-                                            value={item.qty || ''}
-                                            onChange={e => updateItem(item.id, 'qty', e.target.value)}
-                                            placeholder="0"
-                                            min="1"
-                                            className="w-full p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 outline-none focus:ring-2 focus:ring-indigo-500 text-sm font-medium"
-                                        />
-                                    </div>
-                                    <div className="col-span-2 flex flex-col items-end">
-                                        <input
-                                            type="number"
-                                            value={item.rate || ''}
-                                            onChange={e => updateItem(item.id, 'rate', e.target.value)}
-                                            placeholder="0.00"
-                                            min="0"
-                                            className="w-full p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 outline-none focus:ring-2 focus:ring-indigo-500 text-sm font-medium text-right mb-1"
-                                        />
-                                        <span className="text-xs font-black text-indigo-600 dark:text-indigo-400 tracking-tight">
-                                            $ {item.total.toLocaleString(undefined, { minimumFractionDigits: 2 })}
-                                        </span>
-                                    </div>
-                                    <div className="col-span-1 flex justify-center">
-                                        <button 
-                                            onClick={() => removeItem(item.id)}
-                                            className="p-2 text-slate-300 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-500/10 rounded-xl transition-colors"
-                                        >
-                                            <Trash2 size={18} />
-                                        </button>
-                                    </div>
-                                </div>
-                            ))}
+                                ))}
+                            </div>
                         </div>
                     </div>
                 </div>
             </div>
 
             {/* Sticky Footer */}
-            <div className="fixed bottom-0 left-0 lg:left-64 right-0 p-4 z-40 bg-white/80 dark:bg-slate-950/80 backdrop-blur-xl border-t border-slate-200 dark:border-slate-800 shadow-[0_-10px_40px_rgba(0,0,0,0.05)]">
-                <div className="max-w-[98%] 2xl:max-w-[1700px] mx-auto px-2 sm:px-4 flex flex-col md:flex-row items-center justify-between gap-4">
+            <div className="fixed bottom-0 left-0 lg:left-64 right-0 p-4 z-40 bg-card/95 backdrop-blur-xl border-t border-border shadow-lg">
+                <div className="max-w-[1600px] mx-auto px-2 sm:px-4 flex flex-col md:flex-row items-center justify-between gap-4">
                     <div className="flex items-center gap-4">
-                        <div className="w-12 h-12 rounded-2xl bg-indigo-50 dark:bg-indigo-500/10 flex items-center justify-center text-indigo-600 dark:text-indigo-400">
-                            <Calculator size={24} />
+                        <div className="w-11 h-11 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary">
+                            <Calculator size={22} />
                         </div>
                         <div>
-                            <p className="text-xs font-bold text-slate-400 uppercase tracking-widest">Grand Total</p>
-                            <p className="text-3xl font-black text-slate-900 dark:text-white tracking-tight">
+                            <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Grand Total</p>
+                            <p className="text-2xl sm:text-3xl font-extrabold font-mono tabular-nums text-foreground tracking-tight">
                                 $ {calculateGrandTotal().toLocaleString(undefined, { minimumFractionDigits: 2 })}
                             </p>
                         </div>
@@ -319,7 +317,7 @@ export default function NewPurchaseOrderPage() {
                     <div className="flex gap-3 w-full md:w-auto">
                         <button 
                             onClick={() => router.back()}
-                            className="flex-1 md:flex-none px-6 py-4 rounded-2xl font-black text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors uppercase tracking-widest text-sm"
+                            className="flex-1 md:flex-none px-6 py-3 rounded-xl font-semibold text-muted-foreground hover:text-foreground hover:bg-muted transition-colors text-sm cursor-pointer"
                         >
                             Cancel
                         </button>
@@ -327,7 +325,7 @@ export default function NewPurchaseOrderPage() {
                             onClick={handleSubmit}
                             disabled={isSubmitting}
                             className={cn(
-                                "flex-1 md:flex-none px-8 py-4 rounded-2xl font-black text-white bg-gradient-to-r from-indigo-500 to-violet-600 hover:from-indigo-600 hover:to-violet-700 shadow-xl shadow-indigo-500/20 transition-all uppercase tracking-widest text-sm flex items-center justify-center gap-2",
+                                "flex-1 md:flex-none px-7 py-3 rounded-xl font-semibold text-primary-foreground bg-primary hover:bg-primary/90 shadow-sm transition-all text-sm flex items-center justify-center gap-2 cursor-pointer",
                                 isSubmitting && "opacity-70 cursor-not-allowed"
                             )}
                         >

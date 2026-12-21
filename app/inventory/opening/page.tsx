@@ -128,14 +128,14 @@ export default function OpeningStockPage() {
             accessor: (row) => (
                 <div>
                     <div className="flex items-center gap-2">
-                        <span className="font-bold text-slate-800 dark:text-slate-200">{row.productName}</span>
+                        <span className="font-semibold text-foreground">{row.productName}</span>
                         {row.isService && (
-                            <span className="px-1.5 py-0.5 rounded text-[9px] font-black uppercase tracking-tight bg-purple-500/15 text-purple-600 dark:text-purple-400 border border-purple-500/30">
+                            <span className="px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-tight bg-primary/15 text-primary border border-primary/25">
                                 Service / Unconsumed
                             </span>
                         )}
                     </div>
-                    <span className="text-[10px] font-mono text-slate-400 uppercase">{row.productCode}</span>
+                    <span className="text-[10px] font-mono text-muted-foreground uppercase">{row.productCode}</span>
                 </div>
             )
         },
@@ -144,20 +144,20 @@ export default function OpeningStockPage() {
             accessor: (row) => (
                 <div className="flex flex-wrap items-center gap-1.5">
                     {row.origin === "LOCAL" ? (
-                        <span className="px-2 py-0.5 rounded-md text-[10px] font-black uppercase tracking-wider bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-status-posted/10 text-status-posted border border-status-posted/25">
                             LOCAL
                         </span>
                     ) : (
                         <>
-                            <span className="px-2 py-0.5 rounded-md text-[10px] font-black uppercase tracking-wider bg-sky-500/10 text-sky-600 dark:text-sky-400 border border-sky-500/20">
+                            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-sky-500/10 text-sky-500 border border-sky-500/25">
                                 IMPORT
                             </span>
                             {row.isEFS ? (
-                                <span className="px-1.5 py-0.5 rounded-md text-[9px] font-black uppercase tracking-tighter bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30" title="Non-Saleable locally, only consumable in production">
+                                <span className="px-1.5 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-tighter bg-amber-500/15 text-amber-500 border border-amber-500/30" title="Non-Saleable locally, only consumable in production">
                                     EFS
                                 </span>
                             ) : (
-                                <span className="px-1.5 py-0.5 rounded-md text-[9px] font-black uppercase tracking-tighter bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20">
+                                <span className="px-1.5 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-tighter bg-primary/10 text-primary border border-primary/25">
                                     NON-EFS
                                 </span>
                             )}
@@ -170,12 +170,12 @@ export default function OpeningStockPage() {
             header: "Stage",
             accessor: (row) => {
                 const stageColors: Record<string, string> = {
-                    RAW: "bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/20",
-                    GREY: "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20",
-                    FINISH: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20"
+                    RAW: "bg-status-validated/10 text-status-validated border-status-validated/25",
+                    GREY: "bg-amber-500/10 text-amber-500 border-amber-500/25",
+                    FINISH: "bg-status-posted/10 text-status-posted border-status-posted/25"
                 };
                 return (
-                    <span className={cn("px-2 py-0.5 rounded-md text-[10px] font-black uppercase tracking-wider border", stageColors[row.stage] || "bg-slate-100 text-slate-600")}>
+                    <span className={cn("px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider border", stageColors[row.stage] || "bg-muted text-muted-foreground border-border")}>
                         {row.stage}
                     </span>
                 );
@@ -188,15 +188,15 @@ export default function OpeningStockPage() {
         {
             header: "Quantity",
             accessor: (row) => (
-                <div className="font-mono font-bold text-slate-800 dark:text-slate-200">
-                    {Number(row.qty).toLocaleString()} <span className="text-[10px] font-sans text-slate-400">{row.unitName}</span>
+                <div className="font-mono tabular-nums font-bold text-foreground">
+                    {Number(row.qty).toLocaleString()} <span className="text-[10px] font-sans text-muted-foreground">{row.unitName}</span>
                 </div>
             )
         },
         {
             header: "Book Rate (PKR)",
             accessor: (row) => (
-                <div className="font-mono text-slate-700 dark:text-slate-300">
+                <div className="font-mono tabular-nums text-foreground">
                     Rs. {Number(row.costRate).toLocaleString(undefined, { minimumFractionDigits: 2 })}
                 </div>
             )
@@ -205,18 +205,18 @@ export default function OpeningStockPage() {
             header: "ITP Rate (PKR)",
             accessor: (row) => (
                 row.origin === "IMPORT" && Number(row.itpRate) > 0 ? (
-                    <span className="font-mono text-amber-600 dark:text-amber-400 font-bold text-xs">
+                    <span className="font-mono tabular-nums text-amber-500 font-bold text-xs">
                         Rs. {Number(row.itpRate).toLocaleString(undefined, { minimumFractionDigits: 2 })}
                     </span>
                 ) : (
-                    <span className="text-slate-400 text-xs">—</span>
+                    <span className="text-muted-foreground text-xs">—</span>
                 )
             )
         },
         {
             header: "Total Value (PKR)",
             accessor: (row) => (
-                <span className="font-mono font-black text-slate-900 dark:text-white">
+                <span className="font-mono tabular-nums font-bold text-foreground">
                     Rs. {Number(row.totalValue).toLocaleString(undefined, { minimumFractionDigits: 2 })}
                 </span>
             )
@@ -224,7 +224,7 @@ export default function OpeningStockPage() {
         {
             header: "Batch / GD #",
             accessor: (row) => (
-                <span className="text-xs font-mono text-slate-500">
+                <span className="text-xs font-mono text-muted-foreground">
                     {row.batchNo || "—"}
                 </span>
             )
@@ -234,7 +234,7 @@ export default function OpeningStockPage() {
             accessor: (row) => (
                 <button
                     onClick={() => handleDelete(row.id)}
-                    className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-500/10 rounded-lg transition-colors"
+                    className="p-1.5 text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-lg transition-colors cursor-pointer"
                     title="Remove Entry"
                 >
                     <Trash2 size={16} />
@@ -245,97 +245,93 @@ export default function OpeningStockPage() {
 
     return (
         <MainLayout>
-            <div className="space-y-6 animate-in fade-in duration-500 pb-32">
+            <div className="w-full max-w-[1600px] mx-auto space-y-6 animate-in fade-in duration-500 pb-20">
                 {/* Header Action Bar */}
-                <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                <div className="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-4">
                     <div>
-                        <div className="flex items-center gap-2 mb-1">
-                            <span className="px-2.5 py-0.5 rounded-full text-xs font-black uppercase tracking-wider bg-indigo-500/10 text-indigo-500 border border-indigo-500/20">
-                                Inventory Master
-                            </span>
-                        </div>
-                        <h1 className="text-3xl font-black text-slate-900 dark:text-white tracking-tight">
+                        <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-primary">Inventory Master</span>
+                        <h1 className="text-2xl sm:text-3xl font-extrabold text-foreground tracking-tight">
                             Opening Stock Entry
                         </h1>
-                        <p className="text-sm font-medium text-slate-500 mt-1">
+                        <p className="text-xs sm:text-sm text-muted-foreground mt-0.5">
                             Record initial inventory balances with Local / Import, EFS, Stage, and Service tags.
                         </p>
                     </div>
 
                     <button
                         onClick={() => setModalOpen(true)}
-                        className="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white font-bold rounded-xl shadow-lg shadow-indigo-500/20 transition-all flex items-center gap-2"
+                        className="w-full sm:w-auto px-5 py-2.5 bg-primary hover:bg-primary/90 text-primary-foreground font-semibold rounded-xl shadow-sm transition-all flex items-center justify-center gap-2 text-sm cursor-pointer"
                     >
                         <Plus size={18} /> Add Opening Stock
                     </button>
                 </div>
 
                 {/* Summary Metrics Cards */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-                    <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex items-center gap-4">
-                        <div className="w-12 h-12 rounded-xl bg-indigo-50 dark:bg-indigo-500/10 flex items-center justify-center text-indigo-600 dark:text-indigo-400">
-                            <Package size={22} />
+                <div className="grid grid-cols-1 min-[480px]:grid-cols-2 xl:grid-cols-4 gap-4">
+                    <div className="group bg-gradient-to-br from-card via-primary/[0.04] to-primary/[0.10] p-5 rounded-xl border border-primary/20 shadow-sm flex items-center gap-4">
+                        <div className="size-10 rounded-xl bg-primary/10 flex items-center justify-center text-primary transition-transform duration-300 group-hover:scale-110 group-hover:rotate-3">
+                            <Package size={20} />
                         </div>
                         <div>
-                            <p className="text-xs font-bold text-slate-400 uppercase tracking-widest">Opening Lots</p>
-                            <p className="text-2xl font-black text-slate-900 dark:text-white mt-0.5">{filteredEntries.length}</p>
-                            <span className="text-[10px] text-slate-400 font-mono">Qty: {totalQty.toLocaleString(undefined, { maximumFractionDigits: 1 })}</span>
+                            <p className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider">Opening Lots</p>
+                            <p className="text-2xl font-extrabold font-mono tabular-nums text-foreground mt-0.5">{filteredEntries.length}</p>
+                            <span className="text-[10px] text-muted-foreground font-mono">Qty: {totalQty.toLocaleString(undefined, { maximumFractionDigits: 1 })}</span>
                         </div>
                     </div>
 
-                    <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex items-center gap-4">
-                        <div className="w-12 h-12 rounded-xl bg-emerald-50 dark:bg-emerald-500/10 flex items-center justify-center text-emerald-600 dark:text-emerald-400">
-                            <Calculator size={22} />
+                    <div className="group bg-gradient-to-br from-card via-primary/[0.04] to-primary/[0.10] p-5 rounded-xl border border-primary/20 shadow-sm flex items-center gap-4">
+                        <div className="size-10 rounded-xl bg-status-posted/10 flex items-center justify-center text-status-posted transition-transform duration-300 group-hover:scale-110 group-hover:rotate-3">
+                            <Calculator size={20} />
                         </div>
                         <div>
-                            <p className="text-xs font-bold text-slate-400 uppercase tracking-widest">Total Book Value</p>
-                            <p className="text-xl font-black text-slate-900 dark:text-white mt-0.5 font-mono">
+                            <p className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider">Total Book Value</p>
+                            <p className="text-xl font-extrabold text-foreground mt-0.5 font-mono tabular-nums">
                                 Rs. {totalValue.toLocaleString(undefined, { maximumFractionDigits: 0 })}
                             </p>
-                            <span className="text-[10px] text-slate-400">Filtered Valuation</span>
+                            <span className="text-[10px] text-muted-foreground">Filtered Valuation</span>
                         </div>
                     </div>
 
-                    <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex items-center gap-4">
-                        <div className="w-12 h-12 rounded-xl bg-emerald-50 dark:bg-emerald-500/10 flex items-center justify-center text-emerald-600 dark:text-emerald-400">
-                            <Tags size={22} />
+                    <div className="group bg-gradient-to-br from-card via-primary/[0.04] to-primary/[0.10] p-5 rounded-xl border border-primary/20 shadow-sm flex items-center gap-4">
+                        <div className="size-10 rounded-xl bg-status-posted/10 flex items-center justify-center text-status-posted transition-transform duration-300 group-hover:scale-110 group-hover:rotate-3">
+                            <Tags size={20} />
                         </div>
                         <div>
-                            <p className="text-xs font-bold text-slate-400 uppercase tracking-widest">Local Stock Lots</p>
-                            <p className="text-2xl font-black text-slate-900 dark:text-white mt-0.5">{localCount}</p>
-                            <span className="text-[10px] text-slate-400">Domestic Purchases</span>
+                            <p className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider">Local Stock Lots</p>
+                            <p className="text-2xl font-extrabold font-mono tabular-nums text-foreground mt-0.5">{localCount}</p>
+                            <span className="text-[10px] text-muted-foreground">Domestic Purchases</span>
                         </div>
                     </div>
 
-                    <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex items-center gap-4">
-                        <div className="w-12 h-12 rounded-xl bg-sky-50 dark:bg-sky-500/10 flex items-center justify-center text-sky-600 dark:text-sky-400">
-                            <Globe size={22} />
+                    <div className="group bg-gradient-to-br from-card via-primary/[0.04] to-primary/[0.10] p-5 rounded-xl border border-primary/20 shadow-sm flex items-center gap-4">
+                        <div className="size-10 rounded-xl bg-sky-500/10 flex items-center justify-center text-sky-500 transition-transform duration-300 group-hover:scale-110 group-hover:rotate-3">
+                            <Globe size={20} />
                         </div>
                         <div>
-                            <p className="text-xs font-bold text-slate-400 uppercase tracking-widest">Import Stock Lots</p>
-                            <p className="text-2xl font-black text-slate-900 dark:text-white mt-0.5">{importCount}</p>
-                            <span className="text-[10px] text-slate-400">EFS & Commercial</span>
+                            <p className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider">Import Stock Lots</p>
+                            <p className="text-2xl font-extrabold font-mono tabular-nums text-foreground mt-0.5">{importCount}</p>
+                            <span className="text-[10px] text-muted-foreground">EFS &amp; Commercial</span>
                         </div>
                     </div>
                 </div>
 
                 {/* Filter Controls Bar */}
-                <div className="bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+                <div className="bg-card rounded-2xl p-4 sm:p-5 border border-border shadow-sm space-y-4">
                     <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                         {/* Search Input */}
                         <div className="relative flex-1 min-w-[260px]">
-                            <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+                            <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground" />
                             <input
                                 type="text"
                                 value={searchQuery}
                                 onChange={(e) => setSearchQuery(e.target.value)}
                                 placeholder="Filter opening lots by Item name, P-Code, Batch/GD #, or Warehouse..."
-                                className="w-full pl-10 pr-9 py-2.5 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/60 rounded-xl text-sm font-medium outline-none focus:ring-2 focus:ring-indigo-500 text-slate-800 dark:text-slate-200"
+                                className="w-full h-10 pl-10 pr-9 bg-background border border-border rounded-xl text-sm outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary text-foreground placeholder:text-muted-foreground"
                             />
                             {searchQuery && (
                                 <button
                                     onClick={() => setSearchQuery("")}
-                                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                                    className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground cursor-pointer"
                                 >
                                     <X size={15} />
                                 </button>
@@ -344,16 +340,16 @@ export default function OpeningStockPage() {
                     </div>
 
                     {/* Filter Dropdowns Grid */}
-                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1 border-t border-slate-100 dark:border-slate-800/80">
+                    <div className="grid grid-cols-1 min-[480px]:grid-cols-2 sm:grid-cols-4 gap-3 pt-2 border-t border-border/60">
                         {/* Warehouse Filter */}
                         <div>
-                            <label className="text-[10px] font-black uppercase tracking-wider text-slate-400 block mb-1">
+                            <label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground block mb-1">
                                 Warehouse
                             </label>
                             <select
                                 value={warehouseFilter}
                                 onChange={(e) => setWarehouseFilter(e.target.value)}
-                                className="w-full py-1.5 px-2.5 bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700/60 rounded-lg text-xs font-bold text-slate-700 dark:text-slate-300 outline-none focus:ring-1 focus:ring-indigo-500"
+                                className="w-full h-9 px-2.5 bg-background border border-border rounded-xl text-xs font-semibold text-foreground outline-none focus:ring-2 focus:ring-primary/25"
                             >
                                 <option value="ALL">All Warehouses</option>
                                 {uniqueWarehouses.map(wh => (
@@ -364,13 +360,13 @@ export default function OpeningStockPage() {
 
                         {/* Origin & Scheme Filter */}
                         <div>
-                            <label className="text-[10px] font-black uppercase tracking-wider text-slate-400 block mb-1">
+                            <label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground block mb-1">
                                 Origin / Scheme
                             </label>
                             <select
                                 value={originFilter}
                                 onChange={(e) => setOriginFilter(e.target.value)}
-                                className="w-full py-1.5 px-2.5 bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700/60 rounded-lg text-xs font-bold text-slate-700 dark:text-slate-300 outline-none focus:ring-1 focus:ring-indigo-500"
+                                className="w-full h-9 px-2.5 bg-background border border-border rounded-xl text-xs font-semibold text-foreground outline-none focus:ring-2 focus:ring-primary/25"
                             >
                                 <option value="ALL">All Origins</option>
                                 <option value="LOCAL">Local Purchase Only</option>
@@ -382,13 +378,13 @@ export default function OpeningStockPage() {
 
                         {/* Stage Filter */}
                         <div>
-                            <label className="text-[10px] font-black uppercase tracking-wider text-slate-400 block mb-1">
+                            <label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground block mb-1">
                                 Stage / Material Type
                             </label>
                             <select
                                 value={stageFilter}
                                 onChange={(e) => setStageFilter(e.target.value)}
-                                className="w-full py-1.5 px-2.5 bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700/60 rounded-lg text-xs font-bold text-slate-700 dark:text-slate-300 outline-none focus:ring-1 focus:ring-indigo-500"
+                                className="w-full h-9 px-2.5 bg-background border border-border rounded-xl text-xs font-semibold text-foreground outline-none focus:ring-2 focus:ring-primary/25"
                             >
                                 <option value="ALL">All Stages</option>
                                 <option value="RAW">RAW Material</option>
@@ -404,10 +400,10 @@ export default function OpeningStockPage() {
                                 onClick={resetFilters}
                                 disabled={!hasActiveFilters}
                                 className={cn(
-                                    "w-full py-1.5 px-3 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5 border",
+                                    "w-full h-9 px-3 rounded-xl text-xs font-semibold transition-all flex items-center justify-center gap-1.5 border cursor-pointer",
                                     hasActiveFilters
-                                        ? "bg-rose-50 dark:bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-200 dark:border-rose-500/20 hover:bg-rose-100"
-                                        : "opacity-40 cursor-not-allowed bg-slate-50 dark:bg-slate-800/40 text-slate-400 border-slate-200 dark:border-slate-700/40"
+                                        ? "bg-destructive/10 text-destructive border-destructive/25 hover:bg-destructive/15"
+                                        : "opacity-40 cursor-not-allowed bg-muted/40 text-muted-foreground border-border"
                                 )}
                             >
                                 <RotateCcw size={12} /> Clear Filters
@@ -417,13 +413,27 @@ export default function OpeningStockPage() {
                 </div>
 
                 {/* Table Section */}
-                <div className="bg-white dark:bg-slate-900 rounded-[2rem] border border-slate-200 dark:border-slate-800 p-6 shadow-sm">
-                    <DataTable 
-                        data={filteredEntries} 
-                        columns={columns} 
-                        isLoading={loading} 
-                    />
-                </div>
+                <DataTable 
+                    data={filteredEntries} 
+                    columns={columns} 
+                    isLoading={loading}
+                    renderMobileCard={(row) => (
+                        <div className="p-4 rounded-xl border border-border bg-card space-y-2">
+                            <div className="flex items-center justify-between gap-2">
+                                <span className="font-semibold text-foreground text-sm truncate">{row.productName}</span>
+                                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-primary/10 text-primary border border-primary/20">{row.stage}</span>
+                            </div>
+                            <div className="flex items-center justify-between text-xs text-muted-foreground font-mono">
+                                <span>{row.warehouseName}</span>
+                                <span className="font-bold text-foreground">{Number(row.qty).toLocaleString()} {row.unitName}</span>
+                            </div>
+                            <div className="flex items-center justify-between text-xs font-mono pt-1 border-t border-border/60">
+                                <span className="text-muted-foreground">{row.origin}</span>
+                                <span className="font-bold text-foreground">Rs. {Number(row.totalValue).toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
+                            </div>
+                        </div>
+                    )}
+                />
             </div>
 
             {/* Modal: Add Opening Stock Form */}

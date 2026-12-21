@@ -1143,8 +1143,8 @@ function ImportInvoiceForm() {
         return (
             <MainLayout>
                 <div className="flex flex-col items-center justify-center min-h-[60vh] gap-3">
-                    <div className="w-10 h-10 border-4 border-indigo-600 border-t-transparent rounded-full animate-spin"></div>
-                    <p className="text-sm font-bold text-slate-500">Loading Import Invoice for Editing...</p>
+                    <div className="w-10 h-10 border-4 border-primary border-t-transparent rounded-full animate-spin"></div>
+                    <p className="text-sm font-semibold text-muted-foreground">Loading Import Invoice for Editing...</p>
                 </div>
             </MainLayout>
         );
@@ -1152,59 +1152,55 @@ function ImportInvoiceForm() {
 
     return (
         <MainLayout>
-            <div className="w-full max-w-[1700px] mx-auto px-4 sm:px-6 lg:px-8 space-y-6 pb-36 animate-in fade-in duration-500">
+            <div className="w-full max-w-[1600px] mx-auto px-3 sm:px-5 lg:px-8 space-y-6 pb-36 animate-in fade-in duration-500">
                 {/* Header Action Bar */}
-                <div className="flex items-center justify-between">
+                <div className="flex flex-wrap items-center justify-between gap-3">
                     <button 
                         onClick={() => router.back()}
-                        className="flex items-center gap-2 text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white transition-colors font-bold text-sm"
+                        className="flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors font-semibold text-sm cursor-pointer"
                     >
                         <ArrowLeft size={16} /> Back to Invoices
                     </button>
-                    <div className="flex items-center gap-3">
+                    <div className="flex items-center gap-2 sm:gap-3 flex-wrap">
                         {isAnyEfs && (
-                            <span className="flex items-center gap-1.5 text-xs font-black px-3.5 py-1 bg-amber-500/10 text-amber-500 border border-amber-500/30 rounded-full uppercase tracking-wider">
+                            <span className="flex items-center gap-1.5 text-xs font-bold px-3.5 py-1 bg-amber-500/10 text-amber-500 border border-amber-500/30 rounded-full uppercase tracking-wider">
                                 <ShieldCheck size={14} /> EFS Duty Exempted Scheme
                             </span>
                         )}
-                        <span className="text-xs font-bold px-3 py-1 bg-sky-50 dark:bg-sky-500/10 text-sky-600 dark:text-sky-400 border border-sky-200 dark:border-sky-500/20 rounded-full uppercase tracking-wider">
+                        <span className="text-xs font-bold px-3 py-1 bg-primary/10 text-primary border border-primary/25 rounded-full uppercase tracking-wider">
                             Direct Import Purchase (GD)
                         </span>
                     </div>
                 </div>
 
-                {/* Import Hero Card */}
-                <div className="bg-slate-950 rounded-[2rem] p-8 shadow-2xl shadow-indigo-500/10 relative border border-slate-800 z-10">
-                    <div className="absolute inset-0 overflow-hidden rounded-[2rem] pointer-events-none">
-                        <div className="absolute top-0 right-0 w-96 h-96 bg-indigo-500/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2 pointer-events-none"></div>
-                    </div>
-                    
-                    <div className="relative z-20 grid grid-cols-1 lg:grid-cols-12 gap-8">
+                {/* Import Header Card */}
+                <div className="bg-gradient-to-br from-card via-primary/[0.03] to-primary/[0.10] rounded-2xl p-5 sm:p-8 shadow-sm relative border border-primary/20 z-10">
+                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8">
                         {/* Title Header */}
                         <div className="lg:col-span-3 space-y-4">
                             <div>
                                 <div className="flex items-center gap-2 mb-2 flex-wrap">
-                                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-black uppercase tracking-wider bg-sky-500/20 text-sky-400 border border-sky-500/30">
+                                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-primary/10 text-primary border border-primary/25">
                                         ● {(activeEditId || editId) ? 'Edit Import Bill' : 'Direct Import Bill'}
                                     </span>
                                     <span className={cn(
-                                        "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-black uppercase tracking-wider border",
+                                        "inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider border",
                                         invoiceStatus === 'DRAFT'
-                                            ? "bg-amber-500/20 text-amber-300 border-amber-500/40"
-                                            : "bg-emerald-500/20 text-emerald-300 border-emerald-500/40"
+                                            ? "bg-amber-500/10 text-amber-500 border-amber-500/30"
+                                            : "bg-status-posted/10 text-status-posted border-status-posted/25"
                                     )}>
                                         {invoiceStatus === 'DRAFT' ? 'DRAFT / INCOMPLETE' : 'POSTED'}
                                     </span>
                                     {lastSavedAt && (
-                                        <span className="text-[11px] text-slate-400 font-mono">
+                                        <span className="text-[11px] text-muted-foreground font-mono">
                                             Saved {lastSavedAt}
                                         </span>
                                     )}
                                 </div>
-                                <h1 className="text-3xl font-black text-white tracking-tight">
+                                <h1 className="text-2xl sm:text-3xl font-extrabold text-foreground tracking-tight">
                                     {editId ? `Edit Import Bill (${formData.invoiceNo || 'IMP'})` : 'New Import Bill'}
                                 </h1>
-                                <p className="text-slate-400 font-medium text-xs mt-1 leading-relaxed">
+                                <p className="text-muted-foreground text-xs sm:text-sm mt-1 leading-relaxed">
                                     {editId 
                                         ? 'Modify Goods Declaration (GD), EFS, duties, and landed valuation.' 
                                         : 'Direct Goods Declaration (GD) & Commercial Import Invoice with EFS & ITP calculation.'}
@@ -1213,39 +1209,39 @@ function ImportInvoiceForm() {
                         </div>
                         
                         {/* Import Details Form */}
-                        <div className="lg:col-span-9 grid grid-cols-1 md:grid-cols-3 gap-5">
+                        <div className="lg:col-span-9 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 sm:gap-5">
                             <div className="space-y-2">
-                                <label className="flex items-center gap-2 text-xs font-bold text-slate-400 uppercase tracking-widest">
-                                    <Building2 size={14} /> Import Account / Supplier <span className="text-rose-400">*</span>
+                                <label className="flex items-center gap-2 text-xs font-semibold text-foreground uppercase tracking-wider">
+                                    <Building2 size={14} className="text-primary" /> Import Account / Supplier <span className="text-destructive">*</span>
                                 </label>
                                 <Combobox
                                     options={supplierOptions}
                                     value={formData.supplierId}
                                     onChange={(val) => setFormData({ ...formData, supplierId: val })}
                                     placeholder="Select import account..."
-                                    className="w-full bg-slate-900/50 border-slate-700 text-white"
+                                    className="w-full"
                                 />
                             </div>
 
                             <div className="space-y-2">
-                                <label className="flex items-center gap-2 text-xs font-bold text-slate-400 uppercase tracking-widest">
-                                    <Building2 size={14} /> Beneficiary (Foreign Exporter)
+                                <label className="flex items-center gap-2 text-xs font-semibold text-foreground uppercase tracking-wider">
+                                    <Building2 size={14} className="text-primary" /> Beneficiary (Foreign Exporter)
                                 </label>
                                 <input
                                     type="text"
                                     value={formData.beneficiaryName || ''}
                                     onChange={(e) => setFormData({ ...formData, beneficiaryName: e.target.value })}
                                     placeholder="e.g. Shaoxing Textiles Co."
-                                    className="w-full p-2.5 rounded-xl bg-slate-900/50 border border-slate-700 text-white outline-none focus:ring-2 focus:ring-indigo-500 text-sm"
+                                    className="w-full h-10 px-3 rounded-xl bg-background border border-border text-foreground placeholder:text-muted-foreground outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary text-sm"
                                 />
                             </div>
 
                             <div className="space-y-2">
-                                <label className="flex items-center gap-2 text-xs font-bold text-slate-400 uppercase tracking-widest">
-                                    <Warehouse size={14} /> Target Warehouse (Optional)
+                                <label className="flex items-center gap-2 text-xs font-semibold text-foreground uppercase tracking-wider">
+                                    <Warehouse size={14} className="text-primary" /> Target Warehouse (Optional)
                                 </label>
                                 <select
-                                    className="w-full p-2.5 rounded-xl bg-slate-900/50 border border-slate-700 text-white outline-none focus:ring-2 focus:ring-indigo-500 text-sm"
+                                    className="w-full h-10 px-3 rounded-xl bg-background border border-border text-foreground outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary text-sm"
                                     value={formData.warehouseId}
                                     onChange={(e) => setFormData({ ...formData, warehouseId: e.target.value })}
                                 >
@@ -1256,7 +1252,7 @@ function ImportInvoiceForm() {
 
                             {/* GD & BL Info */}
                             <div className="space-y-2">
-                                <label className="flex items-center gap-2 text-xs font-bold text-indigo-400 uppercase tracking-widest">
+                                <label className="flex items-center gap-2 text-xs font-semibold text-primary uppercase tracking-wider">
                                     <FileText size={14} /> GD Number
                                 </label>
                                 <input
@@ -1264,38 +1260,38 @@ function ImportInvoiceForm() {
                                     value={formData.gdNumber || ''}
                                     onChange={(e) => setFormData({ ...formData, gdNumber: e.target.value })}
                                     placeholder="e.g. KAPE-HC-12345-2026"
-                                    className="w-full p-2.5 rounded-xl bg-slate-900/50 border border-indigo-500/30 text-white outline-none focus:ring-2 focus:ring-indigo-500 text-sm font-semibold"
+                                    className="w-full h-10 px-3 rounded-xl bg-background border border-primary/30 text-foreground placeholder:text-muted-foreground outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary text-sm font-semibold font-mono"
                                 />
                             </div>
 
                             <div className="space-y-2">
-                                <label className="flex items-center gap-2 text-xs font-bold text-slate-400 uppercase tracking-widest">
-                                    <FileText size={14} /> BL Number
+                                <label className="flex items-center gap-2 text-xs font-semibold text-foreground uppercase tracking-wider">
+                                    <FileText size={14} className="text-primary" /> BL Number
                                 </label>
                                 <input
                                     type="text"
                                     value={formData.blNumber || ''}
                                     onChange={(e) => setFormData({ ...formData, blNumber: e.target.value })}
                                     placeholder="e.g. MAEU12345678"
-                                    className="w-full p-2.5 rounded-xl bg-slate-900/50 border border-slate-700 text-white outline-none focus:ring-2 focus:ring-indigo-500 text-sm"
+                                    className="w-full h-10 px-3 rounded-xl bg-background border border-border text-foreground placeholder:text-muted-foreground outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary text-sm font-mono"
                                 />
                             </div>
 
                             <div className="space-y-2">
-                                <label className="flex items-center gap-2 text-xs font-bold text-slate-400 uppercase tracking-widest">
-                                    <Calendar size={14} /> Invoice Date
+                                <label className="flex items-center gap-2 text-xs font-semibold text-foreground uppercase tracking-wider">
+                                    <Calendar size={14} className="text-primary" /> Invoice Date
                                 </label>
                                 <input
                                     type="date"
                                     value={formData.date}
                                     onChange={(e) => setFormData({ ...formData, date: e.target.value })}
-                                    className="w-full p-2.5 rounded-xl bg-slate-900/50 border border-slate-700 text-white outline-none focus:ring-2 focus:ring-indigo-500 text-sm"
+                                    className="w-full h-10 px-3 rounded-xl bg-background border border-border text-foreground font-mono outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary text-sm"
                                 />
                             </div>
 
                             {/* Dual Exchange Rates */}
                             <div className="space-y-2">
-                                <label className="flex items-center gap-2 text-xs font-bold text-emerald-400 uppercase tracking-widest" title="Commercial Bank exchange rate charged when retiring shipping documents">
+                                <label className="flex items-center gap-2 text-xs font-semibold text-status-posted uppercase tracking-wider" title="Commercial Bank exchange rate charged when retiring shipping documents">
                                     <Calculator size={14} /> Bank Doc Rate (PKR)
                                 </label>
                                 <input
@@ -1304,13 +1300,13 @@ function ImportInvoiceForm() {
                                     value={formData.docExchangeRate || ''}
                                     onChange={(e) => handleExchangeRateChange('docExchangeRate', parseFloat(e.target.value))}
                                     placeholder="e.g. 280.50"
-                                    className="w-full p-2.5 rounded-xl bg-slate-900/50 border border-emerald-500/40 text-emerald-300 outline-none focus:ring-2 focus:ring-emerald-500 text-sm font-bold"
+                                    className="w-full h-10 px-3 rounded-xl bg-background border border-status-posted/40 text-status-posted outline-none focus:ring-2 focus:ring-status-posted/25 text-sm font-bold font-mono tabular-nums"
                                 />
-                                <span className="text-[10px] text-slate-500 block">Supplier commercial cost rate</span>
+                                <span className="text-[10px] text-muted-foreground block">Supplier commercial cost rate</span>
                             </div>
 
                             <div className="space-y-2">
-                                <label className="flex items-center gap-2 text-xs font-bold text-amber-400 uppercase tracking-widest" title="Customs/National Bank exchange rate printed on GD for duties">
+                                <label className="flex items-center gap-2 text-xs font-semibold text-amber-500 uppercase tracking-wider" title="Customs/National Bank exchange rate printed on GD for duties">
                                     <Calculator size={14} /> Customs GD Rate (PKR)
                                 </label>
                                 <input
@@ -1319,52 +1315,52 @@ function ImportInvoiceForm() {
                                     value={formData.customsExchangeRate || ''}
                                     onChange={(e) => handleExchangeRateChange('customsExchangeRate', parseFloat(e.target.value))}
                                     placeholder="e.g. 278.20"
-                                    className="w-full p-2.5 rounded-xl bg-slate-900/50 border border-amber-500/40 text-amber-300 outline-none focus:ring-2 focus:ring-amber-500 text-sm font-bold"
+                                    className="w-full h-10 px-3 rounded-xl bg-background border border-amber-500/40 text-amber-500 outline-none focus:ring-2 focus:ring-amber-500/25 text-sm font-bold font-mono tabular-nums"
                                 />
-                                <span className="text-[10px] text-slate-500 block">GD duty assessment currency rate</span>
+                                <span className="text-[10px] text-muted-foreground block">GD duty assessment currency rate</span>
                             </div>
 
                             <div className="space-y-2">
-                                <label className="flex items-center gap-2 text-xs font-bold text-slate-400 uppercase tracking-widest">
-                                    <Calculator size={14} /> Foreign Total (Invoice Val)
+                                <label className="flex items-center gap-2 text-xs font-semibold text-foreground uppercase tracking-wider">
+                                    <Calculator size={14} className="text-primary" /> Foreign Total (Invoice Val)
                                 </label>
                                 <input
                                     type="number"
                                     value={formData.foreignTotal || ''}
                                     onChange={(e) => setFormData({ ...formData, foreignTotal: parseFloat(e.target.value) })}
                                     placeholder="0.00"
-                                    className="w-full p-2.5 rounded-xl bg-slate-900/50 border border-slate-700 text-white outline-none focus:ring-2 focus:ring-indigo-500 text-sm font-semibold"
+                                    className="w-full h-10 px-3 rounded-xl bg-background border border-border text-foreground outline-none focus:ring-2 focus:ring-primary/25 text-sm font-semibold font-mono tabular-nums"
                                 />
-                                <span className="text-[10px] text-slate-500 block">Foreign currency sum</span>
+                                <span className="text-[10px] text-muted-foreground block">Foreign currency sum</span>
                             </div>
                         </div>
                     </div>
                 </div>
 
                 {/* Items Section */}
-                <div className="bg-white dark:bg-slate-900 rounded-[2rem] border border-slate-200 dark:border-slate-800 shadow-sm overflow-visible">
-                    <div className="p-6 border-b border-slate-100 dark:border-slate-800 flex justify-between items-center bg-slate-50/50 dark:bg-slate-900/50">
-                        <div className="flex items-center gap-3">
-                            <h2 className="text-lg font-black text-slate-800 dark:text-white flex items-center gap-2">
-                                <Receipt size={20} className="text-indigo-500" /> Billed Items
+                <div className="bg-card rounded-2xl border border-border shadow-sm overflow-visible">
+                    <div className="p-4 sm:p-6 border-b border-border flex flex-col sm:flex-row justify-between sm:items-center gap-3 bg-muted/20 rounded-t-2xl">
+                        <div className="flex items-center gap-3 flex-wrap">
+                            <h2 className="text-base sm:text-lg font-bold text-foreground flex items-center gap-2">
+                                <Receipt size={20} className="text-primary" /> Billed Items
                             </h2>
                             {isAnyEfs && (
-                                <span className="px-3 py-1 bg-amber-500/10 border border-amber-500/30 text-amber-500 font-extrabold text-xs rounded-xl">
+                                <span className="px-3 py-1 bg-amber-500/10 border border-amber-500/30 text-amber-500 font-bold text-xs rounded-xl">
                                     ● EFS ACTIVE: CD, RD, ACD, ST, IT = 0 (Exempt)
                                 </span>
                             )}
                         </div>
                         <button 
                             onClick={handleAddItem}
-                            className="flex items-center gap-2 px-5 py-2.5 bg-indigo-50 dark:bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 rounded-xl font-bold text-sm hover:bg-indigo-100 dark:hover:bg-indigo-500/20 transition-colors"
+                            className="flex items-center justify-center gap-2 px-4 py-2 bg-primary/10 text-primary border border-primary/20 rounded-xl font-semibold text-sm hover:bg-primary/15 transition-colors cursor-pointer"
                         >
                             <Plus size={16} /> Add Product
                         </button>
                     </div>
 
-                    <div className="p-6 overflow-visible">
-                        <div className="w-full">
-                            <div className="grid grid-cols-12 gap-4 mb-3 px-4 text-xs font-bold uppercase tracking-widest text-slate-400">
+                    <div className="p-4 sm:p-6 overflow-x-auto">
+                        <div className="min-w-[850px]">
+                            <div className="grid grid-cols-12 gap-4 mb-3 px-4 py-2.5 rounded-xl bg-primary/12 border border-primary/20 text-[11px] font-bold uppercase tracking-wider text-foreground">
                                 <div className="col-span-4">Product</div>
                                 <div className="col-span-2">Unit</div>
                                 <div className="col-span-2 text-right">Bill Qty</div>
@@ -1398,50 +1394,50 @@ function ImportInvoiceForm() {
                                     const calculatedITPRate = qty > 0 ? ((assessedValPKR + effectiveCD + effectiveRD + effectiveACD) / qty) : 0;
 
                                     return (
-                                        <div key={item.id} className="bg-slate-50 dark:bg-slate-800/40 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 space-y-4 transition-all hover:border-indigo-300 dark:hover:border-indigo-500/40">
+                                        <div key={item.id} className="bg-muted/25 p-4 sm:p-5 rounded-xl border border-border/80 space-y-4 transition-all hover:border-primary/30">
                                             {/* Tier 1: Product, Qty, Commercial Supplier Rate */}
-                                            <div className="grid grid-cols-12 gap-4 items-center">
-                                                <div className="col-span-4">
-                                                    <label className="text-[11px] font-bold text-slate-400 uppercase tracking-widest block mb-1">Product</label>
+                                            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-4 items-center">
+                                                <div className="lg:col-span-4">
+                                                    <label className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider block mb-1">Product</label>
                                                     <Combobox
                                                         options={productOptions}
                                                         value={item.productId}
                                                         onChange={(val) => updateItem(item.id, 'productId', val)}
                                                         placeholder="Select product..."
                                                         searchPlaceholder="Search products by name, category, HS code..."
-                                                        className="w-full bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200"
+                                                        className="w-full"
                                                     />
                                                 </div>
 
-                                                <div className="col-span-2">
-                                                    <label className="text-[11px] font-bold text-slate-400 uppercase tracking-widest block mb-1">Unit</label>
+                                                <div className="lg:col-span-2">
+                                                    <label className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider block mb-1">Unit</label>
                                                     <Combobox
                                                         options={units.map(u => ({ value: u.id, label: u.name }))}
                                                         value={item.unitId || ''}
                                                         onChange={(val) => updateItem(item.id, 'unitId', val)}
                                                         placeholder="Unit..."
                                                         searchPlaceholder="Search units..."
-                                                        className="w-full bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200"
+                                                        className="w-full"
                                                     />
                                                 </div>
 
-                                                <div className="col-span-2">
-                                                    <label className="text-[11px] font-bold text-slate-400 uppercase tracking-widest block mb-1 text-right">Bill Qty</label>
+                                                <div className="lg:col-span-2">
+                                                    <label className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider block mb-1 text-right">Bill Qty</label>
                                                     <input
                                                         type="number"
                                                         value={item.qty || ''}
                                                         onChange={e => updateItem(item.id, 'qty', parseFloat(e.target.value))}
                                                         placeholder="0"
                                                         min="0"
-                                                        className="w-full p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-indigo-200 dark:border-indigo-500/30 text-indigo-700 dark:text-indigo-400 outline-none focus:ring-2 focus:ring-indigo-500 font-bold text-sm text-right"
+                                                        className="w-full p-2.5 rounded-xl bg-background border border-primary/30 text-primary outline-none focus:ring-2 focus:ring-primary/25 font-bold font-mono tabular-nums text-sm text-right"
                                                     />
                                                 </div>
                                                 
-                                                <div className="col-span-2">
+                                                <div className="lg:col-span-2">
                                                     <div className="flex justify-between items-center mb-1">
-                                                        <label className="text-[11px] font-bold text-slate-400 uppercase tracking-widest">Supplier Rate ($)</label>
+                                                        <label className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider">Supplier Rate ($)</label>
                                                         {totalFC > 0 && (
-                                                            <span className="text-[10px] font-extrabold text-emerald-500 dark:text-emerald-400">
+                                                            <span className="text-[10px] font-bold font-mono text-status-posted">
                                                                 Total: ${totalFC.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                                                             </span>
                                                         )}
@@ -1453,12 +1449,12 @@ function ImportInvoiceForm() {
                                                         onChange={e => updateItem(item.id, 'foreignRate', parseFloat(e.target.value))}
                                                         placeholder="0.00"
                                                         min="0"
-                                                        className="w-full p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 outline-none focus:ring-2 focus:ring-indigo-500 text-sm font-semibold text-right text-slate-900 dark:text-white"
+                                                        className="w-full p-2.5 rounded-xl bg-background border border-border outline-none focus:ring-2 focus:ring-primary/25 text-sm font-semibold font-mono tabular-nums text-right text-foreground"
                                                     />
                                                 </div>
 
-                                                <div className="col-span-1 text-center">
-                                                    <label className="text-[11px] font-bold text-slate-400 uppercase tracking-widest block mb-1">EFS</label>
+                                                <div className="lg:col-span-1 text-center">
+                                                    <label className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider block mb-1">EFS</label>
                                                     <label className="relative inline-flex items-center cursor-pointer">
                                                         <input 
                                                             type="checkbox" 
@@ -1466,15 +1462,15 @@ function ImportInvoiceForm() {
                                                             checked={item.isEFS}
                                                             onChange={e => updateItem(item.id, 'isEFS', e.target.checked)}
                                                         />
-                                                        <div className="w-8 h-4 bg-slate-200 peer-focus:outline-none rounded-full peer dark:bg-slate-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-3 after:w-3 after:transition-all dark:border-slate-600 peer-checked:bg-amber-500"></div>
+                                                        <div className="w-8 h-4 bg-muted peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-card after:border-border after:border after:rounded-full after:h-3 after:w-3 after:transition-all peer-checked:bg-amber-500"></div>
                                                     </label>
-                                                    {item.isEFS && <span className="text-[9px] block font-black text-amber-500 tracking-tighter">DUTY-FREE</span>}
+                                                    {item.isEFS && <span className="text-[9px] block font-bold text-amber-500 tracking-tighter">DUTY-FREE</span>}
                                                 </div>
 
-                                                <div className="col-span-1 flex justify-center items-center pt-4">
+                                                <div className="lg:col-span-1 flex justify-center items-center pt-4">
                                                     <button 
                                                         onClick={() => handleRemoveItem(item.id)}
-                                                        className="p-2.5 text-slate-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-500/10 rounded-xl transition-colors"
+                                                        className="p-2.5 text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-xl transition-colors cursor-pointer"
                                                         title="Remove Item"
                                                     >
                                                         <Trash2 size={18} />
@@ -1483,21 +1479,21 @@ function ImportInvoiceForm() {
                                             </div>
 
                                             {/* Tier 2: Customs Assessed Value & ITP Formula Breakdown */}
-                                            <div className="bg-white/80 dark:bg-slate-900/60 p-4 rounded-xl border border-slate-200/60 dark:border-slate-800/80 flex flex-wrap items-center gap-5 text-sm">
+                                            <div className="bg-card/80 p-3.5 sm:p-4 rounded-xl border border-border flex flex-wrap items-center gap-4 sm:gap-5 text-sm">
                                                 <div className="flex items-center gap-2">
-                                                    <span className="font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider text-xs">Assessed Rate ($):</span>
+                                                    <span className="font-bold text-muted-foreground uppercase tracking-wider text-xs">Assessed Rate ($):</span>
                                                     <input
                                                         type="number"
                                                         step="0.0001"
                                                         value={item.assessedRate || ''}
                                                         onChange={e => updateItem(item.id, 'assessedRate', parseFloat(e.target.value))}
                                                         placeholder="Rate ($)"
-                                                        className="w-28 p-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-right font-semibold text-xs text-slate-800 dark:text-slate-200"
+                                                        className="w-28 p-2 rounded-xl bg-background border border-border text-right font-semibold font-mono tabular-nums text-xs text-foreground"
                                                     />
                                                 </div>
 
                                                 <div className="flex items-center gap-2">
-                                                    <span className="font-bold text-indigo-500 dark:text-indigo-400 uppercase tracking-wider text-xs" title="GD printed Assessed Value in PKR (includes customs insurance & landing)">
+                                                    <span className="font-bold text-primary uppercase tracking-wider text-xs" title="GD printed Assessed Value in PKR (includes customs insurance & landing)">
                                                         Assessed Value (PKR):
                                                     </span>
                                                     <input
@@ -1506,27 +1502,27 @@ function ImportInvoiceForm() {
                                                         value={item.assessedValuePKR || ''}
                                                         onChange={e => updateItem(item.id, 'assessedValuePKR', parseFloat(e.target.value))}
                                                         placeholder="As per GD in PKR"
-                                                        className="w-44 p-2 rounded-xl bg-white dark:bg-slate-900 border border-indigo-400/50 text-right font-black text-xs text-indigo-600 dark:text-indigo-300 outline-none focus:ring-2 focus:ring-indigo-500 shadow-sm"
+                                                        className="w-40 p-2 rounded-xl bg-background border border-primary/40 text-right font-bold font-mono tabular-nums text-xs text-primary outline-none focus:ring-2 focus:ring-primary/25 shadow-sm"
                                                     />
                                                 </div>
 
                                                 {item.isEFS ? (
-                                                    <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400 font-bold text-xs">
+                                                    <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-status-posted/10 border border-status-posted/25 text-status-posted font-bold text-xs">
                                                         <ShieldCheck size={16} />
-                                                        <span>EFS EXEMPT: CD, RD & ACD = Rs. 0 (Duty-Free under SRO 957(I)/2021)</span>
+                                                        <span>EFS EXEMPT: CD, RD &amp; ACD = Rs. 0 (Duty-Free under SRO 957(I)/2021)</span>
                                                     </div>
                                                 ) : (
                                                     <>
                                                         {/* Toggle: % Auto from GD vs Manual PKR */}
-                                                        <div className="flex items-center bg-slate-100 dark:bg-slate-800 p-0.5 rounded-xl border border-slate-200 dark:border-slate-700">
+                                                        <div className="flex items-center bg-muted/50 p-0.5 rounded-xl border border-border">
                                                             <button
                                                                 type="button"
                                                                 onClick={() => updateItem(item.id, 'isAutoDuties', true)}
                                                                 className={cn(
-                                                                    "px-2.5 py-1 rounded-lg text-[10px] font-black tracking-tight transition-all flex items-center gap-1",
+                                                                    "px-2.5 py-1 rounded-lg text-[10px] font-bold tracking-tight transition-all flex items-center gap-1 cursor-pointer",
                                                                     isAutoDuties
-                                                                        ? "bg-indigo-600 text-white shadow-sm"
-                                                                        : "text-slate-500 hover:text-slate-700 dark:hover:text-slate-300"
+                                                                        ? "bg-primary text-primary-foreground shadow-sm"
+                                                                        : "text-muted-foreground hover:text-foreground"
                                                                 )}
                                                                 title="Auto-calculate duties from GD % table below"
                                                             >
@@ -1536,10 +1532,10 @@ function ImportInvoiceForm() {
                                                                 type="button"
                                                                 onClick={() => updateItem(item.id, 'isAutoDuties', false)}
                                                                 className={cn(
-                                                                    "px-2.5 py-1 rounded-lg text-[10px] font-black tracking-tight transition-all flex items-center gap-1",
+                                                                    "px-2.5 py-1 rounded-lg text-[10px] font-bold tracking-tight transition-all flex items-center gap-1 cursor-pointer",
                                                                     !isAutoDuties
                                                                         ? "bg-amber-600 text-white shadow-sm"
-                                                                        : "text-slate-500 hover:text-slate-700 dark:hover:text-slate-300"
+                                                                        : "text-muted-foreground hover:text-foreground"
                                                                 )}
                                                                 title="Enter custom PKR amounts manually"
                                                             >
@@ -1549,7 +1545,7 @@ function ImportInvoiceForm() {
 
                                                         {/* CD */}
                                                         <div className="flex items-center gap-1.5">
-                                                            <span className="font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider text-[11px]">
+                                                            <span className="font-bold text-muted-foreground uppercase tracking-wider text-[11px]">
                                                                 CD {isAutoDuties && dutyRates.cdRate > 0 ? `(${dutyRates.cdRate}%)` : '(PKR)'}:
                                                             </span>
                                                             <input
@@ -1559,17 +1555,17 @@ function ImportInvoiceForm() {
                                                                 disabled={isAutoDuties}
                                                                 placeholder={isAutoDuties ? `${autoCD.toLocaleString()}` : "0"}
                                                                 className={cn(
-                                                                    "w-28 p-1.5 rounded-xl border text-right font-bold text-xs transition-all",
+                                                                    "w-24 p-1.5 rounded-xl border text-right font-bold font-mono tabular-nums text-xs transition-all",
                                                                     isAutoDuties 
-                                                                        ? "bg-slate-100 dark:bg-slate-800/80 border-slate-200 dark:border-slate-700 text-indigo-700 dark:text-indigo-300 cursor-not-allowed select-none"
-                                                                        : "bg-white dark:bg-slate-900 border-amber-400 text-slate-800 dark:text-slate-200 focus:ring-2 focus:ring-amber-500"
+                                                                        ? "bg-muted/50 border-border text-primary cursor-not-allowed select-none"
+                                                                        : "bg-background border-amber-500/50 text-foreground focus:ring-2 focus:ring-amber-500/25"
                                                                 )}
                                                             />
                                                         </div>
 
                                                         {/* RD */}
                                                         <div className="flex items-center gap-1.5">
-                                                            <span className="font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider text-[11px]">
+                                                            <span className="font-bold text-muted-foreground uppercase tracking-wider text-[11px]">
                                                                 RD {isAutoDuties && dutyRates.rdRate > 0 ? `(${dutyRates.rdRate}%)` : '(PKR)'}:
                                                             </span>
                                                             <input
@@ -1579,17 +1575,17 @@ function ImportInvoiceForm() {
                                                                 disabled={isAutoDuties}
                                                                 placeholder={isAutoDuties ? `${autoRD.toLocaleString()}` : "0"}
                                                                 className={cn(
-                                                                    "w-28 p-1.5 rounded-xl border text-right font-bold text-xs transition-all",
+                                                                    "w-24 p-1.5 rounded-xl border text-right font-bold font-mono tabular-nums text-xs transition-all",
                                                                     isAutoDuties 
-                                                                        ? "bg-slate-100 dark:bg-slate-800/80 border-slate-200 dark:border-slate-700 text-indigo-700 dark:text-indigo-300 cursor-not-allowed select-none"
-                                                                        : "bg-white dark:bg-slate-900 border-amber-400 text-slate-800 dark:text-slate-200 focus:ring-2 focus:ring-amber-500"
+                                                                        ? "bg-muted/50 border-border text-primary cursor-not-allowed select-none"
+                                                                        : "bg-background border-amber-500/50 text-foreground focus:ring-2 focus:ring-amber-500/25"
                                                                 )}
                                                             />
                                                         </div>
 
                                                         {/* ACD */}
                                                         <div className="flex items-center gap-1.5">
-                                                            <span className="font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider text-[11px]">
+                                                            <span className="font-bold text-muted-foreground uppercase tracking-wider text-[11px]">
                                                                 ACD {isAutoDuties && dutyRates.acdRate > 0 ? `(${dutyRates.acdRate}%)` : '(PKR)'}:
                                                             </span>
                                                             <input
@@ -1599,10 +1595,10 @@ function ImportInvoiceForm() {
                                                                 disabled={isAutoDuties}
                                                                 placeholder="0"
                                                                 className={cn(
-                                                                    "w-24 p-1.5 rounded-xl border text-right font-bold text-xs transition-all",
+                                                                    "w-24 p-1.5 rounded-xl border text-right font-bold font-mono tabular-nums text-xs transition-all",
                                                                     isAutoDuties 
-                                                                        ? "bg-slate-100 dark:bg-slate-800/80 border-slate-200 dark:border-slate-700 text-indigo-700 dark:text-indigo-300 cursor-not-allowed select-none"
-                                                                        : "bg-white dark:bg-slate-900 border-amber-400 text-slate-800 dark:text-slate-200 focus:ring-2 focus:ring-amber-500"
+                                                                        ? "bg-muted/50 border-border text-primary cursor-not-allowed select-none"
+                                                                        : "bg-background border-amber-500/50 text-foreground focus:ring-2 focus:ring-amber-500/25"
                                                                 )}
                                                             />
                                                         </div>
@@ -1611,8 +1607,8 @@ function ImportInvoiceForm() {
 
                                                 {/* Calculated ITP Rate Badge */}
                                                 <div className="ml-auto flex items-center gap-3">
-                                                    <span className="text-xs text-slate-400 font-bold uppercase tracking-widest">(Assessed + Duties)/Qty:</span>
-                                                    <span className="px-4 py-1.5 bg-amber-500/10 border border-amber-500/30 text-amber-500 dark:text-amber-400 rounded-xl font-black text-sm whitespace-nowrap">
+                                                    <span className="text-xs text-muted-foreground font-semibold uppercase tracking-wider">(Assessed + Duties)/Qty:</span>
+                                                    <span className="px-3.5 py-1.5 bg-amber-500/10 border border-amber-500/25 text-amber-500 rounded-xl font-bold font-mono tabular-nums text-xs sm:text-sm whitespace-nowrap">
                                                         ITP Rate: Rs. {calculatedITPRate.toFixed(2)} / unit
                                                     </span>
                                                 </div>
@@ -1622,11 +1618,11 @@ function ImportInvoiceForm() {
                                 })}
 
                                 {formData.items.length === 0 && (
-                                    <div className="text-center p-12 border-2 border-dashed border-slate-200 dark:border-slate-800 rounded-2xl text-slate-400 font-bold flex flex-col items-center justify-center gap-3">
+                                    <div className="text-center p-12 border-2 border-dashed border-border rounded-2xl text-muted-foreground font-semibold flex flex-col items-center justify-center gap-3">
                                         <p>No items added yet. Click below to add an import product.</p>
                                         <button
                                             onClick={handleAddItem}
-                                            className="px-5 py-2.5 bg-indigo-600 text-white rounded-xl text-xs font-bold hover:bg-indigo-700 transition-colors flex items-center gap-2"
+                                            className="px-5 py-2.5 bg-primary text-primary-foreground rounded-xl text-xs font-semibold hover:bg-primary/90 transition-colors flex items-center gap-2 cursor-pointer"
                                         >
                                             <Plus size={14} /> Add Product
                                         </button>
@@ -1638,27 +1634,27 @@ function ImportInvoiceForm() {
                 </div>
 
                 {/* Insurance & Landing Charges Section */}
-                <div className="bg-white dark:bg-slate-900 rounded-[2rem] border border-slate-200 dark:border-slate-800 shadow-sm p-6">
-                    <div className="flex items-center justify-between mb-5 pb-4 border-b border-slate-100 dark:border-slate-800">
+                <div className="bg-card rounded-2xl border border-border shadow-sm p-5 sm:p-6">
+                    <div className="flex flex-wrap items-center justify-between gap-3 mb-5 pb-4 border-b border-border">
                         <div className="flex items-center gap-3">
-                            <div className="w-10 h-10 rounded-xl bg-sky-50 dark:bg-sky-500/10 flex items-center justify-center text-sky-600 dark:text-sky-400">
+                            <div className="w-10 h-10 rounded-xl bg-sky-500/10 border border-sky-500/20 flex items-center justify-center text-sky-500">
                                 <Anchor size={20} />
                             </div>
                             <div>
-                                <h3 className="text-base font-black text-slate-800 dark:text-white flex items-center gap-2">
-                                    Landed Charges (Insurance & Landing Charges)
+                                <h3 className="text-base font-bold text-foreground flex items-center gap-2">
+                                    Landed Charges (Insurance &amp; Landing Charges)
                                 </h3>
-                                <p className="text-xs text-slate-400">
-                                    Marine Insurance & Port Landing Charges capitalized into inventory cost (IAS 2).
+                                <p className="text-xs text-muted-foreground">
+                                    Marine Insurance &amp; Port Landing Charges capitalized into inventory cost (IAS 2).
                                 </p>
                             </div>
                         </div>
                         <div className="flex items-center gap-2">
                             <span className={cn(
-                                "text-[11px] font-extrabold px-3 py-1 rounded-full border transition-all",
+                                "text-[11px] font-bold px-3 py-1 rounded-full border transition-all",
                                 (isInsuranceCapitalized || isLandingCapitalized)
-                                    ? "bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-200 dark:border-emerald-500/20"
-                                    : "bg-slate-100 dark:bg-slate-800 text-slate-500 border-slate-200 dark:border-slate-700"
+                                    ? "bg-status-posted/10 text-status-posted border-status-posted/25"
+                                    : "bg-muted text-muted-foreground border-border"
                             )}>
                                 {(isInsuranceCapitalized && isLandingCapitalized) 
                                     ? "● Both Capitalized to Stock Cost"
@@ -1669,39 +1665,39 @@ function ImportInvoiceForm() {
                         </div>
                     </div>
 
-                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8">
                         {/* 1. Marine Insurance */}
-                        <div className="bg-slate-50 dark:bg-slate-800/40 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 space-y-4">
-                            <div className="flex items-center justify-between">
-                                <label className="text-xs font-black text-slate-700 dark:text-slate-200 uppercase tracking-wider flex items-center gap-2">
+                        <div className="bg-muted/25 p-5 rounded-xl border border-border/80 space-y-4">
+                            <div className="flex items-center justify-between flex-wrap gap-2">
+                                <label className="text-xs font-bold text-foreground uppercase tracking-wider flex items-center gap-2">
                                     <ShieldCheck size={16} className="text-sky-500" /> Marine Insurance
                                 </label>
                                 <div className="flex items-center gap-3">
-                                    <label className="text-[10px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5 cursor-pointer bg-white dark:bg-slate-900 px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-700 shadow-sm">
+                                    <label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5 cursor-pointer bg-background px-2.5 py-1 rounded-lg border border-border shadow-sm">
                                         <input 
                                             type="checkbox" 
                                             checked={isInsuranceCapitalized} 
                                             onChange={e => setIsInsuranceCapitalized(e.target.checked)} 
-                                            className="rounded border-slate-300 text-sky-600 focus:ring-sky-500 h-3.5 w-3.5" 
+                                            className="rounded border-border text-primary focus:ring-primary h-3.5 w-3.5" 
                                         />
-                                        <span className={cn(isInsuranceCapitalized ? "text-emerald-600 dark:text-emerald-400 font-extrabold" : "text-slate-400")}>
+                                        <span className={cn(isInsuranceCapitalized ? "text-status-posted font-bold" : "text-muted-foreground")}>
                                             {isInsuranceCapitalized ? 'Add to Cost' : 'Expense'}
                                         </span>
                                     </label>
-                                    <span className="text-xs font-extrabold text-sky-600 dark:text-sky-400">
+                                    <span className="text-xs font-bold font-mono tabular-nums text-sky-500">
                                         Calculated: Rs. {summary.insPKR.toLocaleString()}
                                     </span>
                                 </div>
                             </div>
 
-                            <div className="grid grid-cols-12 gap-3 items-center">
-                                <div className="col-span-5">
-                                    <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest block mb-1">Calculation Method</label>
+                            <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
+                                <div className="sm:col-span-5">
+                                    <label className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider block mb-1">Calculation Method</label>
                                     <div className="relative">
                                         <select
                                             value={insuranceType}
                                             onChange={(e) => handleInsuranceChange(e.target.value as any, insuranceValue)}
-                                            className="w-full p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 font-semibold text-xs outline-none focus:ring-2 focus:ring-sky-500"
+                                            className="w-full p-2.5 rounded-xl bg-background border border-border text-foreground font-semibold text-xs outline-none focus:ring-2 focus:ring-primary/25"
                                         >
                                             <option value="PERCENT">% (Assessed Value x 1%)</option>
                                             <option value="FC">$ (Foreign Currency at GD Rate)</option>
@@ -1710,8 +1706,8 @@ function ImportInvoiceForm() {
                                     </div>
                                 </div>
 
-                                <div className="col-span-3">
-                                    <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest block mb-1">
+                                <div className="sm:col-span-3">
+                                    <label className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider block mb-1">
                                         {insuranceType === 'PERCENT' ? 'Rate (%)' : insuranceType === 'FC' ? 'Amount ($)' : 'Amount (PKR)'}
                                     </label>
                                     <input
@@ -1720,55 +1716,55 @@ function ImportInvoiceForm() {
                                         value={insuranceValue}
                                         onChange={(e) => handleInsuranceChange(insuranceType, parseFloat(e.target.value) || 0)}
                                         placeholder="0.00"
-                                        className="w-full p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 font-bold text-sm text-right outline-none focus:ring-2 focus:ring-sky-500"
+                                        className="w-full p-2.5 rounded-xl bg-background border border-border text-foreground font-bold font-mono tabular-nums text-sm text-right outline-none focus:ring-2 focus:ring-primary/25"
                                     />
                                 </div>
 
-                                <div className="col-span-4">
-                                    <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest block mb-1">Credit Account (Payable)</label>
+                                <div className="sm:col-span-4">
+                                    <label className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider block mb-1">Credit Account (Payable)</label>
                                     <Combobox
                                         options={accounts.map(a => ({ value: a.id, label: `${a.code} - ${a.name}` }))}
                                         value={insuranceAccountId}
                                         onChange={(val) => setInsuranceAccountId(val)}
                                         placeholder="Insurance Payable..."
-                                        className="w-full bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-xs text-slate-800 dark:text-slate-200"
+                                        className="w-full text-xs"
                                     />
                                 </div>
                             </div>
                         </div>
 
                         {/* 2. Landing Charges */}
-                        <div className="bg-slate-50 dark:bg-slate-800/40 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 space-y-4">
-                            <div className="flex items-center justify-between">
-                                <label className="text-xs font-black text-slate-700 dark:text-slate-200 uppercase tracking-wider flex items-center gap-2">
+                        <div className="bg-muted/25 p-5 rounded-xl border border-border/80 space-y-4">
+                            <div className="flex items-center justify-between flex-wrap gap-2">
+                                <label className="text-xs font-bold text-foreground uppercase tracking-wider flex items-center gap-2">
                                     <Anchor size={16} className="text-amber-500" /> Landing Charges
                                 </label>
                                 <div className="flex items-center gap-3">
-                                    <label className="text-[10px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5 cursor-pointer bg-white dark:bg-slate-900 px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-700 shadow-sm">
+                                    <label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5 cursor-pointer bg-background px-2.5 py-1 rounded-lg border border-border shadow-sm">
                                         <input 
                                             type="checkbox" 
                                             checked={isLandingCapitalized} 
                                             onChange={e => setIsLandingCapitalized(e.target.checked)} 
-                                            className="rounded border-slate-300 text-amber-600 focus:ring-amber-500 h-3.5 w-3.5" 
+                                            className="rounded border-border text-amber-500 focus:ring-amber-500 h-3.5 w-3.5" 
                                         />
-                                        <span className={cn(isLandingCapitalized ? "text-emerald-600 dark:text-emerald-400 font-extrabold" : "text-slate-400")}>
+                                        <span className={cn(isLandingCapitalized ? "text-status-posted font-bold" : "text-muted-foreground")}>
                                             {isLandingCapitalized ? 'Add to Cost' : 'Expense'}
                                         </span>
                                     </label>
-                                    <span className="text-xs font-extrabold text-amber-600 dark:text-amber-400">
+                                    <span className="text-xs font-bold font-mono tabular-nums text-amber-500">
                                         Calculated: Rs. {summary.landPKR.toLocaleString()}
                                     </span>
                                 </div>
                             </div>
 
-                            <div className="grid grid-cols-12 gap-3 items-center">
-                                <div className="col-span-5">
-                                    <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest block mb-1">Calculation Method</label>
+                            <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
+                                <div className="sm:col-span-5">
+                                    <label className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider block mb-1">Calculation Method</label>
                                     <div className="relative">
                                         <select
                                             value={landingType}
                                             onChange={(e) => handleLandingChange(e.target.value as any, landingValue)}
-                                            className="w-full p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 font-semibold text-xs outline-none focus:ring-2 focus:ring-amber-500"
+                                            className="w-full p-2.5 rounded-xl bg-background border border-border text-foreground font-semibold text-xs outline-none focus:ring-2 focus:ring-primary/25"
                                         >
                                             <option value="PERCENT">% ((Assessed + Insurance) x 1%)</option>
                                             <option value="FC">$ (Foreign Currency at GD Rate)</option>
@@ -1777,8 +1773,8 @@ function ImportInvoiceForm() {
                                     </div>
                                 </div>
 
-                                <div className="col-span-3">
-                                    <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest block mb-1">
+                                <div className="sm:col-span-3">
+                                    <label className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider block mb-1">
                                         {landingType === 'PERCENT' ? 'Rate (%)' : landingType === 'FC' ? 'Amount ($)' : 'Amount (PKR)'}
                                     </label>
                                     <input
@@ -1787,18 +1783,18 @@ function ImportInvoiceForm() {
                                         value={landingValue}
                                         onChange={(e) => handleLandingChange(landingType, parseFloat(e.target.value) || 0)}
                                         placeholder="0.00"
-                                        className="w-full p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 font-bold text-sm text-right outline-none focus:ring-2 focus:ring-amber-500"
+                                        className="w-full p-2.5 rounded-xl bg-background border border-border text-foreground font-bold font-mono tabular-nums text-sm text-right outline-none focus:ring-2 focus:ring-primary/25"
                                     />
                                 </div>
 
-                                <div className="col-span-4">
-                                    <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest block mb-1">Credit Account (Payable)</label>
+                                <div className="sm:col-span-4">
+                                    <label className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider block mb-1">Credit Account (Payable)</label>
                                     <Combobox
                                         options={accounts.map(a => ({ value: a.id, label: `${a.code} - ${a.name}` }))}
                                         value={landingAccountId}
                                         onChange={(val) => setLandingAccountId(val)}
                                         placeholder="Port/Clearing Payable..."
-                                        className="w-full bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-xs text-slate-800 dark:text-slate-200"
+                                        className="w-full text-xs"
                                     />
                                 </div>
                             </div>
@@ -1807,21 +1803,21 @@ function ImportInvoiceForm() {
                 </div>
 
                 {/* Taxes & Charges Section */}
-                <div className="bg-white dark:bg-slate-900 rounded-[2rem] border border-slate-200 dark:border-slate-800 shadow-sm overflow-visible">
-                    <div className="p-6 border-b border-slate-100 dark:border-slate-800 flex flex-wrap justify-between items-center gap-4 bg-slate-50/50 dark:bg-slate-900/50">
+                <div className="bg-card rounded-2xl border border-border shadow-sm overflow-visible">
+                    <div className="p-4 sm:p-6 border-b border-border flex flex-wrap justify-between items-center gap-4 bg-muted/20 rounded-t-2xl">
                         <div>
-                            <h2 className="text-lg font-black text-slate-800 dark:text-white flex items-center gap-2">
-                                <Receipt size={20} className="text-indigo-500" /> Customs Duties & Taxes (GD)
+                            <h2 className="text-base sm:text-lg font-bold text-foreground flex items-center gap-2">
+                                <Receipt size={20} className="text-primary" /> Customs Duties &amp; Taxes (GD)
                             </h2>
-                            <p className="text-xs text-slate-400 mt-0.5">
-                                CD, RD, ACD (Capitalized to Stock), and Sales Tax 18% & Advance Income Tax Sec 148 (Adjustable Receivables).
+                            <p className="text-xs text-muted-foreground mt-0.5">
+                                CD, RD, ACD (Capitalized to Stock), and Sales Tax 18% &amp; Advance Income Tax Sec 148 (Adjustable Receivables).
                             </p>
                         </div>
-                        <div className="flex items-center gap-3">
+                        <div className="flex flex-wrap items-center gap-2 sm:gap-3">
                             {!isAnyEfs && (
                                 <button
                                     onClick={handleLoadStandardDuties}
-                                    className="flex items-center gap-2 px-4 py-2 bg-amber-50 dark:bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-200 dark:border-amber-500/30 rounded-xl font-bold text-xs hover:bg-amber-100 dark:hover:bg-amber-500/20 transition-colors"
+                                    className="flex items-center gap-2 px-4 py-2 bg-amber-500/10 text-amber-500 border border-amber-500/25 rounded-xl font-semibold text-xs hover:bg-amber-500/20 transition-colors cursor-pointer"
                                     title="Auto-fill CD, ACD, RD, ST 18%, AST 3%, IT Sec 148"
                                 >
                                     <Sparkles size={14} /> + Add Standard GD Duties (CD, RD, ST, IT)
@@ -1829,16 +1825,16 @@ function ImportInvoiceForm() {
                             )}
                             <button 
                                 onClick={handleAddTax}
-                                className="flex items-center gap-2 px-4 py-2 bg-indigo-50 dark:bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 rounded-xl font-bold text-sm hover:bg-indigo-100 dark:hover:bg-indigo-500/20 transition-colors"
+                                className="flex items-center gap-2 px-4 py-2 bg-primary/10 text-primary border border-primary/20 rounded-xl font-semibold text-sm hover:bg-primary/15 transition-colors cursor-pointer"
                             >
                                 <Plus size={16} /> Add Tax
                             </button>
                         </div>
                     </div>
 
-                    <div className="p-6 overflow-visible">
-                        <div className="w-full">
-                            <div className="grid grid-cols-12 gap-4 mb-3 px-4 text-xs font-bold uppercase tracking-widest text-slate-400">
+                    <div className="p-4 sm:p-6 overflow-x-auto">
+                        <div className="min-w-[850px]">
+                            <div className="grid grid-cols-12 gap-4 mb-3 px-4 py-2.5 rounded-xl bg-primary/12 border border-primary/20 text-[11px] font-bold uppercase tracking-wider text-foreground">
                                 <div className="col-span-2">Tax Type / Name</div>
                                 <div className="col-span-2">Account</div>
                                 <div className="col-span-2">Calculate On</div>
@@ -1853,14 +1849,14 @@ function ImportInvoiceForm() {
                                 {(formData.gdTaxes || []).map((tax: any, index: number) => {
                                     const computed = summary.calculatedTaxes[index];
                                     return (
-                                        <div key={tax.id} className="grid grid-cols-12 gap-4 items-center bg-slate-50 dark:bg-slate-800/50 p-3 rounded-2xl border border-slate-100 dark:border-slate-700/50 transition-all hover:border-indigo-200 dark:hover:border-indigo-500/30">
+                                        <div key={tax.id} className="grid grid-cols-12 gap-4 items-center bg-muted/25 p-3 rounded-xl border border-border/70 transition-all hover:border-primary/30">
                                             <div className="col-span-2">
                                                 <input
                                                     type="text"
                                                     value={tax.taxName || ''}
                                                     onChange={(e) => updateTax(tax.id, 'taxName', e.target.value)}
                                                     placeholder="Tax / Duty Name..."
-                                                    className="w-full p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-800 dark:text-slate-200 outline-none focus:ring-2 focus:ring-indigo-500"
+                                                    className="w-full p-2.5 rounded-xl bg-background border border-border text-xs font-semibold text-foreground outline-none focus:ring-2 focus:ring-primary/25"
                                                 />
                                             </div>
                                             <div className="col-span-2">
@@ -1870,7 +1866,7 @@ function ImportInvoiceForm() {
                                                     onChange={(val) => updateTax(tax.id, 'accountId', val)}
                                                     placeholder="Target Account..."
                                                     searchPlaceholder="Search accounts..."
-                                                    className="w-full bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-xs text-slate-800 dark:text-slate-200"
+                                                    className="w-full text-xs"
                                                 />
                                             </div>
                                             <div className="col-span-2">
@@ -1886,10 +1882,10 @@ function ImportInvoiceForm() {
                                                     onChange={(val) => updateTax(tax.id, 'calculation', val)}
                                                     placeholder="Calculate On..."
                                                     searchPlaceholder="Search options..."
-                                                    className="w-full bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-xs text-slate-800 dark:text-slate-200"
+                                                    className="w-full text-xs"
                                                 />
                                             </div>
-                                            <div className="col-span-1 text-right font-medium text-slate-500 text-xs">
+                                            <div className="col-span-1 text-right font-mono tabular-nums font-medium text-muted-foreground text-xs">
                                                 {Math.round(computed?.baseAmount || 0).toLocaleString()}
                                             </div>
                                             <div className="col-span-1">
@@ -1898,10 +1894,10 @@ function ImportInvoiceForm() {
                                                     value={tax.rate || ''}
                                                     onChange={e => updateTax(tax.id, 'rate', parseFloat(e.target.value))}
                                                     placeholder="0"
-                                                    className="w-full p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 outline-none focus:ring-2 focus:ring-indigo-500 text-xs font-medium text-right"
+                                                    className="w-full p-2.5 rounded-xl bg-background border border-border text-foreground outline-none focus:ring-2 focus:ring-primary/25 text-xs font-mono tabular-nums text-right"
                                                 />
                                             </div>
-                                            <div className="col-span-2 text-right font-black text-slate-800 dark:text-white text-sm">
+                                            <div className="col-span-2 text-right font-bold font-mono tabular-nums text-foreground text-sm">
                                                 {Math.round(computed?.taxAmount || 0).toLocaleString()}
                                             </div>
                                             <div className="col-span-1 flex flex-col items-center justify-center">
@@ -1912,16 +1908,16 @@ function ImportInvoiceForm() {
                                                         checked={tax.isCapitalized}
                                                         onChange={e => updateTax(tax.id, 'isCapitalized', e.target.checked)}
                                                     />
-                                                    <div className="w-9 h-5 bg-slate-200 peer-focus:outline-none rounded-full peer dark:bg-slate-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all dark:border-slate-600 peer-checked:bg-indigo-600"></div>
+                                                    <div className="w-9 h-5 bg-muted peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-card after:border-border after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-primary"></div>
                                                 </label>
-                                                <span className="text-[9px] font-bold text-slate-400 mt-0.5">
+                                                <span className="text-[9px] font-bold text-muted-foreground mt-0.5">
                                                     {tax.isCapitalized ? 'Stock Cost' : 'Receivable'}
                                                 </span>
                                             </div>
                                             <div className="col-span-1 flex justify-center">
                                                 <button 
                                                     onClick={() => handleRemoveTax(tax.id)}
-                                                    className="p-2 text-slate-300 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-500/10 rounded-xl transition-colors"
+                                                    className="p-2 text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-xl transition-colors cursor-pointer"
                                                 >
                                                     <Trash2 size={18} />
                                                 </button>
@@ -1930,8 +1926,8 @@ function ImportInvoiceForm() {
                                     );
                                 })}
                                 {(formData.gdTaxes || []).length === 0 && (
-                                    <div className="text-center p-8 border-2 border-dashed border-slate-200 dark:border-slate-800 rounded-2xl text-slate-400 font-bold text-sm">
-                                        No customs duties added yet. Click "+ Add Standard GD Duties" for commercial imports, or leave blank if 100% EFS exempt.
+                                    <div className="text-center p-8 border-2 border-dashed border-border rounded-2xl text-muted-foreground font-semibold text-sm">
+                                        No customs duties added yet. Click &quot;+ Add Standard GD Duties&quot; for commercial imports, or leave blank if 100% EFS exempt.
                                     </div>
                                 )}
                             </div>
@@ -1940,18 +1936,18 @@ function ImportInvoiceForm() {
                 </div>
 
                 {/* Other Landed Expenses Section */}
-                <div className="bg-white dark:bg-slate-900 rounded-[2rem] border border-slate-200 dark:border-slate-800 shadow-sm overflow-visible">
-                    <div className="p-6 border-b border-slate-100 dark:border-slate-800 flex flex-col md:flex-row md:items-center justify-between gap-4 bg-slate-50/50 dark:bg-slate-900/50">
+                <div className="bg-card rounded-2xl border border-border shadow-sm overflow-visible">
+                    <div className="p-4 sm:p-6 border-b border-border flex flex-col md:flex-row md:items-center justify-between gap-4 bg-muted/20 rounded-t-2xl">
                         <div className="flex items-center gap-3">
-                            <div className="w-10 h-10 rounded-xl bg-violet-50 dark:bg-violet-500/10 flex items-center justify-center text-violet-600 dark:text-violet-400">
+                            <div className="w-10 h-10 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary">
                                 <Truck size={20} />
                             </div>
                             <div>
-                                <h2 className="text-lg font-black text-slate-800 dark:text-white flex items-center gap-2">
+                                <h2 className="text-base sm:text-lg font-bold text-foreground flex items-center gap-2">
                                     Other Import Landed Expenses
                                 </h2>
-                                <p className="text-xs text-slate-400">
-                                    Clearing agent fees, Shipping line (DO), Container detention/demurrage, Port wharfage, Cartage & Inland freight.
+                                <p className="text-xs text-muted-foreground">
+                                    Clearing agent fees, Shipping line (DO), Container detention/demurrage, Port wharfage, Cartage &amp; Inland freight.
                                 </p>
                             </div>
                         </div>
@@ -1959,16 +1955,16 @@ function ImportInvoiceForm() {
                             <button 
                                 type="button"
                                 onClick={handleAddOtherExpense}
-                                className="flex items-center gap-2 px-4 py-2 bg-violet-50 dark:bg-violet-500/10 text-violet-600 dark:text-violet-400 rounded-xl font-bold text-xs hover:bg-violet-100 dark:hover:bg-violet-500/20 transition-colors"
+                                className="flex items-center gap-2 px-4 py-2 bg-primary/10 text-primary border border-primary/20 rounded-xl font-semibold text-xs hover:bg-primary/15 transition-colors cursor-pointer"
                             >
                                 <Plus size={14} /> Add Landed Expense
                             </button>
                         </div>
                     </div>
 
-                    <div className="p-6 overflow-visible">
-                        <div className="w-full">
-                            <div className="grid grid-cols-12 gap-3 mb-3 px-4 text-xs font-bold uppercase tracking-widest text-slate-400">
+                    <div className="p-4 sm:p-6 overflow-x-auto">
+                        <div className="min-w-[850px]">
+                            <div className="grid grid-cols-12 gap-3 mb-3 px-4 py-2.5 rounded-xl bg-primary/12 border border-primary/20 text-[11px] font-bold uppercase tracking-wider text-foreground">
                                 <div className="col-span-3">Expense Name</div>
                                 <div className="col-span-2 text-right">Amount (PKR)</div>
                                 <div className="col-span-3">Credit Account (Payable / Cash)</div>
@@ -1979,7 +1975,7 @@ function ImportInvoiceForm() {
 
                             <div className="space-y-3">
                                 {otherExpenses.map((exp: any) => (
-                                    <div key={exp.id} className="grid grid-cols-12 gap-3 items-center bg-slate-50 dark:bg-slate-800/40 p-3.5 rounded-2xl border border-slate-200/70 dark:border-slate-800 transition-all hover:border-violet-300 dark:hover:border-violet-500/30">
+                                    <div key={exp.id} className="grid grid-cols-12 gap-3 items-center bg-muted/25 p-3.5 rounded-xl border border-border/70 transition-all hover:border-primary/30">
                                         <div className="col-span-3">
                                             <input
                                                 type="text"
@@ -1987,7 +1983,7 @@ function ImportInvoiceForm() {
                                                 value={exp.title || ''}
                                                 onChange={e => handleUpdateOtherExpense(exp.id, 'title', e.target.value)}
                                                 placeholder="Expense Name (e.g. Clearing Agent)..."
-                                                className="w-full p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-800 dark:text-slate-200 outline-none focus:ring-2 focus:ring-violet-500"
+                                                className="w-full p-2.5 rounded-xl bg-background border border-border text-xs font-semibold text-foreground outline-none focus:ring-2 focus:ring-primary/25"
                                             />
                                             <datalist id="expense-suggestions">
                                                 <option value="Clearing Agent Charges / Commission" />
@@ -2007,7 +2003,7 @@ function ImportInvoiceForm() {
                                                 value={exp.amount}
                                                 onChange={e => handleUpdateOtherExpense(exp.id, 'amount', e.target.value === '' ? '' : parseFloat(e.target.value))}
                                                 placeholder="0"
-                                                className="w-full p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-black text-right text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-violet-500"
+                                                className="w-full p-2.5 rounded-xl bg-background border border-border text-xs font-bold font-mono tabular-nums text-right text-foreground outline-none focus:ring-2 focus:ring-primary/25"
                                             />
                                         </div>
 
@@ -2018,7 +2014,7 @@ function ImportInvoiceForm() {
                                                 onChange={val => handleUpdateOtherExpense(exp.id, 'accountId', val)}
                                                 placeholder="Select Payable / Cash Account..."
                                                 searchPlaceholder="Search accounts..."
-                                                className="w-full bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-xs text-slate-800 dark:text-slate-200"
+                                                className="w-full text-xs"
                                             />
                                         </div>
 
@@ -2030,9 +2026,9 @@ function ImportInvoiceForm() {
                                                     checked={exp.isCapitalized}
                                                     onChange={e => handleUpdateOtherExpense(exp.id, 'isCapitalized', e.target.checked)}
                                                 />
-                                                <div className="w-9 h-5 bg-slate-200 peer-focus:outline-none rounded-full peer dark:bg-slate-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all dark:border-slate-600 peer-checked:bg-emerald-600"></div>
+                                                <div className="w-9 h-5 bg-muted peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-card after:border-border after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-status-posted"></div>
                                             </label>
-                                            <span className={cn("text-[9px] font-black mt-0.5 tracking-tight", exp.isCapitalized ? "text-emerald-600 dark:text-emerald-400" : "text-slate-400")}>
+                                            <span className={cn("text-[9px] font-bold mt-0.5 tracking-tight", exp.isCapitalized ? "text-status-posted" : "text-muted-foreground")}>
                                                 {exp.isCapitalized ? 'Stock Cost' : 'Expense'}
                                             </span>
                                         </div>
@@ -2043,7 +2039,7 @@ function ImportInvoiceForm() {
                                                 value={exp.narration || ''}
                                                 onChange={e => handleUpdateOtherExpense(exp.id, 'narration', e.target.value)}
                                                 placeholder="Narration (e.g. BL #, Cheque #)..."
-                                                className="w-full p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-800 dark:text-slate-200 outline-none focus:ring-2 focus:ring-violet-500"
+                                                className="w-full p-2.5 rounded-xl bg-background border border-border text-xs font-medium text-foreground outline-none focus:ring-2 focus:ring-primary/25"
                                             />
                                         </div>
 
@@ -2051,7 +2047,7 @@ function ImportInvoiceForm() {
                                             <button 
                                                 type="button"
                                                 onClick={() => handleRemoveOtherExpense(exp.id)}
-                                                className="p-2 text-slate-300 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-500/10 rounded-xl transition-colors"
+                                                className="p-2 text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-xl transition-colors cursor-pointer"
                                                 title="Remove expense"
                                             >
                                                 <Trash2 size={16} />
@@ -2061,12 +2057,12 @@ function ImportInvoiceForm() {
                                 ))}
 
                                 {otherExpenses.length === 0 && (
-                                    <div className="text-center p-8 border-2 border-dashed border-slate-200 dark:border-slate-800 rounded-2xl text-slate-400 font-bold text-xs flex flex-col items-center justify-center gap-2">
+                                    <div className="text-center p-8 border-2 border-dashed border-border rounded-2xl text-muted-foreground font-semibold text-xs flex flex-col items-center justify-center gap-2">
                                         <p>No additional import landed expenses added.</p>
                                         <button
                                             type="button"
                                             onClick={handleAddOtherExpense}
-                                            className="px-4 py-2 bg-violet-600 text-white rounded-xl text-xs font-bold hover:bg-violet-700 transition-colors flex items-center gap-1.5"
+                                            className="px-4 py-2 bg-primary text-primary-foreground rounded-xl text-xs font-semibold hover:bg-primary/90 transition-colors flex items-center gap-1.5 cursor-pointer"
                                         >
                                             <Plus size={13} /> Add Landed Expense (Clearing / DO / Demurrage / Cartage)
                                         </button>
@@ -2078,11 +2074,11 @@ function ImportInvoiceForm() {
                 </div>
 
                 {/* Discount Section */}
-                <div className="bg-white dark:bg-slate-900 rounded-[2rem] border border-slate-200 dark:border-slate-800 shadow-sm p-6 mb-8 mt-6">
+                <div className="bg-card rounded-2xl border border-border shadow-sm p-5 sm:p-6 mb-8 mt-6">
                     <div className="flex items-center justify-between mb-4">
                         <div>
-                            <h3 className="text-base font-black text-slate-800 dark:text-white">Commercial Discount</h3>
-                            <p className="text-xs text-slate-400">Apply foreign currency or overall bill discount</p>
+                            <h3 className="text-base font-bold text-foreground">Commercial Discount</h3>
+                            <p className="text-xs text-muted-foreground">Apply foreign currency or overall bill discount</p>
                         </div>
                         <label className="relative inline-flex items-center cursor-pointer">
                             <input 
@@ -2091,20 +2087,20 @@ function ImportInvoiceForm() {
                                 checked={formData.hasDiscount}
                                 onChange={e => setFormData({ ...formData, hasDiscount: e.target.checked })}
                             />
-                            <div className="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer dark:bg-slate-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-slate-600 peer-checked:bg-indigo-600"></div>
+                            <div className="w-11 h-6 bg-muted peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-card after:border-border after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
                         </label>
                     </div>
 
                     {formData.hasDiscount && (
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-4 border-t border-slate-100 dark:border-slate-800">
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-4 border-t border-border">
                             <div>
-                                <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest block mb-1">Discount Amount (PKR)</label>
+                                <label className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider block mb-1.5">Discount Amount (PKR)</label>
                                 <input
                                     type="number"
                                     value={formData.discountAmount || ''}
                                     onChange={e => setFormData({ ...formData, discountAmount: parseFloat(e.target.value) || 0 })}
                                     placeholder="0.00"
-                                    className="w-full p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 outline-none focus:ring-2 focus:ring-indigo-500 font-bold text-sm"
+                                    className="w-full p-2.5 rounded-xl bg-background border border-border text-foreground outline-none focus:ring-2 focus:ring-primary/25 font-bold font-mono tabular-nums text-sm"
                                 />
                             </div>
                         </div>
@@ -2112,48 +2108,48 @@ function ImportInvoiceForm() {
                 </div>
 
                 {/* Sticky Action Footer */}
-                <div className="fixed bottom-0 left-0 lg:left-64 right-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl border-t border-slate-200/80 dark:border-slate-800/80 shadow-[0_-10px_40px_rgba(0,0,0,0.08)] p-4 transition-all">
-                    <div className="max-w-[1700px] mx-auto flex flex-col md:flex-row items-center justify-between gap-6 px-4 sm:px-6 lg:px-8">
-                        <div className="flex items-center gap-6 md:gap-8 w-full md:w-auto justify-between md:justify-start overflow-x-auto pb-2 md:pb-0">
+                <div className="fixed bottom-0 left-0 lg:left-64 right-0 z-40 bg-card/95 backdrop-blur-xl border-t border-border shadow-lg p-4 transition-all">
+                    <div className="max-w-[1600px] mx-auto flex flex-col md:flex-row items-center justify-between gap-4 px-3 sm:px-6 lg:px-8">
+                        <div className="flex flex-wrap items-center gap-4 sm:gap-6 md:gap-8 w-full md:w-auto justify-between md:justify-start">
                             <div>
-                                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest whitespace-nowrap">Goods Value (FC)</p>
-                                <p className="text-sm font-black text-slate-700 dark:text-slate-200 whitespace-nowrap">
+                                <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider whitespace-nowrap">Goods Value (FC)</p>
+                                <p className="text-sm font-bold font-mono tabular-nums text-foreground whitespace-nowrap">
                                     Rs. {Math.round(summary.subtotal).toLocaleString()}
                                 </p>
                             </div>
 
                             <div>
-                                <p className="text-[10px] font-bold text-sky-500 uppercase tracking-widest whitespace-nowrap">Insurance & Landing</p>
-                                <p className="text-sm font-black text-sky-600 dark:text-sky-400 whitespace-nowrap">
+                                <p className="text-[10px] font-bold text-sky-500 uppercase tracking-wider whitespace-nowrap">Insurance & Landing</p>
+                                <p className="text-sm font-bold font-mono tabular-nums text-sky-500 whitespace-nowrap">
                                     + Rs. {Math.round(summary.gdChargesTotal).toLocaleString()}
                                 </p>
                             </div>
 
                             <div>
-                                <p className="text-[10px] font-bold text-emerald-500 uppercase tracking-widest whitespace-nowrap">Duties & Taxes</p>
-                                <p className="text-sm font-black text-emerald-600 dark:text-emerald-400 whitespace-nowrap">
+                                <p className="text-[10px] font-bold text-status-posted uppercase tracking-wider whitespace-nowrap">Duties & Taxes</p>
+                                <p className="text-sm font-bold font-mono tabular-nums text-status-posted whitespace-nowrap">
                                     + Rs. {Math.round(summary.taxTotal).toLocaleString()}
                                 </p>
                             </div>
 
                             {summary.otherExpensesTotal > 0 && (
                                 <div>
-                                    <p className="text-[10px] font-bold text-violet-500 uppercase tracking-widest whitespace-nowrap">Other Landed Exp.</p>
-                                    <p className="text-sm font-black text-violet-600 dark:text-violet-400 whitespace-nowrap">
+                                    <p className="text-[10px] font-bold text-primary uppercase tracking-wider whitespace-nowrap">Other Landed Exp.</p>
+                                    <p className="text-sm font-bold font-mono tabular-nums text-primary whitespace-nowrap">
                                         + Rs. {Math.round(summary.otherExpensesTotal).toLocaleString()}
                                     </p>
                                 </div>
                             )}
 
-                            <div className="w-px h-8 bg-slate-200 dark:bg-slate-700 hidden md:block"></div>
+                            <div className="w-px h-8 bg-border hidden md:block"></div>
 
                             <div className="flex items-center gap-3">
-                                <div className="w-10 h-10 rounded-2xl bg-indigo-50 dark:bg-indigo-500/10 hidden md:flex items-center justify-center text-indigo-600 dark:text-indigo-400">
+                                <div className="w-10 h-10 rounded-xl bg-primary/10 border border-primary/20 hidden md:flex items-center justify-center text-primary">
                                     <Calculator size={20} />
                                 </div>
                                 <div>
-                                    <p className="text-[10px] font-bold text-indigo-500 uppercase tracking-widest whitespace-nowrap">Total Landed Value</p>
-                                    <p className="text-xl md:text-2xl font-black text-slate-900 dark:text-white tracking-tight leading-none mt-0.5 whitespace-nowrap">
+                                    <p className="text-[10px] font-bold text-primary uppercase tracking-wider whitespace-nowrap">Total Landed Value</p>
+                                    <p className="text-xl md:text-2xl font-extrabold font-mono tabular-nums text-foreground tracking-tight leading-none mt-0.5 whitespace-nowrap">
                                         Rs. {Math.round(summary.grandTotal).toLocaleString()}
                                     </p>
                                 </div>
@@ -2163,7 +2159,7 @@ function ImportInvoiceForm() {
                         <div className="flex flex-wrap gap-3 w-full md:w-auto shrink-0">
                             <button 
                                 onClick={() => router.back()}
-                                className="flex-1 md:flex-none px-5 py-3.5 rounded-2xl font-black text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors uppercase tracking-widest text-xs"
+                                className="flex-1 md:flex-none px-5 py-3 rounded-xl font-semibold text-muted-foreground hover:text-foreground hover:bg-muted transition-colors text-xs cursor-pointer"
                             >
                                 Cancel
                             </button>
@@ -2172,7 +2168,7 @@ function ImportInvoiceForm() {
                                 onClick={handleSaveDraft}
                                 disabled={isSavingDraft || isSubmitting}
                                 className={cn(
-                                    "flex-1 md:flex-none px-6 py-3.5 rounded-2xl font-black text-amber-700 dark:text-amber-300 bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 transition-all uppercase tracking-widest text-xs flex items-center justify-center gap-2",
+                                    "flex-1 md:flex-none px-5 py-3 rounded-xl font-semibold text-amber-500 bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 transition-all text-xs flex items-center justify-center gap-2 cursor-pointer",
                                     (isSavingDraft || isSubmitting) && "opacity-70 cursor-not-allowed"
                                 )}
                             >
@@ -2183,7 +2179,7 @@ function ImportInvoiceForm() {
                                 onClick={handleSubmit}
                                 disabled={isSubmitting || isSavingDraft || formData.items.length === 0}
                                 className={cn(
-                                    "flex-1 md:flex-none px-8 py-3.5 rounded-2xl font-black text-white bg-gradient-to-r from-indigo-500 to-violet-600 hover:from-indigo-600 hover:to-violet-700 shadow-xl shadow-indigo-500/20 transition-all uppercase tracking-widest text-xs flex items-center justify-center gap-2",
+                                    "flex-1 md:flex-none px-7 py-3 rounded-xl font-semibold text-primary-foreground bg-primary hover:bg-primary/90 shadow-sm transition-all text-xs flex items-center justify-center gap-2 cursor-pointer",
                                     (isSubmitting || isSavingDraft || formData.items.length === 0) && "opacity-70 cursor-not-allowed"
                                 )}
                             >
@@ -2195,15 +2191,15 @@ function ImportInvoiceForm() {
                 </div>
             </div>
             {postedInvoice && (
-                <div className="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
-                    <div className="w-full max-w-md bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl p-6 space-y-5 animate-in fade-in zoom-in-95 duration-200">
+                <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+                    <div className="w-full max-w-md bg-card rounded-2xl border border-border shadow-2xl p-6 space-y-5 animate-in fade-in zoom-in-95 duration-200">
                         <div className="flex items-center gap-3">
-                            <div className="w-12 h-12 rounded-2xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 flex items-center justify-center shrink-0">
-                                <CheckCircle2 size={26} />
+                            <div className="w-11 h-11 rounded-xl bg-status-posted/15 text-status-posted border border-status-posted/30 flex items-center justify-center shrink-0">
+                                <CheckCircle2 size={24} />
                             </div>
                             <div>
-                                <h3 className="text-lg font-black text-slate-900 dark:text-white">Import Invoice Posted!</h3>
-                                <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">
+                                <h3 className="text-lg font-bold text-foreground">Import Invoice Posted!</h3>
+                                <p className="text-xs text-muted-foreground font-medium">
                                     {postedInvoice.invoiceNo ? `Import Invoice #${postedInvoice.invoiceNo}` : 'Import Invoice'} has been saved &amp; posted.
                                 </p>
                             </div>
@@ -2213,7 +2209,7 @@ function ImportInvoiceForm() {
                                 <button
                                     type="button"
                                     onClick={() => router.push(`/finance/purchase/invoices/${postedInvoice.id}`)}
-                                    className="flex-1 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-colors"
+                                    className="flex-1 px-4 py-2.5 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground font-semibold text-xs flex items-center justify-center gap-2 transition-colors cursor-pointer"
                                 >
                                     <Eye size={15} /> View Invoice
                                 </button>
@@ -2221,7 +2217,7 @@ function ImportInvoiceForm() {
                             <button
                                 type="button"
                                 onClick={() => router.push('/finance/purchase/invoices')}
-                                className="flex-1 px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-colors border border-slate-200 dark:border-slate-700"
+                                className="flex-1 px-4 py-2.5 rounded-xl bg-muted hover:bg-muted/80 text-foreground font-semibold text-xs flex items-center justify-center gap-2 transition-colors border border-border cursor-pointer"
                             >
                                 <ArrowLeft size={15} /> Back to List
                             </button>

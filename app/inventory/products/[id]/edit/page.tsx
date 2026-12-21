@@ -471,22 +471,22 @@ export default function EditProductPage({ params }: { params: { id: string } }) 
 
     return (
         <MainLayout>
-            <div className="w-full max-w-[98%] 2xl:max-w-[1700px] mx-auto px-2 sm:px-4 space-y-6 pb-32 animate-in fade-in duration-500">
+            <div className="w-full max-w-[1600px] mx-auto px-3 sm:px-5 lg:px-8 space-y-6 pb-32 animate-in fade-in duration-500">
                 {/* Header Action Bar */}
                 <div className="flex items-center justify-between">
                     <button 
                         onClick={() => router.back()}
-                        className="flex items-center gap-2 text-slate-400 hover:text-white transition-colors"
+                        className="flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
                     >
                         <ArrowLeft size={18} />
                         <span className="font-semibold text-sm">Back to Products</span>
                     </button>
                     <div className="flex items-center gap-2">
-                        <span className="px-3 py-1 rounded-full text-xs font-mono font-bold bg-violet-500/10 text-violet-400 border border-violet-500/20">
+                        <span className="px-3 py-1 rounded-full text-xs font-mono font-bold bg-primary/10 text-primary border border-primary/20">
                             {formData.code || 'NO-SKU'}
                         </span>
                         {formData.stage && (
-                            <span className="px-3 py-1 rounded-full text-xs font-bold uppercase bg-indigo-500/10 text-indigo-400 border border-indigo-500/20">
+                            <span className="px-3 py-1 rounded-full text-xs font-bold uppercase bg-primary/10 text-primary border border-primary/20">
                                 Stage: {formData.stage}
                             </span>
                         )}
@@ -494,40 +494,41 @@ export default function EditProductPage({ params }: { params: { id: string } }) 
                 </div>
 
                 {/* Form Container */}
-                <div className="bg-slate-900/60 backdrop-blur-xl border border-slate-800 rounded-3xl p-6 sm:p-8 space-y-8 shadow-xl">
+                <div className="bg-gradient-to-br from-card via-primary/[0.03] to-primary/[0.09] border border-primary/20 rounded-2xl p-5 sm:p-8 space-y-6 shadow-sm">
                     <div>
-                        <h2 className="text-xl sm:text-2xl font-black text-white">Edit Product</h2>
-                        <p className="text-slate-400 text-sm mt-1">Update item properties, manufacturing stages, and opening stock lots.</p>
+                        <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-primary">Item Master</span>
+                        <h2 className="text-2xl sm:text-3xl font-extrabold text-foreground mt-0.5">Edit Product</h2>
+                        <p className="text-muted-foreground text-xs sm:text-sm mt-1">Update item properties, manufacturing stages, and opening stock lots.</p>
                     </div>
 
                     {/* Basic Info */}
                     <div className="space-y-4">
-                        <h3 className="text-sm font-bold text-slate-400 uppercase tracking-wider flex items-center gap-2">
-                            <PackageSearch size={16} /> Basic Information
+                        <h3 className="text-xs font-bold text-muted-foreground uppercase tracking-wider flex items-center gap-2">
+                            <PackageSearch size={16} className="text-primary" /> Basic Information
                         </h3>
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                             <div className="space-y-2">
-                                <label className="block text-xs font-bold text-slate-300 uppercase tracking-wider">
-                                    Item Code / SKU <span className="text-rose-500">*</span>
+                                <label className="block text-xs font-semibold text-foreground uppercase tracking-wider">
+                                    Item Code / SKU <span className="text-destructive">*</span>
                                 </label>
                                 <input
                                     type="text"
                                     required
-                                    className="w-full p-2.5 rounded-xl bg-slate-900/50 border border-slate-700 text-white outline-none focus:ring-2 focus:ring-violet-500 font-mono text-sm"
+                                    className="w-full h-10 px-3.5 rounded-xl bg-background border border-border text-foreground outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary font-mono text-sm"
                                     value={formData.code}
                                     onChange={e => setFormData({ ...formData, code: e.target.value })}
                                 />
                             </div>
 
                             <div className="space-y-2">
-                                <label className="block text-xs font-bold text-slate-300 uppercase tracking-wider">
-                                    Product Name <span className="text-rose-500">*</span>
+                                <label className="block text-xs font-semibold text-foreground uppercase tracking-wider">
+                                    Product Name <span className="text-destructive">*</span>
                                 </label>
                                 <input
                                     type="text"
                                     required
                                     placeholder="e.g. 75/36 DTY Polyester Yarn"
-                                    className="w-full p-2.5 rounded-xl bg-slate-900/50 border border-slate-700 text-white outline-none focus:ring-2 focus:ring-violet-500 text-sm"
+                                    className="w-full h-10 px-3.5 rounded-xl bg-background border border-border text-foreground outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary text-sm"
                                     value={formData.name}
                                     onChange={e => setFormData({ ...formData, name: e.target.value })}
                                 />
@@ -536,11 +537,11 @@ export default function EditProductPage({ params }: { params: { id: string } }) 
 
                         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                             <div className="space-y-2">
-                                <label className="block text-xs font-bold text-slate-300 uppercase tracking-wider">
-                                    Category <span className="text-rose-500">*</span>
+                                <label className="block text-xs font-semibold text-foreground uppercase tracking-wider">
+                                    Category <span className="text-destructive">*</span>
                                 </label>
                                 <select
-                                    className="w-full p-2.5 rounded-xl bg-slate-900/50 border border-slate-700 text-white outline-none focus:ring-2 focus:ring-violet-500 text-sm"
+                                    className="w-full h-10 px-3.5 rounded-xl bg-background border border-border text-foreground outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary text-sm"
                                     value={formData.categoryId}
                                     onChange={e => setFormData({ ...formData, categoryId: e.target.value })}
                                 >
@@ -550,11 +551,11 @@ export default function EditProductPage({ params }: { params: { id: string } }) 
                             </div>
 
                             <div className="space-y-2">
-                                <label className="block text-xs font-bold text-slate-300 uppercase tracking-wider">
-                                    Base Unit of Measure <span className="text-rose-500">*</span>
+                                <label className="block text-xs font-semibold text-foreground uppercase tracking-wider">
+                                    Base Unit of Measure <span className="text-destructive">*</span>
                                 </label>
                                 <select
-                                    className="w-full p-2.5 rounded-xl bg-slate-900/50 border border-slate-700 text-white outline-none focus:ring-2 focus:ring-violet-500 text-sm"
+                                    className="w-full h-10 px-3.5 rounded-xl bg-background border border-border text-foreground outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary text-sm"
                                     value={formData.baseUnitId}
                                     onChange={e => setFormData({ ...formData, baseUnitId: e.target.value })}
                                 >
@@ -564,14 +565,14 @@ export default function EditProductPage({ params }: { params: { id: string } }) 
                             </div>
 
                             <div className="space-y-2">
-                                <label className="flex items-center gap-2 text-xs font-bold text-slate-300 uppercase tracking-wider">
-                                    <Barcode size={14} /> HS Code <span className="text-rose-500">*</span>
+                                <label className="flex items-center gap-2 text-xs font-semibold text-foreground uppercase tracking-wider">
+                                    <Barcode size={14} className="text-primary" /> HS Code <span className="text-destructive">*</span>
                                 </label>
                                 <input
                                     type="text"
                                     required
                                     placeholder="e.g. 5402.3300"
-                                    className="w-full p-2.5 rounded-xl bg-slate-900/50 border border-slate-700 text-white outline-none focus:ring-2 focus:ring-violet-500 placeholder:text-slate-600 font-mono text-sm"
+                                    className="w-full h-10 px-3.5 rounded-xl bg-background border border-border text-foreground outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary placeholder:text-muted-foreground font-mono text-sm"
                                     value={formData.hsCode || ''}
                                     onChange={e => setFormData({ ...formData, hsCode: e.target.value })}
                                 />
@@ -580,71 +581,71 @@ export default function EditProductPage({ params }: { params: { id: string } }) 
                     </div>
 
                     {/* Product Behavior & Manufacturing Stages */}
-                    <div className="border-t border-slate-800 pt-6 space-y-4">
-                        <h3 className="text-sm font-bold text-slate-400 uppercase tracking-wider">Product Behavior & Production Stage</h3>
+                    <div className="border-t border-border pt-6 space-y-4">
+                        <h3 className="text-xs font-bold text-muted-foreground uppercase tracking-wider">Product Behavior &amp; Production Stage</h3>
                         
-                        <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-                            <label className="flex items-center gap-3 p-4 rounded-xl border border-slate-800 bg-slate-900/50 cursor-pointer hover:border-violet-500/50 transition-colors">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
+                            <label className="flex items-center gap-3 p-4 rounded-xl border border-border bg-card cursor-pointer hover:border-primary/40 transition-colors">
                                 <input 
                                     type="checkbox" 
-                                    className="w-5 h-5 rounded border-slate-700 text-violet-500 focus:ring-violet-500 bg-slate-800"
+                                    className="w-4 h-4 rounded border-border accent-primary cursor-pointer"
                                     checked={formData.canBeSold}
                                     onChange={(e) => setFormData({...formData, canBeSold: e.target.checked})}
                                 />
                                 <div>
-                                    <div className="text-sm font-bold text-white">Can be Sold</div>
-                                    <div className="text-xs text-slate-500">Sales Invoices</div>
+                                    <div className="text-sm font-bold text-foreground">Can be Sold</div>
+                                    <div className="text-xs text-muted-foreground">Sales Invoices</div>
                                 </div>
                             </label>
                             
-                            <label className="flex items-center gap-3 p-4 rounded-xl border border-slate-800 bg-slate-900/50 cursor-pointer hover:border-violet-500/50 transition-colors">
+                            <label className="flex items-center gap-3 p-4 rounded-xl border border-border bg-card cursor-pointer hover:border-primary/40 transition-colors">
                                 <input 
                                     type="checkbox" 
-                                    className="w-5 h-5 rounded border-slate-700 text-violet-500 focus:ring-violet-500 bg-slate-800"
+                                    className="w-4 h-4 rounded border-border accent-primary cursor-pointer"
                                     checked={formData.canBePurchased}
                                     onChange={(e) => setFormData({...formData, canBePurchased: e.target.checked})}
                                 />
                                 <div>
-                                    <div className="text-sm font-bold text-white">Can be Purchased</div>
-                                    <div className="text-xs text-slate-500">Purchase Invoices</div>
+                                    <div className="text-sm font-bold text-foreground">Can be Purchased</div>
+                                    <div className="text-xs text-muted-foreground">Purchase Invoices</div>
                                 </div>
                             </label>
 
-                            <label className="flex items-center gap-3 p-4 rounded-xl border border-slate-800 bg-slate-900/50 cursor-pointer hover:border-violet-500/50 transition-colors">
+                            <label className="flex items-center gap-3 p-4 rounded-xl border border-border bg-card cursor-pointer hover:border-primary/40 transition-colors">
                                 <input 
                                     type="checkbox" 
-                                    className="w-5 h-5 rounded border-slate-700 text-violet-500 focus:ring-violet-500 bg-slate-800"
+                                    className="w-4 h-4 rounded border-border accent-primary cursor-pointer"
                                     checked={formData.isManufactured}
                                     onChange={(e) => setFormData({...formData, isManufactured: e.target.checked})}
                                 />
                                 <div>
-                                    <div className="text-sm font-bold text-white">Is Manufactured</div>
-                                    <div className="text-xs text-slate-500">Produced internally via Job Work</div>
+                                    <div className="text-sm font-bold text-foreground">Is Manufactured</div>
+                                    <div className="text-xs text-muted-foreground">Produced internally via Job Work</div>
                                 </div>
                             </label>
 
-                            <label className="flex items-center gap-3 p-4 rounded-xl border border-slate-800 bg-slate-900/50 cursor-pointer hover:border-violet-500/50 transition-colors">
+                            <label className="flex items-center gap-3 p-4 rounded-xl border border-border bg-card cursor-pointer hover:border-primary/40 transition-colors">
                                 <input 
                                     type="checkbox" 
-                                    className="w-5 h-5 rounded border-slate-700 text-violet-500 focus:ring-violet-500 bg-slate-800"
+                                    className="w-4 h-4 rounded border-border accent-primary cursor-pointer"
                                     checked={formData.isService}
                                     onChange={(e) => setFormData({...formData, isService: e.target.checked})}
                                 />
                                 <div>
-                                    <div className="text-sm font-bold text-white">Is Service</div>
-                                    <div className="text-xs text-slate-500">Dyeing, Weaving, Printing</div>
+                                    <div className="text-sm font-bold text-foreground">Is Service</div>
+                                    <div className="text-xs text-muted-foreground">Dyeing, Weaving, Printing</div>
                                 </div>
                             </label>
                         </div>
 
                         {/* Manufacturing Stage Dropdown (Fully Editable) */}
                         {formData.isManufactured && (
-                            <div className="p-4 rounded-2xl bg-violet-950/20 border border-violet-500/30 space-y-2 animate-in fade-in duration-300">
-                                <label className="block text-xs font-bold text-violet-300 uppercase tracking-wider flex items-center gap-2">
-                                    <Layers size={14} className="text-violet-400" /> Manufacturing Stage <span className="text-rose-500">*</span>
+                            <div className="p-4 rounded-xl bg-primary/5 border border-primary/25 space-y-2 animate-in fade-in duration-300">
+                                <label className="block text-xs font-semibold text-primary uppercase tracking-wider flex items-center gap-2">
+                                    <Layers size={14} /> Manufacturing Stage <span className="text-destructive">*</span>
                                 </label>
                                 <select
-                                    className="w-full p-3 rounded-xl bg-slate-950 border border-violet-500/40 text-white outline-none focus:ring-2 focus:ring-violet-500 text-sm font-bold uppercase tracking-wide"
+                                    className="w-full h-10 px-3 rounded-xl bg-background border border-primary/30 text-foreground outline-none focus:ring-2 focus:ring-primary/25 text-sm font-semibold uppercase tracking-wide"
                                     value={formData.stage || ''}
                                     onChange={e => setFormData({ ...formData, stage: e.target.value })}
                                     required={formData.isManufactured}
@@ -1166,13 +1167,13 @@ export default function EditProductPage({ params }: { params: { id: string } }) 
                 </div>
 
                 {/* Sticky Action Footer */}
-                <div className="fixed bottom-0 left-0 lg:left-64 right-0 p-4 z-40 bg-slate-950/90 backdrop-blur-xl border-t border-slate-800 shadow-2xl">
-                    <div className="w-full max-w-[98%] 2xl:max-w-[1700px] mx-auto px-2 sm:px-4 flex flex-col md:flex-row items-center justify-end gap-4">
+                <div className="fixed bottom-0 left-0 lg:left-64 right-0 p-4 z-40 bg-card/95 backdrop-blur-xl border-t border-border shadow-lg">
+                    <div className="w-full max-w-[1600px] mx-auto px-2 sm:px-4 flex flex-col md:flex-row items-center justify-end gap-4">
                         <div className="flex gap-3 w-full md:w-auto">
                             <button 
                                 type="button"
                                 onClick={() => router.back()}
-                                className="flex-1 md:flex-none px-6 py-3.5 rounded-2xl font-bold text-slate-300 hover:bg-slate-800 transition-colors uppercase tracking-wider text-xs"
+                                className="flex-1 md:flex-none px-6 py-3 rounded-xl font-semibold text-muted-foreground hover:text-foreground hover:bg-muted transition-colors text-xs cursor-pointer"
                             >
                                 Cancel
                             </button>
@@ -1181,7 +1182,7 @@ export default function EditProductPage({ params }: { params: { id: string } }) 
                                 onClick={handleSubmit}
                                 disabled={loading || !formData.name?.trim() || !formData.categoryId || !formData.baseUnitId || !formData.hsCode?.trim()}
                                 className={cn(
-                                    "flex-1 md:flex-none px-8 py-3.5 rounded-2xl font-black text-white bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 shadow-xl shadow-indigo-500/25 transition-all uppercase tracking-wider text-xs flex items-center justify-center gap-2",
+                                    "flex-1 md:flex-none px-7 py-3 rounded-xl font-semibold text-primary-foreground bg-primary hover:bg-primary/90 shadow-sm transition-all text-xs flex items-center justify-center gap-2 cursor-pointer",
                                     (loading || !formData.name?.trim() || !formData.categoryId || !formData.baseUnitId || !formData.hsCode?.trim()) && "opacity-70 cursor-not-allowed"
                                 )}
                             >

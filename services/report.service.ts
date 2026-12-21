@@ -532,9 +532,17 @@ export class ReportService {
     /**
      * Aging Report
      */
-    static async getAgingReport(companyId: string, accountType: AccountType, endDate: Date) {
+    static async getAgingReport(companyId: string, accountType: AccountType | 'AR' | 'AP', endDate: Date) {
+        const whereClause: any = { companyId, isPosting: true };
+        if (accountType === ('AR' as any)) {
+            whereClause.Customer = { some: {} };
+        } else if (accountType === ('AP' as any)) {
+            whereClause.Supplier = { some: {} };
+        } else {
+            whereClause.type = accountType;
+        }
         const accounts = await prisma.account.findMany({
-            where: { companyId, type: accountType, isPosting: true }
+            where: whereClause
         });
 
         const report: any[] = [];
@@ -912,7 +920,7 @@ export class ReportService {
                     type: AccountType.ASSET,
                     OR: [
                         { name: { contains: 'Receivable', mode: 'insensitive' } },
-                        { Customer: { isNot: null } }
+                        { Customer: { some: {} } }
                     ],
                     NOT: { name: { contains: 'Tax', mode: 'insensitive' } }
                 },
@@ -928,7 +936,7 @@ export class ReportService {
                     type: AccountType.LIABILITY,
                     OR: [
                         { name: { contains: 'Payable', mode: 'insensitive' } },
-                        { Supplier: { isNot: null } }
+                        { Supplier: { some: {} } }
                     ],
                     NOT: { name: { contains: 'Tax', mode: 'insensitive' } }
                 },

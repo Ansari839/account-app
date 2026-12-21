@@ -140,25 +140,25 @@ export default function AccountMappingPage() {
 
     return (
         <MainLayout>
-            <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
+            <div className="w-full max-w-[1600px] mx-auto space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-700">
                 {/* Header */}
-                <div>
-                    <h1 className="text-3xl font-bold tracking-tight bg-gradient-to-r from-slate-900 to-slate-500 dark:from-white dark:to-slate-400 bg-clip-text text-transparent">
+                <div className="bg-gradient-to-br from-card via-card to-primary/[0.08] rounded-2xl p-6 border border-primary/20 shadow-sm">
+                    <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-foreground">
                         Account Mapping
                     </h1>
-                    <p className="text-slate-500 mt-1 uppercase text-[10px] font-bold tracking-widest">
+                    <p className="text-muted-foreground mt-1 uppercase text-[10px] font-bold tracking-widest">
                         System Accounts — Finance Module Integration
                     </p>
                 </div>
 
                 {/* Info Banner */}
-                <div className="bg-indigo-500/5 border border-indigo-500/20 rounded-2xl p-5 flex items-start gap-4">
-                    <Link2 size={20} className="text-indigo-500 mt-0.5 flex-shrink-0" />
+                <div className="bg-primary/[0.05] border border-primary/20 rounded-2xl p-5 flex items-start gap-4">
+                    <Link2 size={20} className="text-primary mt-0.5 flex-shrink-0" />
                     <div>
-                        <p className="text-sm font-bold text-slate-900 dark:text-white mb-1">
+                        <p className="text-sm font-bold text-foreground mb-1">
                             System Accounts kya hain?
                         </p>
-                        <p className="text-sm text-slate-600 dark:text-slate-400">
+                        <p className="text-sm text-muted-foreground">
                             Jab Sales Invoice, Purchase Invoice, ya Return create hota hai — system automatically double-entry journal banta hai.
                             Yahan aap define karte hain ke kaun sa account Debit/Credit ho. COA seed karne ke baad defaults automatically set ho jaate hain.
                         </p>
@@ -166,11 +166,11 @@ export default function AccountMappingPage() {
                 </div>
 
                 {needsSeed && (
-                    <div className="bg-amber-500/5 border border-amber-500/20 rounded-2xl p-5 flex items-center gap-4">
+                    <div className="bg-amber-500/10 border border-amber-500/25 rounded-2xl p-5 flex items-center gap-4">
                         <AlertCircle size={20} className="text-amber-500 flex-shrink-0" />
                         <div>
                             <p className="text-sm font-bold text-amber-700 dark:text-amber-400">COA accounts nahi milay</p>
-                            <p className="text-sm text-slate-600 dark:text-slate-400">
+                            <p className="text-sm text-muted-foreground">
                                 Pehle Chart of Accounts mein <strong>Auto Seed COA</strong> button click karein, phir yahan wapis aayein.
                             </p>
                         </div>
@@ -191,21 +191,21 @@ export default function AccountMappingPage() {
                             const selectedId = selected[key] || '';
 
                             return (
-                                <div key={key} className="bg-white dark:bg-slate-900/40 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
+                                <div key={key} className="bg-card border border-primary/20 rounded-2xl p-5 shadow-sm hover:border-primary/35 transition-colors">
                                     <div className="flex items-start gap-3 mb-4">
                                         <div className={`w-10 h-10 rounded-xl border flex items-center justify-center flex-shrink-0 ${colorMap[color]}`}>
                                             <BookOpen size={16} />
                                         </div>
                                         <div className="flex-1">
-                                            <p className="font-black text-slate-900 dark:text-white text-sm">{label}</p>
-                                            <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 leading-relaxed">{description}</p>
+                                            <p className="font-black text-foreground text-sm">{label}</p>
+                                            <p className="text-[11px] text-muted-foreground mt-0.5 leading-relaxed">{description}</p>
                                         </div>
                                     </div>
 
                                     {currentMapping && (
-                                        <div className="mb-3 px-3 py-2 bg-slate-50 dark:bg-slate-800/50 rounded-xl flex items-center gap-2">
-                                            <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Current:</span>
-                                            <span className="text-xs font-bold text-slate-700 dark:text-slate-300">
+                                        <div className="mb-3 px-3 py-2 bg-muted/30 border border-border/60 rounded-xl flex items-center gap-2">
+                                            <span className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">Current:</span>
+                                            <span className="text-xs font-bold text-foreground">
                                                 ({currentMapping.account.code}) {currentMapping.account.name}
                                             </span>
                                         </div>
@@ -213,7 +213,7 @@ export default function AccountMappingPage() {
 
                                     <div className="flex gap-2">
                                         <select
-                                            className="flex-1 bg-slate-50 dark:bg-slate-950/50 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2.5 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/50 transition-all"
+                                            className="flex-1 bg-background border border-border rounded-xl px-3 py-2.5 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 transition-all"
                                             value={selectedId}
                                             onChange={e => setSelected(prev => ({ ...prev, [key]: e.target.value }))}
                                         >
@@ -232,10 +232,10 @@ export default function AccountMappingPage() {
                                         <button
                                             onClick={() => handleSave(key)}
                                             disabled={isSaving || !selectedId || selectedId === currentMapping?.accountId}
-                                            className={`px-4 py-2.5 rounded-xl font-bold text-xs flex items-center gap-1.5 transition-all ${
+                                            className={`px-4 py-2.5 rounded-xl font-bold text-xs flex items-center gap-1.5 transition-all cursor-pointer ${
                                                 isSaved
-                                                    ? 'bg-emerald-500 text-white'
-                                                    : 'bg-indigo-600 text-white hover:bg-indigo-500 disabled:opacity-40 disabled:cursor-not-allowed'
+                                                    ? 'bg-emerald-600 text-white'
+                                                    : 'bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-40 disabled:cursor-not-allowed'
                                             }`}
                                         >
                                             {isSaving ? (

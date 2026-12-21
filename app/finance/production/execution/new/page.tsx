@@ -1557,7 +1557,7 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
         return (
             <MainLayout>
                 <div className="flex flex-col items-center justify-center min-h-[60vh]">
-                    <Loader2 className="w-10 h-10 text-indigo-500 animate-spin mb-3" />
+                    <Loader2 className="w-10 h-10 text-primary animate-spin mb-3" />
                     <p className="text-slate-500 font-bold">Loading Production Environment...</p>
                 </div>
             </MainLayout>
@@ -1569,17 +1569,17 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
             <div className="w-full max-w-[98%] 2xl:max-w-[1700px] mx-auto space-y-6 px-2 sm:px-4 pb-32 animate-in fade-in duration-300">
                 
                 {/* Header */}
-                <div className="flex flex-col md:flex-row justify-between md:items-center gap-4 bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+                <div className="flex flex-col md:flex-row justify-between md:items-center gap-4 bg-card p-6 rounded-2xl border border-border shadow-sm">
                     <div>
                         <div className="flex items-center gap-2 mb-1.5">
-                            <span className="px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20 flex items-center gap-1.5">
+                            <span className="px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-primary/10 text-primary border border-primary/25 flex items-center gap-1.5">
                                 <Factory size={14} /> {editId ? `Edit Batch: ${editBatchNo || 'Batch'}` : "Production Execution"}
                             </span>
                         </div>
-                        <h1 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight">
+                        <h1 className="text-2xl sm:text-3xl font-black text-foreground tracking-tight">
                             {editId ? `Edit Production Batch (${editBatchNo || 'Batch'})` : "Production Execution Entry"}
                         </h1>
-                        <p className="text-sm font-medium text-slate-500 dark:text-slate-400 mt-1">
+                        <p className="text-sm font-medium text-muted-foreground mt-1">
                             {editId 
                                 ? "Modify manufacturing output, raw materials, or service accruals for this completed batch." 
                                 : "Record batch production, allocate raw yarn from warehouse lots, and link job-work service bills."}
@@ -1587,15 +1587,15 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
                     </div>
 
                     {/* Mode Selector Tabs */}
-                    <div className="flex bg-slate-100 dark:bg-slate-800/80 p-1.5 rounded-xl border border-slate-200 dark:border-slate-700/60 shrink-0 gap-1.5 text-sm font-bold self-start md:self-auto">
+                    <div className="flex bg-muted/80 p-1.5 rounded-xl border border-border/60 shrink-0 gap-1.5 text-sm font-bold self-start md:self-auto">
                         <button
                             type="button"
                             onClick={() => setExecutionMode("DIRECT_FINISH")}
                             className={cn(
                                 "px-4 py-2.5 rounded-lg transition-all",
                                 executionMode === "DIRECT_FINISH" 
-                                    ? "bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-sm font-black" 
-                                    : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+                                    ? "bg-card text-primary shadow-sm font-black" 
+                                    : "text-slate-600 dark:text-muted-foreground hover:text-slate-900 dark:hover:text-white"
                             )}
                         >
                             1. Direct to Finish
@@ -1606,8 +1606,8 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
                             className={cn(
                                 "px-4 py-2.5 rounded-lg transition-all",
                                 executionMode === "YARN_TO_GREY" 
-                                    ? "bg-white dark:bg-slate-900 text-amber-600 dark:text-amber-400 shadow-sm font-black" 
-                                    : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+                                    ? "bg-card text-amber-600 dark:text-amber-400 shadow-sm font-black" 
+                                    : "text-slate-600 dark:text-muted-foreground hover:text-slate-900 dark:hover:text-white"
                             )}
                         >
                             2. Grey Fabric Only
@@ -1618,8 +1618,8 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
                             className={cn(
                                 "px-4 py-2.5 rounded-lg transition-all",
                                 executionMode === "GREY_TO_FINISH" 
-                                    ? "bg-white dark:bg-slate-900 text-emerald-600 dark:text-emerald-400 shadow-sm font-black" 
-                                    : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+                                    ? "bg-card text-emerald-600 dark:text-emerald-400 shadow-sm font-black" 
+                                    : "text-slate-600 dark:text-muted-foreground hover:text-slate-900 dark:hover:text-white"
                             )}
                         >
                             3. Grey to Finish
@@ -1631,20 +1631,20 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
                 <div className="space-y-8 w-full">
                         
                         {/* SECTION 1: TARGET OUTPUT PRODUCT & QUANTITIES */}
-                        <div className="p-6 sm:p-7 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-5">
-                            <div className="flex items-center justify-between pb-3.5 border-b border-slate-100 dark:border-slate-800">
+                        <div className="p-6 sm:p-7 bg-card rounded-2xl border border-border shadow-sm space-y-5">
+                            <div className="flex items-center justify-between pb-3.5 border-b border-border/60">
                                 <div className="flex items-center gap-3">
-                                    <div className="w-9 h-9 rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center font-black text-base">
+                                    <div className="w-9 h-9 rounded-xl bg-primary/10 text-primary flex items-center justify-center font-black text-base">
                                         1
                                     </div>
                                     <div>
-                                        <h2 className="text-base font-black uppercase tracking-wider text-slate-900 dark:text-white">
+                                        <h2 className="text-base font-black uppercase tracking-wider text-foreground">
                                             {executionMode === "YARN_TO_GREY" ? "Target Output: Grey Fabric (WIP)" : "Target Output: Finished Goods"}
                                         </h2>
-                                        <p className="text-sm text-slate-500 dark:text-slate-400">Specify the manufactured item, warehouse location, and batch metrics.</p>
+                                        <p className="text-sm text-muted-foreground">Specify the manufactured item, warehouse location, and batch metrics.</p>
                                     </div>
                                 </div>
-                                <span className="text-xs sm:text-sm font-bold px-3.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
+                                <span className="text-xs sm:text-sm font-bold px-3.5 py-1 rounded-full bg-muted text-foreground border border-border">
                                     Stage: {executionMode === "YARN_TO_GREY" ? "GREY" : "FINISH"}
                                 </span>
                             </div>
@@ -1652,7 +1652,7 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
                             {/* Row 1: Product, Warehouse, Date */}
                             <div className="grid grid-cols-1 md:grid-cols-12 gap-4 sm:gap-5">
                                 <div className="md:col-span-6 space-y-1.5">
-                                    <label className="text-sm font-bold text-slate-700 dark:text-slate-200 block">
+                                    <label className="text-sm font-bold text-foreground block">
                                         Manufactured Item *
                                     </label>
                                     <Combobox
@@ -1666,13 +1666,13 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
                                 </div>
 
                                 <div className="md:col-span-3 space-y-1.5">
-                                    <label className="text-sm font-bold text-slate-700 dark:text-slate-200 block">
+                                    <label className="text-sm font-bold text-foreground block">
                                         Warehouse *
                                     </label>
                                     <select
                                         value={warehouseId}
                                         onChange={(e) => setWarehouseId(e.target.value)}
-                                        className="w-full px-3.5 py-2.5 bg-slate-50/70 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-semibold text-slate-800 dark:text-slate-100 outline-none focus:ring-1 focus:ring-indigo-500 h-[44px]"
+                                        className="w-full px-3.5 py-2.5 bg-background border border-border rounded-xl text-sm font-semibold text-foreground outline-none focus:ring-1 focus:ring-primary/30 h-[44px]"
                                     >
                                         {warehouses.map(w => (
                                             <option key={w.id} value={w.id}>{w.name}</option>
@@ -1681,14 +1681,14 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
                                 </div>
 
                                 <div className="md:col-span-3 space-y-1.5">
-                                    <label className="text-sm font-bold text-slate-700 dark:text-slate-200 block">
+                                    <label className="text-sm font-bold text-foreground block">
                                         Date
                                     </label>
                                     <input
                                         type="date"
                                         value={date}
                                         onChange={(e) => setDate(e.target.value)}
-                                        className="w-full px-3.5 py-2.5 bg-slate-50/70 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-semibold text-slate-800 dark:text-slate-100 outline-none focus:ring-1 focus:ring-indigo-500 h-[44px]"
+                                        className="w-full px-3.5 py-2.5 bg-background border border-border rounded-xl text-sm font-semibold text-foreground outline-none focus:ring-1 focus:ring-primary/30 h-[44px]"
                                     />
                                 </div>
                             </div>
@@ -1701,7 +1701,7 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
                                     : "grid-cols-1 sm:grid-cols-2 lg:grid-cols-4"
                             )}>
                                 <div className="space-y-1.5">
-                                    <label className="text-sm font-bold text-slate-700 dark:text-slate-200 block">
+                                    <label className="text-sm font-bold text-foreground block">
                                         Export UOM *
                                     </label>
                                     <select
@@ -1713,7 +1713,7 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
                                                 setOutputNetWeightKg(outputQuantity);
                                             }
                                         }}
-                                        className="w-full px-3.5 py-2.5 bg-slate-50/70 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-semibold text-slate-800 dark:text-slate-100 outline-none focus:ring-1 focus:ring-indigo-500 h-[44px]"
+                                        className="w-full px-3.5 py-2.5 bg-background border border-border rounded-xl text-sm font-semibold text-foreground outline-none focus:ring-1 focus:ring-primary/30 h-[44px]"
                                     >
                                         <option value="PCS">PCS (Pieces)</option>
                                         <option value="MTR">MTR (Meters)</option>
@@ -1724,7 +1724,7 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
                                 </div>
 
                                 <div className="space-y-1.5">
-                                    <label className="text-sm font-bold text-slate-700 dark:text-slate-200 block">
+                                    <label className="text-sm font-bold text-foreground block">
                                         Ready Qty ({outputUnitCode}) *
                                     </label>
                                     <input
@@ -1734,14 +1734,14 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
                                         placeholder="0.00"
                                         value={outputQuantity}
                                         onChange={(e) => handleOutputQtyChange(e.target.value)}
-                                        className="w-full px-3.5 py-2.5 bg-slate-50/70 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-xl text-base font-mono font-bold text-slate-900 dark:text-white text-right outline-none focus:ring-1 focus:ring-indigo-500 h-[44px]"
+                                        className="w-full px-3.5 py-2.5 bg-background border border-border rounded-xl text-base font-mono font-bold text-foreground text-right outline-none focus:ring-1 focus:ring-primary/30 h-[44px]"
                                     />
                                 </div>
 
                                 {outputUnitCode === "PCS" && (
                                     <div className="space-y-1.5">
                                         <div className="flex items-center justify-between">
-                                            <span className="text-sm font-bold text-slate-700 dark:text-slate-200">
+                                            <span className="text-sm font-bold text-foreground">
                                                 Cut Size ({cutSizeUnit}/PC)
                                             </span>
                                             <div className="flex items-center bg-slate-200/80 dark:bg-slate-700/80 p-0.5 rounded-lg text-[11px] font-bold">
@@ -1754,8 +1754,8 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
                                                     className={cn(
                                                         "px-2 py-0.5 rounded-md transition-all",
                                                         cutSizeUnit === "MTR"
-                                                            ? "bg-indigo-600 text-white font-extrabold shadow-xs"
-                                                            : "text-slate-600 dark:text-slate-300 hover:text-slate-900"
+                                                            ? "bg-primary text-primary-foreground font-extrabold shadow-xs"
+                                                            : "text-muted-foreground hover:text-slate-900"
                                                     )}
                                                 >
                                                     MTR
@@ -1769,8 +1769,8 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
                                                     className={cn(
                                                         "px-2 py-0.5 rounded-md transition-all",
                                                         cutSizeUnit === "YD"
-                                                            ? "bg-indigo-600 text-white font-extrabold shadow-xs"
-                                                            : "text-slate-600 dark:text-slate-300 hover:text-slate-900"
+                                                            ? "bg-primary text-primary-foreground font-extrabold shadow-xs"
+                                                            : "text-muted-foreground hover:text-slate-900"
                                                     )}
                                                 >
                                                     YD
@@ -1789,10 +1789,10 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
                                                     setFabricBillingUnit(cutSizeUnit);
                                                 }
                                             }}
-                                            className="w-full px-3.5 py-2.5 bg-slate-50/70 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-xl text-base font-mono font-bold text-slate-900 dark:text-white text-right outline-none focus:ring-1 focus:ring-indigo-500 h-[44px]"
+                                            className="w-full px-3.5 py-2.5 bg-background border border-border rounded-xl text-base font-mono font-bold text-foreground text-right outline-none focus:ring-1 focus:ring-primary/30 h-[44px]"
                                         />
                                         {(totalFabricMeters > 0 || totalFabricYards > 0) && (
-                                            <div className="text-[11px] font-mono text-indigo-600 dark:text-indigo-400 font-bold flex items-center justify-between px-0.5 pt-0.5">
+                                            <div className="text-[11px] font-mono text-primary font-bold flex items-center justify-between px-0.5 pt-0.5">
                                                 <span>Total Fabric:</span>
                                                 <span>
                                                     {cutSizeUnit === "MTR" 
@@ -1805,7 +1805,7 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
                                 )}
 
                                 <div className="space-y-1.5">
-                                    <label className="text-sm font-bold text-slate-700 dark:text-slate-200 block">
+                                    <label className="text-sm font-bold text-foreground block">
                                         Wt / {outputUnitCode} (KG)
                                     </label>
                                     <input
@@ -1816,12 +1816,12 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
                                         value={outputUnitCode === "KG" ? "1" : weightPerUnit}
                                         disabled={outputUnitCode === "KG"}
                                         onChange={(e) => handleWeightPerUnitChange(e.target.value)}
-                                        className="w-full px-3.5 py-2.5 bg-slate-50/70 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-mono font-bold text-slate-800 dark:text-slate-200 text-right outline-none focus:ring-1 focus:ring-indigo-500 h-[44px] disabled:opacity-60 disabled:cursor-not-allowed"
+                                        className="w-full px-3.5 py-2.5 bg-background border border-border rounded-xl text-sm font-mono font-bold text-foreground text-right outline-none focus:ring-1 focus:ring-primary/30 h-[44px] disabled:opacity-60 disabled:cursor-not-allowed"
                                     />
                                 </div>
 
                                 <div className="space-y-1.5">
-                                    <label className="text-sm font-bold text-slate-700 dark:text-slate-200 block">
+                                    <label className="text-sm font-bold text-foreground block">
                                         Total Weight (KG) *
                                     </label>
                                     <input
@@ -1831,7 +1831,7 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
                                         placeholder="0.00"
                                         value={outputNetWeightKg}
                                         onChange={(e) => handleNetWeightChange(e.target.value)}
-                                        className="w-full px-3.5 py-2.5 bg-slate-50/70 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-xl text-base font-mono font-black text-indigo-600 dark:text-indigo-400 text-right outline-none focus:ring-1 focus:ring-indigo-500 h-[44px]"
+                                        className="w-full px-3.5 py-2.5 bg-background border border-border rounded-xl text-base font-mono font-black text-primary text-right outline-none focus:ring-1 focus:ring-primary/30 h-[44px]"
                                     />
                                 </div>
                             </div>
@@ -1839,7 +1839,7 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
                             {/* Row 3: Batch/Lot #, Bales/Packages, Stage Info (Spacious Alignment!) */}
                             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
                                 <div className="space-y-1.5">
-                                    <label className="text-sm font-bold text-slate-700 dark:text-slate-200 block">
+                                    <label className="text-sm font-bold text-foreground block">
                                         File / Batch / Lot #
                                     </label>
                                     <input
@@ -1847,12 +1847,12 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
                                         placeholder="Optional (e.g. FILE-01, LOT-01)"
                                         value={lotNumber}
                                         onChange={(e) => setLotNumber(e.target.value)}
-                                        className="w-full px-3.5 py-2.5 bg-slate-50/70 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-medium text-slate-800 dark:text-slate-200 outline-none focus:ring-1 focus:ring-indigo-500 h-[44px]"
+                                        className="w-full px-3.5 py-2.5 bg-background border border-border rounded-xl text-sm font-medium text-foreground outline-none focus:ring-1 focus:ring-primary/30 h-[44px]"
                                     />
                                 </div>
 
                                 <div className="space-y-1.5">
-                                    <label className="text-sm font-bold text-slate-700 dark:text-slate-200 block">
+                                    <label className="text-sm font-bold text-foreground block">
                                         Bales / Packages
                                     </label>
                                     <input
@@ -1860,15 +1860,15 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
                                         placeholder="Optional (e.g. 50 Bales)"
                                         value={balesCount}
                                         onChange={(e) => setBalesCount(e.target.value)}
-                                        className="w-full px-3.5 py-2.5 bg-slate-50/70 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-medium text-slate-800 dark:text-slate-200 outline-none focus:ring-1 focus:ring-indigo-500 h-[44px]"
+                                        className="w-full px-3.5 py-2.5 bg-background border border-border rounded-xl text-sm font-medium text-foreground outline-none focus:ring-1 focus:ring-primary/30 h-[44px]"
                                     />
                                 </div>
 
-                                <div className="sm:col-span-2 flex items-center justify-between px-4 py-2.5 rounded-xl bg-slate-50/70 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-700 mt-auto h-[44px]">
-                                    <span className="text-sm font-medium text-slate-500 dark:text-slate-400">
-                                        Stage: <strong className="text-slate-800 dark:text-slate-200 font-bold ml-1">{executionMode === "YARN_TO_GREY" ? "Grey WIP" : "Finished"}</strong>
+                                <div className="sm:col-span-2 flex items-center justify-between px-4 py-2.5 rounded-xl bg-slate-50/70 dark:bg-slate-800/40 border border-border mt-auto h-[44px]">
+                                    <span className="text-sm font-medium text-muted-foreground">
+                                        Stage: <strong className="text-foreground font-bold ml-1">{executionMode === "YARN_TO_GREY" ? "Grey WIP" : "Finished"}</strong>
                                     </span>
-                                    <span className="text-sm font-mono font-bold text-indigo-600 dark:text-indigo-400">
+                                    <span className="text-sm font-mono font-bold text-primary">
                                         Effective: {effectiveNetWeightKg.toLocaleString()} KG
                                     </span>
                                 </div>
@@ -1877,17 +1877,17 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
 
                         {/* SECTION 2: WET PROCESSING & FINISHING SERVICES */}
                         {executionMode !== "YARN_TO_GREY" && (
-                            <div className="p-6 sm:p-7 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
-                                <div className="flex items-center justify-between pb-3.5 border-b border-slate-100 dark:border-slate-800">
+                            <div className="p-6 sm:p-7 bg-card rounded-2xl border border-border shadow-sm space-y-4">
+                                <div className="flex items-center justify-between pb-3.5 border-b border-border/60">
                                     <div className="flex items-center gap-3">
                                         <div className="w-9 h-9 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center font-black text-base">
                                             2
                                         </div>
                                         <div>
-                                            <h2 className="text-base font-black uppercase tracking-wider text-slate-900 dark:text-white">
+                                            <h2 className="text-base font-black uppercase tracking-wider text-foreground">
                                                 Wet Processing Services (Dyeing / Printing)
                                             </h2>
-                                            <p className="text-sm text-slate-500 dark:text-slate-400">Attach vendor conversion bills or record in-house processing charges.</p>
+                                            <p className="text-sm text-muted-foreground">Attach vendor conversion bills or record in-house processing charges.</p>
                                         </div>
                                     </div>
                                     <button
@@ -1900,43 +1900,43 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
                                 </div>
 
                                 {processingServices.length === 0 ? (
-                                    <div className="py-8 text-center border border-dashed border-slate-200 dark:border-slate-800 rounded-xl bg-slate-50/40 dark:bg-slate-800/20">
-                                        <p className="text-sm font-bold text-slate-600 dark:text-slate-400">No processing services attached.</p>
-                                        <p className="text-xs text-slate-400 dark:text-slate-500 mt-1">Click &quot;Add Service&quot; if this batch consumes dyeing, printing, or finishing bills.</p>
+                                    <div className="py-8 text-center border border-dashed border-border rounded-xl bg-slate-50/40 dark:bg-slate-800/20">
+                                        <p className="text-sm font-bold text-slate-600 dark:text-muted-foreground">No processing services attached.</p>
+                                        <p className="text-xs text-muted-foreground dark:text-slate-500 mt-1">Click &quot;Add Service&quot; if this batch consumes dyeing, printing, or finishing bills.</p>
                                     </div>
                                 ) : (
                                     <div className="space-y-4">
                                         {processingServices.map((ps, index) => {
                                             const lineCost = (parseFloat(ps.qty) || 0) * (parseFloat(ps.rate) || 0);
                                             return (
-                                                <div key={ps.id} className="p-4 sm:p-5 bg-slate-50/70 dark:bg-slate-800/40 rounded-xl border border-slate-200 dark:border-slate-700/80 space-y-3.5">
+                                                <div key={ps.id} className="p-4 sm:p-5 bg-slate-50/70 dark:bg-slate-800/40 rounded-xl border border-border/80 space-y-3.5">
                                                     <div className="flex items-center justify-between">
-                                                        <span className="text-sm font-bold text-slate-800 dark:text-slate-200 flex items-center gap-2">
+                                                        <span className="text-sm font-bold text-foreground flex items-center gap-2">
                                                             <span className="w-6 h-6 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 text-xs font-black flex items-center justify-center">
                                                                 {index + 1}
                                                             </span>
                                                             Service Bill #{index + 1}
                                                         </span>
                                                         <div className="flex items-center gap-2">
-                                                            <div className="flex bg-white dark:bg-slate-900 p-0.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-bold">
+                                                            <div className="flex bg-card p-0.5 rounded-lg border border-border text-xs font-bold">
                                                                 <button
                                                                     type="button"
                                                                     onClick={() => handleProcessingServiceChange(ps.id, "mode", "VENDOR_BILL")}
-                                                                    className={cn("px-3 py-1 rounded transition-all", ps.mode === "VENDOR_BILL" ? "bg-amber-600 text-white font-bold" : "text-slate-500 dark:text-slate-400")}
+                                                                    className={cn("px-3 py-1 rounded transition-all", ps.mode === "VENDOR_BILL" ? "bg-amber-600 text-white font-bold" : "text-muted-foreground")}
                                                                 >
                                                                     Vendor Bill / GRN
                                                                 </button>
                                                                 <button
                                                                     type="button"
                                                                     onClick={() => handleProcessingServiceChange(ps.id, "mode", "ACCRUAL")}
-                                                                    className={cn("px-3 py-1 rounded transition-all", ps.mode === "ACCRUAL" ? "bg-amber-600 text-white font-bold" : "text-slate-500 dark:text-slate-400")}
+                                                                    className={cn("px-3 py-1 rounded transition-all", ps.mode === "ACCRUAL" ? "bg-amber-600 text-white font-bold" : "text-muted-foreground")}
                                                                 >
                                                                     Accrue / Estimate (No Bill Yet)
                                                                 </button>
                                                                 <button
                                                                     type="button"
                                                                     onClick={() => handleProcessingServiceChange(ps.id, "mode", "MANUAL")}
-                                                                    className={cn("px-3 py-1 rounded transition-all", ps.mode === "MANUAL" ? "bg-amber-600 text-white font-bold" : "text-slate-500 dark:text-slate-400")}
+                                                                    className={cn("px-3 py-1 rounded transition-all", ps.mode === "MANUAL" ? "bg-amber-600 text-white font-bold" : "text-muted-foreground")}
                                                                 >
                                                                     Internal / Manual Rate
                                                                 </button>
@@ -1944,7 +1944,7 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
                                                             <button
                                                                 type="button"
                                                                 onClick={() => handleRemoveProcessingService(ps.id)}
-                                                                className="p-1.5 text-slate-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/30 rounded-lg transition-colors"
+                                                                className="p-1.5 text-muted-foreground hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/30 rounded-lg transition-colors"
                                                                 title="Remove service"
                                                             >
                                                                 <Trash2 size={16} />
@@ -1986,10 +1986,10 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
                                                                 if (!s) return null;
                                                                 return (
                                                                     <div className="flex flex-wrap items-center gap-2.5 px-3.5 py-2 bg-amber-500/5 dark:bg-amber-950/20 rounded-lg border border-amber-500/15 text-sm">
-                                                                        <span className="font-bold text-slate-800 dark:text-slate-200">{s.supplierName}</span>
-                                                                        <span className="text-slate-400 font-mono">({s.invoiceNo})</span>
+                                                                        <span className="font-bold text-foreground">{s.supplierName}</span>
+                                                                        <span className="text-muted-foreground font-mono">({s.invoiceNo})</span>
                                                                         {hs && (
-                                                                            <span className="px-2 py-0.5 rounded bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20 font-mono font-bold text-xs">
+                                                                            <span className="px-2 py-0.5 rounded bg-primary/10 text-primary border border-primary/25 font-mono font-bold text-xs">
                                                                                 HS {hs}
                                                                             </span>
                                                                         )}
@@ -2004,7 +2004,7 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
                                                         <div className="space-y-2.5">
                                                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                                                 <div className="space-y-1">
-                                                                    <label className="text-xs font-bold text-slate-600 dark:text-slate-400">
+                                                                    <label className="text-xs font-bold text-slate-600 dark:text-muted-foreground">
                                                                         Service / Process Product <span className="text-rose-500">*</span>
                                                                     </label>
                                                                     <Combobox
@@ -2029,13 +2029,13 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
                                                                 </div>
                                                                 <div className="space-y-1">
                                                                     <div className="flex items-center justify-between">
-                                                                        <label className="text-xs font-bold text-slate-600 dark:text-slate-400">
-                                                                            Job Work Vendor / Credit Account <span className="text-slate-400 font-normal">(Optional)</span>
+                                                                        <label className="text-xs font-bold text-slate-600 dark:text-muted-foreground">
+                                                                            Job Work Vendor / Credit Account <span className="text-muted-foreground font-normal">(Optional)</span>
                                                                         </label>
                                                                         <button
                                                                             type="button"
                                                                             onClick={() => openAddSupplierModal((id) => handleProcessingServiceChange(ps.id, "supplierId", id))}
-                                                                            className="text-[11px] font-bold text-indigo-600 dark:text-indigo-400 hover:underline flex items-center gap-0.5"
+                                                                            className="text-[11px] font-bold text-primary hover:underline flex items-center gap-0.5"
                                                                         >
                                                                             <Plus size={11} /> New Supplier
                                                                         </button>
@@ -2054,26 +2054,26 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
                                                             {/* Bill Ref & Date for Accrual */}
                                                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-2.5 rounded-xl bg-amber-500/5 dark:bg-amber-950/20 border border-amber-500/15">
                                                                 <div>
-                                                                    <label className="text-[11px] font-bold text-slate-600 dark:text-slate-400">
-                                                                        Supplier Bill / Invoice # <span className="text-slate-400 font-normal">(Optional Note)</span>
+                                                                    <label className="text-[11px] font-bold text-slate-600 dark:text-muted-foreground">
+                                                                        Supplier Bill / Invoice # <span className="text-muted-foreground font-normal">(Optional Note)</span>
                                                                     </label>
                                                                     <input
                                                                         type="text"
                                                                         placeholder="e.g. DYE-INV-2041 or DC # 120"
                                                                         value={ps.billRef || ""}
                                                                         onChange={(e) => handleProcessingServiceChange(ps.id, "billRef", e.target.value)}
-                                                                        className="w-full px-3 py-1.5 mt-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-xs font-medium outline-none focus:ring-1 focus:ring-amber-500"
+                                                                        className="w-full px-3 py-1.5 mt-1 bg-card border border-border rounded-lg text-xs font-medium outline-none focus:ring-1 focus:ring-amber-500"
                                                                     />
                                                                 </div>
                                                                 <div>
-                                                                    <label className="text-[11px] font-bold text-slate-600 dark:text-slate-400">
-                                                                        Bill Date <span className="text-slate-400 font-normal">(Optional)</span>
+                                                                    <label className="text-[11px] font-bold text-slate-600 dark:text-muted-foreground">
+                                                                        Bill Date <span className="text-muted-foreground font-normal">(Optional)</span>
                                                                     </label>
                                                                     <input
                                                                         type="date"
                                                                         value={ps.billDate || ""}
                                                                         onChange={(e) => handleProcessingServiceChange(ps.id, "billDate", e.target.value)}
-                                                                        className="w-full px-3 py-1.5 mt-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-xs font-medium outline-none focus:ring-1 focus:ring-amber-500"
+                                                                        className="w-full px-3 py-1.5 mt-1 bg-card border border-border rounded-lg text-xs font-medium outline-none focus:ring-1 focus:ring-amber-500"
                                                                     />
                                                                 </div>
                                                             </div>
@@ -2081,11 +2081,11 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
                                                             {ps.productId && (() => {
                                                                 const prod = products.find(p => p.id === ps.productId);
                                                                 return (
-                                                                    <div className="flex flex-wrap items-center gap-2.5 px-3.5 py-2 bg-indigo-500/5 dark:bg-indigo-950/20 rounded-lg border border-indigo-500/15 text-xs sm:text-sm">
-                                                                        <span className="font-bold text-slate-800 dark:text-slate-200">{prod?.name}</span>
-                                                                        <span className="text-slate-400 font-mono">({prod?.code})</span>
+                                                                    <div className="flex flex-wrap items-center gap-2.5 px-3.5 py-2 bg-primary/[0.04] rounded-lg border border-primary/20 text-xs sm:text-sm">
+                                                                        <span className="font-bold text-foreground">{prod?.name}</span>
+                                                                        <span className="text-muted-foreground font-mono">({prod?.code})</span>
                                                                         {prod?.hsCode && (
-                                                                            <span className="px-2 py-0.5 rounded bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20 font-mono font-bold text-xs">
+                                                                            <span className="px-2 py-0.5 rounded bg-primary/10 text-primary border border-primary/25 font-mono font-bold text-xs">
                                                                                 HS {prod.hsCode}
                                                                             </span>
                                                                         )}
@@ -2102,7 +2102,7 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
                                                             placeholder="Service Description (e.g. Dyeing Service)"
                                                             value={ps.manualName}
                                                             onChange={(e) => handleProcessingServiceChange(ps.id, "manualName", e.target.value)}
-                                                            className="w-full px-3.5 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-semibold text-slate-800 dark:text-slate-200 h-[44px]"
+                                                            className="w-full px-3.5 py-2.5 bg-card border border-border rounded-xl text-sm font-semibold text-foreground h-[44px]"
                                                         />
                                                     )}
 
@@ -2119,11 +2119,11 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
                                                                 {/* Wastage Stage Selection Strip */}
                                                                 <div className="flex flex-wrap items-center justify-between gap-2 p-2.5 bg-slate-100/70 dark:bg-slate-800/50 rounded-xl text-xs">
                                                                     <div className="flex items-center gap-2">
-                                                                        <span className="font-bold text-slate-600 dark:text-slate-300">Wastage Base Stage:</span>
+                                                                        <span className="font-bold text-muted-foreground">Wastage Base Stage:</span>
                                                                         <select
                                                                             value={ps.baseStageId || (index === 0 ? "TARGET_OUTPUT" : processingServices[index - 1]?.id)}
                                                                             onChange={(e) => handleProcessingServiceChange(ps.id, "baseStageId", e.target.value)}
-                                                                            className="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 font-bold text-slate-800 dark:text-slate-200 outline-none cursor-pointer"
+                                                                            className="px-2.5 py-1 rounded-lg bg-card border border-border font-bold text-foreground outline-none cursor-pointer"
                                                                         >
                                                                             <option value="TARGET_OUTPUT">Target Finished Output ({effectiveNetWeightKg.toLocaleString()} KG)</option>
                                                                             {computedProcessingServices.slice(0, index).map((prevSvc) => (
@@ -2134,7 +2134,7 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
                                                                         </select>
                                                                     </div>
                                                                     <div className="flex items-center gap-2 font-mono text-xs">
-                                                                        <span className="text-slate-500">Base: <b className="text-slate-700 dark:text-slate-200">{computed?.baseWeight.toLocaleString()} KG</b></span>
+                                                                        <span className="text-slate-500">Base: <b className="text-foreground">{computed?.baseWeight.toLocaleString()} KG</b></span>
                                                                         <span>→</span>
                                                                         <span className="text-amber-600 dark:text-amber-400 font-bold">Gross Needed: <b>{itemGrossQty.toLocaleString()} KG</b></span>
                                                                     </div>
@@ -2142,18 +2142,18 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
 
                                                                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
                                                                     <div className="space-y-1.5">
-                                                                        <label className="text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-400 block">Wastage %</label>
+                                                                        <label className="text-xs sm:text-sm font-bold text-slate-600 dark:text-muted-foreground block">Wastage %</label>
                                                                         <input
                                                                             type="number"
                                                                             placeholder="0"
                                                                             value={ps.wastage || ""}
                                                                             onChange={(e) => handleProcessingServiceChange(ps.id, "wastage", parseFloat(e.target.value) || 0)}
-                                                                            className="w-full px-3.5 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-mono font-bold text-right h-[44px]"
+                                                                            className="w-full px-3.5 py-2.5 bg-card border border-border rounded-xl text-sm font-mono font-bold text-right h-[44px]"
                                                                         />
                                                                     </div>
                                                                     <div className="space-y-1.5">
                                                                         <div className="flex items-center justify-between">
-                                                                            <label className="text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-400">
+                                                                            <label className="text-xs sm:text-sm font-bold text-slate-600 dark:text-muted-foreground">
                                                                                 Billing Qty ({ps.unit || 'KG'})
                                                                             </label>
                                                                             {(ps.wastage || 0) > 0 && (
@@ -2178,7 +2178,7 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
                                                                                             "px-1.5 py-0.5 rounded transition-all font-bold",
                                                                                             parseFloat(ps.qty) === (computed?.baseWeight || effectiveNetWeightKg)
                                                                                                 ? "bg-slate-700 text-white shadow-sm" 
-                                                                                                : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-200"
+                                                                                                : "bg-muted text-slate-600 dark:text-muted-foreground hover:bg-slate-200"
                                                                                         )}
                                                                                         title="Use Net Base Qty"
                                                                                     >
@@ -2192,7 +2192,7 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
                                                                             placeholder="0.00"
                                                                             value={ps.qty}
                                                                             onChange={(e) => handleProcessingServiceChange(ps.id, "qty", e.target.value)}
-                                                                            className="w-full px-3.5 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-mono font-bold text-right h-[44px]"
+                                                                            className="w-full px-3.5 py-2.5 bg-card border border-border rounded-xl text-sm font-mono font-bold text-right h-[44px]"
                                                                         />
                                                                         {(ps.wastage || 0) > 0 && itemLossQty > 0 && (
                                                                             <span className="text-[11px] text-amber-600 dark:text-amber-400 font-mono block text-right font-medium">
@@ -2201,18 +2201,18 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
                                                                         )}
                                                                     </div>
                                                                     <div className="space-y-1.5">
-                                                                        <label className="text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-400 block">Rate (PKR)</label>
+                                                                        <label className="text-xs sm:text-sm font-bold text-slate-600 dark:text-muted-foreground block">Rate (PKR)</label>
                                                                         <input
                                                                             type="number"
                                                                             placeholder="0.00"
                                                                             value={ps.rate}
                                                                             onChange={(e) => handleProcessingServiceChange(ps.id, "rate", e.target.value)}
-                                                                            className="w-full px-3.5 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-mono font-bold text-right h-[44px]"
+                                                                            className="w-full px-3.5 py-2.5 bg-card border border-border rounded-xl text-sm font-mono font-bold text-right h-[44px]"
                                                                         />
                                                                     </div>
                                                                     <div className="space-y-1.5">
-                                                                        <label className="text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-400 block">Line Total</label>
-                                                                        <div className="px-3.5 py-2.5 bg-slate-100 dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700/60 text-sm font-mono font-bold text-amber-600 dark:text-amber-400 text-right h-[44px] flex items-center justify-end">
+                                                                        <label className="text-xs sm:text-sm font-bold text-slate-600 dark:text-muted-foreground block">Line Total</label>
+                                                                        <div className="px-3.5 py-2.5 bg-muted rounded-xl border border-border/60 text-sm font-mono font-bold text-amber-600 dark:text-amber-400 text-right h-[44px] flex items-center justify-end">
                                                                             Rs. {lineCost.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                                                                         </div>
                                                                     </div>
@@ -2230,47 +2230,47 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
 
                         {/* SECTION 3: FABRIC MANUFACTURING (WEAVING / KNITTING) */}
                         {executionMode !== "GREY_TO_FINISH" && (
-                            <div className="p-6 sm:p-7 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
-                                <div className="flex items-center justify-between pb-3.5 border-b border-slate-100 dark:border-slate-800">
+                            <div className="p-6 sm:p-7 bg-card rounded-2xl border border-border shadow-sm space-y-4">
+                                <div className="flex items-center justify-between pb-3.5 border-b border-border/60">
                                     <div className="flex items-center gap-3">
                                         <div className="w-9 h-9 rounded-xl bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center font-black text-base">
                                             3
                                         </div>
                                         <div>
-                                            <h2 className="text-base font-black uppercase tracking-wider text-slate-900 dark:text-white">
+                                            <h2 className="text-base font-black uppercase tracking-wider text-foreground">
                                                 Fabric Manufacturing ({fabricProcessType})
                                             </h2>
-                                            <p className="text-sm text-slate-500 dark:text-slate-400">Choose process and execution mode (In-House vs Outsourced vendor bill).</p>
+                                            <p className="text-sm text-muted-foreground">Choose process and execution mode (In-House vs Outsourced vendor bill).</p>
                                         </div>
                                     </div>
 
                                     <div className="flex flex-wrap items-center gap-2">
-                                        <div className="flex bg-slate-100 dark:bg-slate-800 p-1 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-bold">
+                                        <div className="flex bg-muted p-1 rounded-xl border border-border text-sm font-bold">
                                             <button
                                                 type="button"
                                                 onClick={() => { setFabricProcessType("WEAVING"); setSelectedWeavingServiceId(""); }}
-                                                className={cn("px-4 py-2 rounded-lg transition-all", fabricProcessType === "WEAVING" ? "bg-blue-600 text-white shadow-sm font-black" : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white")}
+                                                className={cn("px-4 py-2 rounded-lg transition-all", fabricProcessType === "WEAVING" ? "bg-blue-600 text-white shadow-sm font-black" : "text-slate-600 dark:text-muted-foreground hover:text-slate-900 dark:hover:text-white")}
                                             >
                                                 Weaving
                                             </button>
                                             <button
                                                 type="button"
                                                 onClick={() => { setFabricProcessType("KNITTING"); setSelectedWeavingServiceId(""); }}
-                                                className={cn("px-4 py-2 rounded-lg transition-all", fabricProcessType === "KNITTING" ? "bg-cyan-600 text-white shadow-sm font-black" : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white")}
+                                                className={cn("px-4 py-2 rounded-lg transition-all", fabricProcessType === "KNITTING" ? "bg-cyan-600 text-white shadow-sm font-black" : "text-slate-600 dark:text-muted-foreground hover:text-slate-900 dark:hover:text-white")}
                                             >
                                                 Knitting
                                             </button>
                                         </div>
 
-                                        <div className="flex bg-slate-100 dark:bg-slate-800 p-1 rounded-xl border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-bold">
+                                        <div className="flex bg-muted p-1 rounded-xl border border-border text-xs sm:text-sm font-bold">
                                             <button
                                                 type="button"
                                                 onClick={() => setFabricBillingUnit("KG")}
                                                 className={cn(
                                                     "px-3 py-1.5 rounded-lg transition-all",
                                                     fabricBillingUnit === "KG"
-                                                        ? "bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 shadow-sm font-black"
-                                                        : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+                                                        ? "bg-primary text-primary-foreground shadow-sm font-black"
+                                                        : "text-slate-600 dark:text-muted-foreground hover:text-slate-900 dark:hover:text-white"
                                                 )}
                                                 title="Calculate fabric making by weight (KG)"
                                             >
@@ -2283,7 +2283,7 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
                                                     "px-3 py-1.5 rounded-lg transition-all",
                                                     fabricBillingUnit === "MTR"
                                                         ? "bg-blue-600 text-white shadow-sm font-black"
-                                                        : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+                                                        : "text-slate-600 dark:text-muted-foreground hover:text-slate-900 dark:hover:text-white"
                                                 )}
                                                 title="Calculate fabric making by length (Meters)"
                                             >
@@ -2296,7 +2296,7 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
                                                     "px-3 py-1.5 rounded-lg transition-all",
                                                     fabricBillingUnit === "YD"
                                                         ? "bg-purple-600 text-white shadow-sm font-black"
-                                                        : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+                                                        : "text-slate-600 dark:text-muted-foreground hover:text-slate-900 dark:hover:text-white"
                                                 )}
                                                 title="Calculate fabric making by length (Yards)"
                                             >
@@ -2307,9 +2307,9 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
                                 </div>
 
                                 {effectiveNetWeightKg > 0 && (
-                                    <div className="p-3.5 bg-slate-50/80 dark:bg-slate-800/40 rounded-xl border border-slate-200 dark:border-slate-700/80 flex flex-wrap items-center justify-between gap-3 text-xs font-mono">
-                                        <div className="flex flex-wrap items-center gap-2 text-slate-600 dark:text-slate-300">
-                                            <span>Finished: <b className="text-slate-900 dark:text-white">{effectiveNetWeightKg.toLocaleString()} KG</b></span>
+                                    <div className="p-3.5 bg-muted/20 rounded-xl border border-border/80 flex flex-wrap items-center justify-between gap-3 text-xs font-mono">
+                                        <div className="flex flex-wrap items-center gap-2 text-muted-foreground">
+                                            <span>Finished: <b className="text-foreground">{effectiveNetWeightKg.toLocaleString()} KG</b></span>
                                             <span>→</span>
                                             <span>Wet Process: <b className="text-amber-600 dark:text-amber-400">{weavingBaseWeight.toLocaleString()} KG</b> {weavingBaseWeight > effectiveNetWeightKg && `(+${(weavingBaseWeight - effectiveNetWeightKg).toFixed(1)} KG)`}</span>
                                             <span>→</span>
@@ -2317,7 +2317,7 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
                                             <span>→</span>
                                             <span>Target Raw Yarn: <b className="text-emerald-600 dark:text-emerald-400 font-black">{reqYarnQty.toLocaleString()} KG</b></span>
                                         </div>
-                                        <span className="text-[10px] font-sans font-bold text-slate-400 uppercase tracking-wider">
+                                        <span className="text-[10px] font-sans font-bold text-muted-foreground uppercase tracking-wider">
                                             {weavingBaseStageId === "TARGET_OUTPUT" ? "Direct Flat Mode" : "Cascade Yield Mode"}
                                         </span>
                                     </div>
@@ -2332,7 +2332,7 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
                                         <select
                                             value={weavingBaseStageId}
                                             onChange={(e) => setWeavingBaseStageId(e.target.value)}
-                                            className="px-3 py-1.5 bg-white dark:bg-slate-900 border border-blue-300 dark:border-blue-700 rounded-lg text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-200 outline-none focus:ring-2 focus:ring-blue-500 shadow-sm"
+                                            className="px-3 py-1.5 bg-card border border-blue-300 dark:border-blue-700 rounded-lg text-xs sm:text-sm font-semibold text-foreground outline-none focus:ring-2 focus:ring-blue-500 shadow-sm"
                                         >
                                             <option value="AUTO">AUTO: Previous Wet Process ({weavingBaseWeight.toLocaleString()} KG)</option>
                                             <option value="TARGET_OUTPUT">Target Finished Output ({effectiveNetWeightKg.toLocaleString()} KG)</option>
@@ -2344,7 +2344,7 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
                                         </select>
                                     </div>
                                     <div className="flex items-center gap-2 font-mono text-xs">
-                                        <span className="text-slate-500 dark:text-slate-400">Base Weight: <b className="text-slate-800 dark:text-slate-200">{weavingBaseWeight.toLocaleString()} KG</b></span>
+                                        <span className="text-muted-foreground">Base Weight: <b className="text-foreground">{weavingBaseWeight.toLocaleString()} KG</b></span>
                                         <span>→</span>
                                         <span className="text-blue-600 dark:text-blue-400 font-bold">Required Grey: <b>{reqGreyWeightKg.toLocaleString()} KG</b> {(totalFabricMeters > 0 || totalFabricYards > 0) && `(${reqWeavingQty.toLocaleString()} ${fabricBillingUnit})`}</span>
                                     </div>
@@ -2352,21 +2352,21 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
 
                                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5">
                                     <div className="space-y-1.5">
-                                        <label className="text-sm font-bold text-slate-700 dark:text-slate-200 block">
+                                        <label className="text-sm font-bold text-foreground block">
                                             Execution Mode
                                         </label>
-                                        <div className="grid grid-cols-2 gap-1.5 p-1 bg-slate-50/70 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-xl h-[44px]">
+                                        <div className="grid grid-cols-2 gap-1.5 p-1 bg-background border border-border rounded-xl h-[44px]">
                                             <button
                                                 type="button"
                                                 onClick={() => setWeavingMode("IN_HOUSE")}
-                                                className={cn("py-1.5 text-xs sm:text-sm font-bold rounded-lg transition-all", weavingMode === "IN_HOUSE" ? "bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 shadow-sm font-black" : "text-slate-500")}
+                                                className={cn("py-1.5 text-xs sm:text-sm font-bold rounded-lg transition-all", weavingMode === "IN_HOUSE" ? "bg-card text-blue-600 dark:text-blue-400 shadow-sm font-black" : "text-slate-500")}
                                             >
                                                 In-House
                                             </button>
                                             <button
                                                 type="button"
                                                 onClick={() => setWeavingMode("OUT_HOUSE")}
-                                                className={cn("py-1.5 text-xs sm:text-sm font-bold rounded-lg transition-all", weavingMode === "OUT_HOUSE" ? "bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 shadow-sm font-black" : "text-slate-500")}
+                                                className={cn("py-1.5 text-xs sm:text-sm font-bold rounded-lg transition-all", weavingMode === "OUT_HOUSE" ? "bg-card text-blue-600 dark:text-blue-400 shadow-sm font-black" : "text-slate-500")}
                                             >
                                                 Out-House
                                             </button>
@@ -2374,22 +2374,22 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
                                     </div>
 
                                     <div className="space-y-1.5">
-                                        <label className="text-sm font-bold text-slate-700 dark:text-slate-200 block">
+                                        <label className="text-sm font-bold text-foreground block">
                                             Fabric Wastage %
                                         </label>
                                         <input
                                             type="number"
                                             value={weavingWastage}
                                             onChange={(e) => setWeavingWastage(parseFloat(e.target.value) || 0)}
-                                            className="w-full px-3.5 py-2.5 bg-slate-50/70 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-mono font-bold text-slate-800 dark:text-slate-200 text-right outline-none focus:ring-1 focus:ring-indigo-500 h-[44px]"
+                                            className="w-full px-3.5 py-2.5 bg-background border border-border rounded-xl text-sm font-mono font-bold text-foreground text-right outline-none focus:ring-1 focus:ring-primary/30 h-[44px]"
                                         />
                                     </div>
 
                                     <div className="space-y-1.5">
-                                        <label className="text-sm font-bold text-slate-700 dark:text-slate-200 block flex items-center justify-between">
+                                        <label className="text-sm font-bold text-foreground block flex items-center justify-between">
                                             <span>Required Fabric ({fabricBillingUnit})</span>
                                             {fabricBillingUnit === "MTR" && (
-                                                <span className="text-xs text-slate-400 font-mono font-medium">
+                                                <span className="text-xs text-muted-foreground font-mono font-medium">
                                                     Wt: {reqGreyWeightKg.toLocaleString()} KG
                                                 </span>
                                             )}
@@ -2405,16 +2405,16 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
 
                                 {/* If Out-House */}
                                 {weavingMode === "OUT_HOUSE" && (
-                                    <div className="space-y-4 pt-3 border-t border-slate-100 dark:border-slate-800">
+                                    <div className="space-y-4 pt-3 border-t border-border/60">
                                         <div className="flex flex-wrap items-center justify-between gap-3">
-                                            <label className="text-sm font-bold text-slate-700 dark:text-slate-200 block">
+                                            <label className="text-sm font-bold text-foreground block">
                                                 Out-House {fabricProcessType} Billing Mode
                                             </label>
-                                            <div className="flex bg-slate-100 dark:bg-slate-800 p-1 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-bold">
+                                            <div className="flex bg-muted p-1 rounded-xl border border-border text-xs font-bold">
                                                 <button
                                                     type="button"
                                                     onClick={() => setOutHouseFabricMode("VENDOR_BILL")}
-                                                    className={cn("px-3 py-1.5 rounded-lg transition-all", outHouseFabricMode === "VENDOR_BILL" ? "bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 shadow-sm font-black" : "text-slate-500 hover:text-slate-800 dark:hover:text-white")}
+                                                    className={cn("px-3 py-1.5 rounded-lg transition-all", outHouseFabricMode === "VENDOR_BILL" ? "bg-card text-blue-600 dark:text-blue-400 shadow-sm font-black" : "text-slate-500 hover:text-slate-800 dark:hover:text-white")}
                                                 >
                                                     Vendor Bill / GRN
                                                 </button>
@@ -2428,7 +2428,7 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
                                                 <button
                                                     type="button"
                                                     onClick={() => setOutHouseFabricMode("MANUAL")}
-                                                    className={cn("px-3 py-1.5 rounded-lg transition-all", outHouseFabricMode === "MANUAL" ? "bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm font-black" : "text-slate-500 hover:text-slate-800 dark:hover:text-white")}
+                                                    className={cn("px-3 py-1.5 rounded-lg transition-all", outHouseFabricMode === "MANUAL" ? "bg-card text-foreground shadow-sm font-black" : "text-slate-500 hover:text-slate-800 dark:hover:text-white")}
                                                 >
                                                     Internal / Manual Rate
                                                 </button>
@@ -2471,10 +2471,10 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
                                                     if (!s) return null;
                                                     return (
                                                         <div className="flex flex-wrap items-center gap-2.5 px-3.5 py-2 bg-blue-500/5 dark:bg-blue-950/20 rounded-lg border border-blue-500/15 text-sm">
-                                                            <span className="font-bold text-slate-800 dark:text-slate-200">{s.supplierName}</span>
-                                                            <span className="text-slate-400 font-mono">({s.invoiceNo})</span>
+                                                            <span className="font-bold text-foreground">{s.supplierName}</span>
+                                                            <span className="text-muted-foreground font-mono">({s.invoiceNo})</span>
                                                             {hs && (
-                                                                <span className="px-2 py-0.5 rounded bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20 font-mono font-bold text-xs">
+                                                                <span className="px-2 py-0.5 rounded bg-primary/10 text-primary border border-primary/25 font-mono font-bold text-xs">
                                                                     HS {hs}
                                                                 </span>
                                                             )}
@@ -2495,7 +2495,7 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
                                                 </div>
                                                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
                                                     <div className="space-y-1">
-                                                        <label className="text-xs font-bold text-slate-600 dark:text-slate-400">
+                                                        <label className="text-xs font-bold text-slate-600 dark:text-muted-foreground">
                                                             Process / Service Product <span className="text-rose-500">*</span>
                                                         </label>
                                                         <Combobox
@@ -2508,13 +2508,13 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
                                                     </div>
                                                     <div className="space-y-1">
                                                         <div className="flex items-center justify-between">
-                                                            <label className="text-xs font-bold text-slate-600 dark:text-slate-400">
+                                                            <label className="text-xs font-bold text-slate-600 dark:text-muted-foreground">
                                                                 Weaver / Knitter Vendor / Account
                                                             </label>
                                                             <button
                                                                 type="button"
                                                                 onClick={() => openAddSupplierModal((id) => setOutHouseFabricSupplierId(id))}
-                                                                className="text-[11px] font-bold text-indigo-600 dark:text-indigo-400 hover:underline flex items-center gap-0.5"
+                                                                className="text-[11px] font-bold text-primary hover:underline flex items-center gap-0.5"
                                                             >
                                                                 <Plus size={11} /> New Supplier
                                                             </button>
@@ -2529,7 +2529,7 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
                                                         />
                                                     </div>
                                                     <div className="space-y-1">
-                                                        <label className="text-xs font-bold text-slate-600 dark:text-slate-400">
+                                                        <label className="text-xs font-bold text-slate-600 dark:text-muted-foreground">
                                                             Billing Qty ({fabricBillingUnit}) <span className="text-rose-500">*</span>
                                                         </label>
                                                         <input
@@ -2537,11 +2537,11 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
                                                             step="any"
                                                             value={weavingServiceQty || reqWeavingQty}
                                                             onChange={(e) => setWeavingServiceQty(e.target.value)}
-                                                            className="w-full px-3.5 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-mono font-bold text-right outline-none focus:ring-1 focus:ring-amber-500 h-[44px]"
+                                                            className="w-full px-3.5 py-2.5 bg-card border border-border rounded-xl text-sm font-mono font-bold text-right outline-none focus:ring-1 focus:ring-amber-500 h-[44px]"
                                                         />
                                                     </div>
                                                     <div className="space-y-1">
-                                                        <label className="text-xs font-bold text-slate-600 dark:text-slate-400">
+                                                        <label className="text-xs font-bold text-slate-600 dark:text-muted-foreground">
                                                             Rate (PKR / {fabricBillingUnit}) <span className="text-rose-500">*</span>
                                                         </label>
                                                         <input
@@ -2550,7 +2550,7 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
                                                             placeholder="0.00"
                                                             value={outHouseFabricRate}
                                                             onChange={(e) => setOutHouseFabricRate(e.target.value)}
-                                                            className="w-full px-3.5 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-mono font-bold text-right outline-none focus:ring-1 focus:ring-amber-500 h-[44px]"
+                                                            className="w-full px-3.5 py-2.5 bg-card border border-border rounded-xl text-sm font-mono font-bold text-right outline-none focus:ring-1 focus:ring-amber-500 h-[44px]"
                                                         />
                                                     </div>
                                                 </div>
@@ -2558,26 +2558,26 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
                                                 {/* Weaver Bill Ref & Date */}
                                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-amber-500/15">
                                                     <div>
-                                                        <label className="text-[11px] font-bold text-slate-600 dark:text-slate-400">
-                                                            Weaver Bill / Challan Ref <span className="text-slate-400 font-normal">(Optional Note)</span>
+                                                        <label className="text-[11px] font-bold text-slate-600 dark:text-muted-foreground">
+                                                            Weaver Bill / Challan Ref <span className="text-muted-foreground font-normal">(Optional Note)</span>
                                                         </label>
                                                         <input
                                                             type="text"
                                                             placeholder="e.g. WV-4401 or Challan # 90"
                                                             value={outHouseFabricBillRef}
                                                             onChange={(e) => setOutHouseFabricBillRef(e.target.value)}
-                                                            className="w-full px-3 py-1.5 mt-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-xs font-medium outline-none focus:ring-1 focus:ring-amber-500"
+                                                            className="w-full px-3 py-1.5 mt-1 bg-card border border-border rounded-lg text-xs font-medium outline-none focus:ring-1 focus:ring-amber-500"
                                                         />
                                                     </div>
                                                     <div>
-                                                        <label className="text-[11px] font-bold text-slate-600 dark:text-slate-400">
-                                                            Bill Date <span className="text-slate-400 font-normal">(Optional)</span>
+                                                        <label className="text-[11px] font-bold text-slate-600 dark:text-muted-foreground">
+                                                            Bill Date <span className="text-muted-foreground font-normal">(Optional)</span>
                                                         </label>
                                                         <input
                                                             type="date"
                                                             value={outHouseFabricBillDate}
                                                             onChange={(e) => setOutHouseFabricBillDate(e.target.value)}
-                                                            className="w-full px-3 py-1.5 mt-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-xs font-medium outline-none focus:ring-1 focus:ring-amber-500"
+                                                            className="w-full px-3 py-1.5 mt-1 bg-card border border-border rounded-lg text-xs font-medium outline-none focus:ring-1 focus:ring-amber-500"
                                                         />
                                                     </div>
                                                 </div>
@@ -2587,7 +2587,7 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
                                         {outHouseFabricMode === "MANUAL" && (
                                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                                 <div className="space-y-1.5">
-                                                    <label className="text-xs font-bold text-slate-600 dark:text-slate-400">
+                                                    <label className="text-xs font-bold text-slate-600 dark:text-muted-foreground">
                                                         Manual / Estimated Rate (PKR / {fabricBillingUnit})
                                                     </label>
                                                     <input
@@ -2596,16 +2596,16 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
                                                         placeholder="0.00"
                                                         value={outHouseFabricManualRate}
                                                         onChange={(e) => setOutHouseFabricManualRate(e.target.value)}
-                                                        className="w-full px-3.5 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-mono font-bold text-right outline-none focus:ring-1 focus:ring-indigo-500 h-[44px]"
+                                                        className="w-full px-3.5 py-2.5 bg-card border border-border rounded-xl text-sm font-mono font-bold text-right outline-none focus:ring-1 focus:ring-primary/30 h-[44px]"
                                                     />
                                                 </div>
                                                 <div className="space-y-1.5">
-                                                    <label className="text-xs font-bold text-slate-600 dark:text-slate-400">
+                                                    <label className="text-xs font-bold text-slate-600 dark:text-muted-foreground">
                                                         Estimated Making Cost
                                                     </label>
-                                                    <div className="px-4 py-2.5 rounded-xl bg-slate-50/70 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 flex items-center justify-between h-[44px]">
-                                                        <span className="text-xs text-slate-400">Total</span>
-                                                        <span className="text-base font-black font-mono text-slate-900 dark:text-white">
+                                                    <div className="px-4 py-2.5 rounded-xl bg-background border border-border flex items-center justify-between h-[44px]">
+                                                        <span className="text-xs text-muted-foreground">Total</span>
+                                                        <span className="text-base font-black font-mono text-foreground">
                                                             Rs. {fabricMakingCostTotal.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                                                         </span>
                                                     </div>
@@ -2617,9 +2617,9 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
 
                                 {/* If In-House */}
                                 {weavingMode === "IN_HOUSE" && (
-                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5 pt-2 border-t border-slate-100 dark:border-slate-800">
+                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5 pt-2 border-t border-border/60">
                                         <div className="space-y-1.5">
-                                            <label className="text-sm font-bold text-slate-700 dark:text-slate-200 block">
+                                            <label className="text-sm font-bold text-foreground block">
                                                 In-House Rate (PKR / {fabricBillingUnit})
                                             </label>
                                             <input
@@ -2627,16 +2627,16 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
                                                 placeholder="0.00"
                                                 value={inHouseWeavingRate}
                                                 onChange={(e) => setInHouseWeavingRate(e.target.value)}
-                                                className="w-full px-3.5 py-2.5 bg-slate-50/70 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-mono font-bold text-slate-800 dark:text-slate-200 text-right outline-none focus:ring-1 focus:ring-indigo-500 h-[44px]"
+                                                className="w-full px-3.5 py-2.5 bg-background border border-border rounded-xl text-sm font-mono font-bold text-foreground text-right outline-none focus:ring-1 focus:ring-primary/30 h-[44px]"
                                             />
                                         </div>
                                         <div className="space-y-1.5">
-                                            <label className="text-sm font-bold text-slate-700 dark:text-slate-200 block">
+                                            <label className="text-sm font-bold text-foreground block">
                                                 Total Fabric Making Cost
                                             </label>
-                                            <div className="px-4 py-2.5 rounded-xl bg-slate-50/70 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 flex items-center justify-between h-[44px]">
-                                                <span className="text-sm text-slate-500 dark:text-slate-400">Total</span>
-                                                <span className="text-base font-black font-mono text-slate-900 dark:text-white">
+                                            <div className="px-4 py-2.5 rounded-xl bg-background border border-border flex items-center justify-between h-[44px]">
+                                                <span className="text-sm text-muted-foreground">Total</span>
+                                                <span className="text-base font-black font-mono text-foreground">
                                                     Rs. {fabricMakingCostTotal.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                                                 </span>
                                             </div>
@@ -2648,18 +2648,18 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
 
                         {/* SECTION 4: RAW YARN ALLOCATION */}
                         {executionMode !== "GREY_TO_FINISH" ? (
-                            <div className="p-6 sm:p-7 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+                            <div className="p-6 sm:p-7 bg-card rounded-2xl border border-border shadow-sm space-y-4">
                                 {/* Header */}
-                                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3.5 border-b border-slate-100 dark:border-slate-800">
+                                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3.5 border-b border-border/60">
                                     <div className="flex items-center gap-3">
                                         <div className="w-10 h-10 rounded-2xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center font-black text-base shrink-0">
                                             4
                                         </div>
                                         <div>
-                                            <h2 className="text-base sm:text-lg font-black uppercase tracking-wider text-slate-900 dark:text-white">
+                                            <h2 className="text-base sm:text-lg font-black uppercase tracking-wider text-foreground">
                                                 Raw Yarn Consumption (Physical Stock)
                                             </h2>
-                                            <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Allocate raw yarn from warehouse lots or opening inventory.</p>
+                                            <p className="text-xs sm:text-sm text-muted-foreground">Allocate raw yarn from warehouse lots or opening inventory.</p>
                                         </div>
                                     </div>
 
@@ -2685,7 +2685,7 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
                                             <select
                                                 value={yarnBaseStageId}
                                                 onChange={(e) => setYarnBaseStageId(e.target.value)}
-                                                className="px-3 py-1.5 bg-white dark:bg-slate-900 border border-emerald-300 dark:border-emerald-700 rounded-xl text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-200 outline-none focus:ring-2 focus:ring-emerald-500 shadow-sm cursor-pointer"
+                                                className="px-3 py-1.5 bg-card border border-emerald-300 dark:border-emerald-700 rounded-xl text-xs sm:text-sm font-bold text-foreground outline-none focus:ring-2 focus:ring-emerald-500 shadow-sm cursor-pointer"
                                             >
                                                 <option value="WEAVING">Fabric Making / Grey Fabric ({reqGreyWeightKg.toLocaleString()} KG)</option>
                                                 {computedProcessingServices.map((svc) => (
@@ -2697,8 +2697,8 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
                                             </select>
                                         </div>
 
-                                        <div className="flex items-center gap-2 bg-white dark:bg-slate-900 px-3 py-1.5 rounded-xl border border-emerald-300 dark:border-emerald-700 shadow-sm">
-                                            <label className="text-xs font-bold text-slate-600 dark:text-slate-400">Yarn Wastage:</label>
+                                        <div className="flex items-center gap-2 bg-card px-3 py-1.5 rounded-xl border border-emerald-300 dark:border-emerald-700 shadow-sm">
+                                            <label className="text-xs font-bold text-slate-600 dark:text-muted-foreground">Yarn Wastage:</label>
                                             <input
                                                 type="number"
                                                 step="any"
@@ -2713,26 +2713,26 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
                                                         setYarnInputs(prev => prev.map((row, i) => i === 0 ? { ...row, quantity: newTargetQty.toString() } : row));
                                                     }
                                                 }}
-                                                className="w-14 text-right font-mono font-bold text-sm bg-transparent outline-none text-slate-900 dark:text-white"
+                                                className="w-14 text-right font-mono font-bold text-sm bg-transparent outline-none text-foreground"
                                             />
-                                            <span className="text-xs font-bold text-slate-400">%</span>
+                                            <span className="text-xs font-bold text-muted-foreground">%</span>
                                         </div>
                                     </div>
 
                                     {/* Live Reverse Metrics Pill */}
-                                    <div className="flex flex-wrap items-center gap-2 text-xs font-mono bg-white/90 dark:bg-slate-900/90 px-3.5 py-2 rounded-xl border border-emerald-200 dark:border-emerald-800 shadow-sm">
-                                        <span className="text-slate-500 dark:text-slate-400">Base: <b className="text-slate-800 dark:text-slate-200">{yarnBaseWeight.toLocaleString()} KG</b></span>
-                                        <span className="text-slate-400">→</span>
+                                    <div className="flex flex-wrap items-center gap-2 text-xs font-mono bg-card/90 px-3.5 py-2 rounded-xl border border-emerald-200 dark:border-emerald-800 shadow-sm">
+                                        <span className="text-muted-foreground">Base: <b className="text-foreground">{yarnBaseWeight.toLocaleString()} KG</b></span>
+                                        <span className="text-muted-foreground">→</span>
                                         <span className="text-emerald-700 dark:text-emerald-400 font-bold">Target Yarn: <b>{reqYarnQty.toLocaleString()} KG</b></span>
                                         <span className="text-slate-300 dark:text-slate-700 hidden sm:inline">|</span>
-                                        <span className="text-slate-600 dark:text-slate-300 font-sans">
+                                        <span className="text-muted-foreground font-sans">
                                             Allocated: <b className="font-mono">{totalYarnAllocated.toLocaleString()} KG</b>
                                         </span>
                                     </div>
                                 </div>
 
                                 {/* Table Header for Yarn Rows (Pixel-Perfect 12-Column Alignment) */}
-                                <div className="hidden lg:grid grid-cols-12 gap-3 px-4 text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                                <div className="hidden lg:grid grid-cols-12 gap-3 px-4 text-xs font-bold uppercase tracking-wider text-muted-foreground">
                                     <div className="col-span-5">Yarn Product & Lot Selection</div>
                                     <div className="col-span-2 text-right">Consumed Qty</div>
                                     <div className="col-span-2 text-right">Cost Rate (PKR)</div>
@@ -2746,7 +2746,7 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
                                         const rowTotal = (parseFloat(row.quantity) || 0) * (parseFloat(row.costRate) || 0);
                                         const isAccrual = row.mode === "ACCRUAL";
                                         return (
-                                            <div key={idx} className="p-3.5 bg-slate-50/70 dark:bg-slate-800/40 rounded-2xl border border-slate-200 dark:border-slate-700/80 hover:border-slate-300 dark:hover:border-slate-600 transition-colors space-y-2.5">
+                                            <div key={idx} className="p-3.5 bg-slate-50/70 dark:bg-slate-800/40 rounded-2xl border border-border/80 hover:border-slate-300 dark:hover:border-slate-600 transition-colors space-y-2.5">
                                                 {/* Row Mode Selector: Physical Stock vs Accrual */}
                                                 <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-200/70 dark:border-slate-700/60">
                                                     <div className="flex items-center gap-1 bg-slate-200/60 dark:bg-slate-700/50 p-0.5 rounded-lg text-xs font-bold">
@@ -2763,7 +2763,7 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
                                                             className={cn(
                                                                 "px-2.5 py-1 rounded-md transition-all",
                                                                 !isAccrual
-                                                                    ? "bg-white dark:bg-slate-900 text-emerald-700 dark:text-emerald-400 shadow-sm font-black"
+                                                                    ? "bg-card text-emerald-700 dark:text-emerald-400 shadow-sm font-black"
                                                                     : "text-slate-500 hover:text-slate-800 dark:hover:text-white"
                                                             )}
                                                         >
@@ -2824,7 +2824,7 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
                                                                     setYarnModalFilter("ALL");
                                                                     setIsYarnModalOpen(true);
                                                                 }}
-                                                                className="px-3 py-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/60 dark:hover:bg-indigo-900/60 border border-indigo-200 dark:border-indigo-800 text-indigo-700 dark:text-indigo-300 text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 shrink-0 h-[44px] whitespace-nowrap shadow-sm transition-all"
+                                                                className="px-3 py-2.5 rounded-xl bg-primary/10 hover:bg-primary/20 border border-primary/25 text-primary text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 shrink-0 h-[44px] whitespace-nowrap shadow-sm transition-all"
                                                                 title="Browse all available Yarn stock & lots"
                                                              >
                                                                 <Search size={15} />
@@ -2865,7 +2865,7 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
                                                                         next[idx].supplierId = id;
                                                                         setYarnInputs(next);
                                                                     })}
-                                                                    className="text-[10px] font-bold text-indigo-600 dark:text-indigo-400 hover:underline flex items-center gap-0.5 mt-1"
+                                                                    className="text-[10px] font-bold text-primary hover:underline flex items-center gap-0.5 mt-1"
                                                                 >
                                                                     <Plus size={10} /> New Supplier
                                                                 </button>
@@ -2886,16 +2886,16 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
                                                                     next[idx].quantity = e.target.value;
                                                                     setYarnInputs(next);
                                                                 }}
-                                                                className="w-full px-3.5 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-sm sm:text-base font-mono font-bold text-right outline-none focus:ring-2 focus:ring-emerald-500 h-[44px] pr-10"
+                                                                className="w-full px-3.5 py-2.5 bg-card border border-border rounded-xl text-sm sm:text-base font-mono font-bold text-right outline-none focus:ring-2 focus:ring-emerald-500 h-[44px] pr-10"
                                                             />
-                                                            <span className="absolute right-3 top-3 text-xs font-bold text-slate-400">KG</span>
+                                                            <span className="absolute right-3 top-3 text-xs font-bold text-muted-foreground">KG</span>
                                                         </div>
                                                     </div>
 
                                                     {/* Cost Rate */}
                                                     <div className="col-span-6 sm:col-span-3 lg:col-span-2">
                                                         <div className="relative">
-                                                            <span className="absolute left-3 top-3 text-xs font-bold text-slate-400">Rs.</span>
+                                                            <span className="absolute left-3 top-3 text-xs font-bold text-muted-foreground">Rs.</span>
                                                             <input
                                                                 type="number"
                                                                 step="any"
@@ -2906,13 +2906,13 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
                                                                     next[idx].costRate = e.target.value;
                                                                     setYarnInputs(next);
                                                                 }}
-                                                                className="w-full px-3.5 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-sm sm:text-base font-mono font-bold text-right outline-none focus:ring-2 focus:ring-emerald-500 h-[44px] pl-9"
+                                                                className="w-full px-3.5 py-2.5 bg-card border border-border rounded-xl text-sm sm:text-base font-mono font-bold text-right outline-none focus:ring-2 focus:ring-emerald-500 h-[44px] pl-9"
                                                             />
                                                         </div>
                                                     </div>
 
                                                     {/* Line Total */}
-                                                    <div className="col-span-10 sm:col-span-5 lg:col-span-2 px-3.5 py-2.5 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700 font-mono text-sm sm:text-base font-black text-emerald-600 dark:text-emerald-400 h-[44px] flex items-center justify-end shadow-sm">
+                                                    <div className="col-span-10 sm:col-span-5 lg:col-span-2 px-3.5 py-2.5 bg-card rounded-xl border border-border font-mono text-sm sm:text-base font-black text-emerald-600 dark:text-emerald-400 h-[44px] flex items-center justify-end shadow-sm">
                                                         Rs. {rowTotal.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                                                     </div>
 
@@ -2922,7 +2922,7 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
                                                             type="button"
                                                             onClick={() => removeYarnRow(idx)}
                                                             disabled={yarnInputs.length <= 1}
-                                                            className="p-2.5 text-slate-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 rounded-xl transition-all disabled:opacity-20 cursor-pointer disabled:cursor-not-allowed"
+                                                            className="p-2.5 text-muted-foreground hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 rounded-xl transition-all disabled:opacity-20 cursor-pointer disabled:cursor-not-allowed"
                                                             title="Remove yarn row"
                                                         >
                                                             <Trash2 size={18} />
@@ -2935,7 +2935,7 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
                                                     <div className="mt-2.5 pt-2 border-t border-dashed border-amber-200 dark:border-amber-800/60 flex flex-wrap items-center gap-3 text-xs">
                                                         <span className="font-bold text-amber-700 dark:text-amber-400 text-[11px] uppercase tracking-wider">Accrual Bill Ref:</span>
                                                         <div className="flex items-center gap-1.5">
-                                                            <span className="text-slate-400 text-[11px]">Bill / Inv #:</span>
+                                                            <span className="text-muted-foreground text-[11px]">Bill / Inv #:</span>
                                                             <input
                                                                 type="text"
                                                                 placeholder="e.g. YARN-901 or DC # 400"
@@ -2945,11 +2945,11 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
                                                                     next[idx].billRef = e.target.value;
                                                                     setYarnInputs(next);
                                                                 }}
-                                                                className="px-2.5 py-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-xs font-mono font-medium w-40 outline-none focus:ring-1 focus:ring-amber-500"
+                                                                className="px-2.5 py-1 bg-card border border-border rounded-lg text-xs font-mono font-medium w-40 outline-none focus:ring-1 focus:ring-amber-500"
                                                             />
                                                         </div>
                                                         <div className="flex items-center gap-1.5">
-                                                            <span className="text-slate-400 text-[11px]">Bill Date:</span>
+                                                            <span className="text-muted-foreground text-[11px]">Bill Date:</span>
                                                             <input
                                                                 type="date"
                                                                 value={row.billDate || ""}
@@ -2958,7 +2958,7 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
                                                                     next[idx].billDate = e.target.value;
                                                                     setYarnInputs(next);
                                                                 }}
-                                                                className="px-2.5 py-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-xs font-medium w-36 outline-none focus:ring-1 focus:ring-amber-500"
+                                                                className="px-2.5 py-1 bg-card border border-border rounded-lg text-xs font-medium w-36 outline-none focus:ring-1 focus:ring-amber-500"
                                                             />
                                                         </div>
                                                     </div>
@@ -2971,29 +2971,29 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
                                 <button
                                     type="button"
                                     onClick={addYarnRow}
-                                    className="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 rounded-xl text-sm font-bold flex items-center gap-1.5 transition-colors"
+                                    className="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-foreground rounded-xl text-sm font-bold flex items-center gap-1.5 transition-colors"
                                 >
                                     <Plus size={16} /> Add Yarn Row
                                 </button>
                             </div>
                         ) : (
                             /* SECTION 4 ALT: GREY FABRIC INPUT (MODE 3) */
-                            <div className="p-6 sm:p-7 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
-                                <div className="flex items-center gap-3 pb-3.5 border-b border-slate-100 dark:border-slate-800">
+                            <div className="p-6 sm:p-7 bg-card rounded-2xl border border-border shadow-sm space-y-4">
+                                <div className="flex items-center gap-3 pb-3.5 border-b border-border/60">
                                     <div className="w-9 h-9 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center font-black text-base">
                                         4
                                     </div>
                                     <div>
-                                        <h2 className="text-base font-black uppercase tracking-wider text-slate-900 dark:text-white">
+                                        <h2 className="text-base font-black uppercase tracking-wider text-foreground">
                                             Grey Fabric Input (Direct Thaan)
                                         </h2>
-                                        <p className="text-sm text-slate-500 dark:text-slate-400">Select consumed grey fabric from warehouse inventory.</p>
+                                        <p className="text-sm text-muted-foreground">Select consumed grey fabric from warehouse inventory.</p>
                                     </div>
                                 </div>
 
                                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5">
                                     <div className="space-y-1.5">
-                                        <label className="text-sm font-bold text-slate-700 dark:text-slate-200 block">Grey Fabric Item *</label>
+                                        <label className="text-sm font-bold text-foreground block">Grey Fabric Item *</label>
                                         <Combobox
                                             options={greyOptions}
                                             value={greyInputProductId}
@@ -3008,23 +3008,23 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
                                         />
                                     </div>
                                     <div className="space-y-1.5">
-                                        <label className="text-sm font-bold text-slate-700 dark:text-slate-200 block">Quantity (KG) *</label>
+                                        <label className="text-sm font-bold text-foreground block">Quantity (KG) *</label>
                                         <input
                                             type="number"
                                             placeholder="0.00"
                                             value={greyInputQty}
                                             onChange={(e) => setGreyInputQty(e.target.value)}
-                                            className="w-full px-3.5 py-2.5 bg-slate-50/70 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-mono font-bold text-right h-[44px]"
+                                            className="w-full px-3.5 py-2.5 bg-background border border-border rounded-xl text-sm font-mono font-bold text-right h-[44px]"
                                         />
                                     </div>
                                     <div className="space-y-1.5">
-                                        <label className="text-sm font-bold text-slate-700 dark:text-slate-200 block">Cost Rate (PKR)</label>
+                                        <label className="text-sm font-bold text-foreground block">Cost Rate (PKR)</label>
                                         <input
                                             type="number"
                                             placeholder="0.00"
                                             value={greyInputCostRate}
                                             onChange={(e) => setGreyInputCostRate(e.target.value)}
-                                            className="w-full px-3.5 py-2.5 bg-slate-50/70 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-mono font-bold text-right h-[44px]"
+                                            className="w-full px-3.5 py-2.5 bg-background border border-border rounded-xl text-sm font-mono font-bold text-right h-[44px]"
                                         />
                                     </div>
                                 </div>
@@ -3032,22 +3032,22 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
                         )}
 
                         {/* SECTION 5: FULL-WIDTH BATCH COST SUMMARY & EXECUTION ACTION */}
-                        <div className="p-6 sm:p-8 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-md space-y-6">
-                            <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-slate-100 dark:border-slate-800 gap-3">
+                        <div className="p-6 sm:p-8 bg-card rounded-3xl border border-border shadow-md space-y-6">
+                            <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-border/60 gap-3">
                                 <div className="flex items-center gap-3">
-                                    <div className="w-10 h-10 rounded-2xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center font-black">
+                                    <div className="w-10 h-10 rounded-2xl bg-primary/10 text-primary flex items-center justify-center font-black">
                                         <Calculator size={22} />
                                     </div>
                                     <div>
-                                        <h3 className="text-lg sm:text-xl font-black uppercase tracking-wider text-slate-900 dark:text-white">
+                                        <h3 className="text-lg sm:text-xl font-black uppercase tracking-wider text-foreground">
                                             Batch Cost Summary & Execution
                                         </h3>
-                                        <p className="text-xs sm:text-sm font-medium text-slate-500 dark:text-slate-400">
+                                        <p className="text-xs sm:text-sm font-medium text-muted-foreground">
                                             Realtime production costing breakdown before posting execution to General Ledger and Inventory.
                                         </p>
                                     </div>
                                 </div>
-                                <span className="text-xs font-black uppercase tracking-wider text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200 dark:border-indigo-800 px-3.5 py-1.5 rounded-full self-start sm:self-auto">
+                                <span className="text-xs font-black uppercase tracking-wider text-primary bg-primary/10 border border-primary/25 px-3.5 py-1.5 rounded-full self-start sm:self-auto">
                                     Live Cost Valuation
                                 </span>
                             </div>
@@ -3055,48 +3055,48 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
                             {/* Cost Breakdown Cards (Full Width Grid) */}
                             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
                                 {/* Card 1: Yarn / Grey Cost */}
-                                <div className="p-5 rounded-2xl bg-slate-50/80 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700/80 space-y-1">
-                                    <span className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block">
+                                <div className="p-5 rounded-2xl bg-slate-50/80 dark:bg-slate-800/50 border border-border/80 space-y-1">
+                                    <span className="text-xs font-bold text-muted-foreground uppercase tracking-wider block">
                                         1. Raw Material / Yarn
                                     </span>
-                                    <span className="text-2xl font-black font-mono text-slate-900 dark:text-white block">
+                                    <span className="text-2xl font-black font-mono text-foreground block">
                                         Rs. {yarnCostTotal.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                                     </span>
-                                    <span className="text-xs text-slate-400">Stage 3 physical warehouse stock</span>
+                                    <span className="text-xs text-muted-foreground">Stage 3 physical warehouse stock</span>
                                 </div>
 
                                 {/* Card 2: Fabric Making */}
                                 {executionMode !== "GREY_TO_FINISH" ? (
-                                    <div className="p-5 rounded-2xl bg-slate-50/80 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700/80 space-y-1">
-                                        <span className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block">
+                                    <div className="p-5 rounded-2xl bg-slate-50/80 dark:bg-slate-800/50 border border-border/80 space-y-1">
+                                        <span className="text-xs font-bold text-muted-foreground uppercase tracking-wider block">
                                             2. {fabricProcessType} Making
                                         </span>
                                         <span className="text-2xl font-black font-mono text-blue-600 dark:text-blue-400 block">
                                             Rs. {fabricMakingCostTotal.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                                         </span>
-                                        <span className="text-xs text-slate-400">{weavingMode === "IN_HOUSE" ? "In-House Rate Overhead" : "Vendor / Accrual"}</span>
+                                        <span className="text-xs text-muted-foreground">{weavingMode === "IN_HOUSE" ? "In-House Rate Overhead" : "Vendor / Accrual"}</span>
                                     </div>
                                 ) : (
-                                    <div className="p-5 rounded-2xl bg-slate-50/80 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700/80 space-y-1">
-                                        <span className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block">
+                                    <div className="p-5 rounded-2xl bg-slate-50/80 dark:bg-slate-800/50 border border-border/80 space-y-1">
+                                        <span className="text-xs font-bold text-muted-foreground uppercase tracking-wider block">
                                             2. Fabric Making
                                         </span>
-                                        <span className="text-2xl font-black font-mono text-slate-400 block">
+                                        <span className="text-2xl font-black font-mono text-muted-foreground block">
                                             -
                                         </span>
-                                        <span className="text-xs text-slate-400">Direct Grey Fabric Input</span>
+                                        <span className="text-xs text-muted-foreground">Direct Grey Fabric Input</span>
                                     </div>
                                 )}
 
                                 {/* Card 3: Wet Processing Services */}
-                                <div className="p-5 rounded-2xl bg-slate-50/80 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700/80 space-y-1">
-                                    <span className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block">
+                                <div className="p-5 rounded-2xl bg-slate-50/80 dark:bg-slate-800/50 border border-border/80 space-y-1">
+                                    <span className="text-xs font-bold text-muted-foreground uppercase tracking-wider block">
                                         3. Processing Services
                                     </span>
                                     <span className="text-2xl font-black font-mono text-amber-600 dark:text-amber-400 block">
                                         Rs. {processingCostTotal.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                                     </span>
-                                    <span className="text-xs text-slate-400">Dyeing, printing & finishing</span>
+                                    <span className="text-xs text-muted-foreground">Dyeing, printing & finishing</span>
                                 </div>
 
                                 {/* Card 4: TOTAL BATCH COST */}
@@ -3112,39 +3112,39 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
                             </div>
 
                             {/* Unit Metrics Strip */}
-                            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-700">
+                            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 p-4 rounded-2xl bg-muted/25 border border-border">
                                 <div>
-                                    <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 block">Effective Net Weight:</span>
-                                    <span className="text-base sm:text-lg font-black font-mono text-slate-800 dark:text-slate-200 mt-0.5 block">
+                                    <span className="text-xs font-semibold text-muted-foreground block">Effective Net Weight:</span>
+                                    <span className="text-base sm:text-lg font-black font-mono text-foreground mt-0.5 block">
                                         {effectiveNetWeightKg.toLocaleString()} KG
                                     </span>
                                 </div>
                                 <div>
-                                    <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 block">Output Units:</span>
-                                    <span className="text-base sm:text-lg font-black font-mono text-slate-800 dark:text-slate-200 mt-0.5 block">
+                                    <span className="text-xs font-semibold text-muted-foreground block">Output Units:</span>
+                                    <span className="text-base sm:text-lg font-black font-mono text-foreground mt-0.5 block">
                                         {outputQuantity ? `${Number(outputQuantity).toLocaleString()} ${outputUnitCode}` : '-'}
                                     </span>
                                 </div>
                                 <div>
-                                    <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 block">Cost / KG:</span>
-                                    <span className="text-base sm:text-lg font-black font-mono text-indigo-600 dark:text-indigo-400 mt-0.5 block">
+                                    <span className="text-xs font-semibold text-muted-foreground block">Cost / KG:</span>
+                                    <span className="text-base sm:text-lg font-black font-mono text-primary mt-0.5 block">
                                         Rs. {costPerKg.toFixed(2)}
                                     </span>
                                 </div>
                                 <div>
-                                    <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 block">Cost / {outputUnitCode}:</span>
-                                    <span className="text-base sm:text-lg font-black font-mono text-indigo-600 dark:text-indigo-400 mt-0.5 block">
+                                    <span className="text-xs font-semibold text-muted-foreground block">Cost / {outputUnitCode}:</span>
+                                    <span className="text-base sm:text-lg font-black font-mono text-primary mt-0.5 block">
                                         Rs. {costPerUnit.toFixed(2)}
                                     </span>
                                 </div>
                             </div>
 
                             {/* Full Width Action Buttons Row */}
-                            <div className="flex flex-col sm:flex-row items-center gap-4 pt-2 border-t border-slate-100 dark:border-slate-800">
+                            <div className="flex flex-col sm:flex-row items-center gap-4 pt-2 border-t border-border/60">
                                 <button
                                     type="button"
                                     onClick={() => router.push(editId ? `/finance/production/execution/${editId}` : "/finance/production/execution")}
-                                    className="w-full sm:w-auto px-8 py-4 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-bold text-base rounded-2xl transition-all"
+                                    className="w-full sm:w-auto px-8 py-4 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-foreground font-bold text-base rounded-2xl transition-all"
                                 >
                                     Cancel
                                 </button>
@@ -3152,7 +3152,7 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
                                     type="button"
                                     onClick={handleSubmit}
                                     disabled={submitting}
-                                    className="flex-1 w-full py-4 px-8 bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] disabled:opacity-50 text-white font-black rounded-2xl shadow-xl shadow-indigo-600/25 text-lg flex items-center justify-center gap-3 transition-all cursor-pointer"
+                                    className="flex-1 w-full py-4 px-8 bg-primary hover:bg-primary/90 active:scale-[0.99] disabled:opacity-50 text-white font-black rounded-2xl shadow-xl shadow-sm text-lg flex items-center justify-center gap-3 transition-all cursor-pointer"
                                 >
                                     {submitting ? (
                                         <>
@@ -3176,22 +3176,22 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
             {isYarnModalOpen && (
                 <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
                     <div className={cn(
-                        "bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-2xl overflow-hidden flex flex-col animate-in fade-in zoom-in-95 duration-200 transition-all",
+                        "bg-card border border-border rounded-3xl shadow-2xl overflow-hidden flex flex-col animate-in fade-in zoom-in-95 duration-200 transition-all",
                         yarnModalShowAccrualForm
                             ? "w-full max-w-4xl"
                             : "w-full max-w-[96vw] 2xl:max-w-[1650px] max-h-[90vh]"
                     )}>
                         {/* Modal Header */}
-                        <div className="p-5 sm:p-6 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                        <div className="p-5 sm:p-6 border-b border-border/60 flex items-center justify-between">
                             <div className="flex items-center gap-3">
-                                <div className="w-12 h-12 rounded-2xl bg-indigo-500/10 text-indigo-500 flex items-center justify-center">
+                                <div className="w-12 h-12 rounded-2xl bg-primary/10 text-primary flex items-center justify-center">
                                     <Package size={24} />
                                 </div>
                                 <div>
-                                    <h3 className="text-xl font-black text-slate-900 dark:text-white uppercase tracking-wider">
+                                    <h3 className="text-xl font-black text-foreground uppercase tracking-wider">
                                         Select Yarn Lot (Invoices, GRN & Opening Stock)
                                     </h3>
-                                    <p className="text-xs sm:text-sm text-slate-400">
+                                    <p className="text-xs sm:text-sm text-muted-foreground">
                                         Allocate physical warehouse stock lots or record unbilled accrued yarn for this batch.
                                     </p>
                                 </div>
@@ -3199,23 +3199,23 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
                             <button
                                 type="button"
                                 onClick={() => { setIsYarnModalOpen(false); setYarnModalShowAccrualForm(false); setActiveYarnRowIndex(null); }}
-                                className="p-2 text-slate-400 hover:text-slate-600 dark:hover:text-white rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+                                className="p-2 text-muted-foreground hover:text-slate-600 dark:hover:text-white rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
                             >
                                 <X size={22} />
                             </button>
                         </div>
 
                         {/* Tab Switcher: Available Stock Lots vs Create Accrual */}
-                        <div className="px-5 py-3 bg-slate-100/70 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-                            <div className="flex bg-white dark:bg-slate-900 p-1 rounded-xl border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-bold w-full sm:w-auto shadow-sm">
+                        <div className="px-5 py-3 bg-slate-100/70 dark:bg-slate-800/60 border-b border-border flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+                            <div className="flex bg-card p-1 rounded-xl border border-border text-xs sm:text-sm font-bold w-full sm:w-auto shadow-sm">
                                 <button
                                     type="button"
                                     onClick={() => setYarnModalShowAccrualForm(false)}
                                     className={cn(
                                         "flex-1 sm:flex-initial px-4 py-2 rounded-lg transition-all flex items-center justify-center gap-2",
                                         !yarnModalShowAccrualForm
-                                            ? "bg-indigo-600 text-white shadow-sm font-black"
-                                            : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+                                            ? "bg-primary text-primary-foreground shadow-sm font-black"
+                                            : "text-slate-600 dark:text-muted-foreground hover:text-slate-900 dark:hover:text-white"
                                     )}
                                 >
                                     <Package size={16} /> 
@@ -3228,7 +3228,7 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
                                         "flex-1 sm:flex-initial px-4 py-2 rounded-lg transition-all flex items-center justify-center gap-2",
                                         yarnModalShowAccrualForm
                                             ? "bg-amber-600 text-white shadow-sm font-black"
-                                            : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+                                            : "text-slate-600 dark:text-muted-foreground hover:text-slate-900 dark:hover:text-white"
                                     )}
                                 >
                                     <Plus size={16} /> 
@@ -3237,7 +3237,7 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
                             </div>
 
                             {!yarnModalShowAccrualForm && (
-                                <span className="text-xs text-slate-500 dark:text-slate-400 font-medium hidden sm:inline">
+                                <span className="text-xs text-muted-foreground font-medium hidden sm:inline">
                                     If yarn bill/lot is not in stock, click &quot;+ Create Accrual&quot; to continue production without blocking.
                                 </span>
                             )}
@@ -3252,12 +3252,12 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
                                     </div>
                                     <div className="space-y-1">
                                         <div className="flex flex-wrap items-center gap-2">
-                                            <h4 className="font-black text-sm sm:text-base text-slate-900 dark:text-white">Unbilled Raw Yarn Accrual Entry</h4>
+                                            <h4 className="font-black text-sm sm:text-base text-foreground">Unbilled Raw Yarn Accrual Entry</h4>
                                             <span className="px-2.5 py-0.5 rounded-lg bg-amber-500/20 text-amber-700 dark:text-amber-300 font-mono text-[11px] font-black uppercase tracking-wider border border-amber-500/30">
                                                 Cr. Account 2130 (Accrued Expenses)
                                             </span>
                                         </div>
-                                        <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                                        <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
                                             Record unbilled raw yarn when yarn has been consumed in production before receiving the supplier invoice. Physical warehouse stock will not be deducted, avoiding negative inventory. The liability is offset via FIFO upon entering the Purchase Invoice.
                                         </p>
                                     </div>
@@ -3265,7 +3265,7 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
 
                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                                     <div className="space-y-2">
-                                        <label className="text-sm font-bold text-slate-700 dark:text-slate-200 flex items-center justify-between">
+                                        <label className="text-sm font-bold text-foreground flex items-center justify-between">
                                             <span>Yarn Product / HS Code</span>
                                             <span className="text-xs text-emerald-600 dark:text-emerald-400 font-bold">Optional</span>
                                         </label>
@@ -3281,13 +3281,13 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
 
                                     <div className="space-y-2">
                                         <div className="flex items-center justify-between">
-                                            <label className="text-sm font-bold text-slate-700 dark:text-slate-200">
+                                            <label className="text-sm font-bold text-foreground">
                                                 Yarn Supplier / Credit Account
                                             </label>
                                             <button
                                                 type="button"
                                                 onClick={() => openAddSupplierModal((id) => setYarnModalAccrualSupplierId(id))}
-                                                className="text-xs font-bold text-indigo-600 dark:text-indigo-400 hover:underline flex items-center gap-1"
+                                                className="text-xs font-bold text-primary hover:underline flex items-center gap-1"
                                             >
                                                 <Plus size={12} /> Add Supplier
                                             </button>
@@ -3305,9 +3305,9 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
 
                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                                     <div className="space-y-2">
-                                        <label className="text-sm font-bold text-slate-700 dark:text-slate-200 flex items-center justify-between">
+                                        <label className="text-sm font-bold text-foreground flex items-center justify-between">
                                             <span>Consumed Quantity (KG) <span className="text-rose-500 font-black">*</span></span>
-                                            <span className="text-xs text-slate-400 font-bold">Must complete target weight</span>
+                                            <span className="text-xs text-muted-foreground font-bold">Must complete target weight</span>
                                         </label>
                                         <div className="relative">
                                             <input
@@ -3316,26 +3316,26 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
                                                 value={yarnModalAccrualQty}
                                                 onChange={(e) => setYarnModalAccrualQty(e.target.value)}
                                                 placeholder="0.00"
-                                                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm sm:text-base font-mono font-bold text-right outline-none focus:ring-2 focus:ring-amber-500 pr-12 h-[44px]"
+                                                className="w-full px-3.5 py-2.5 rounded-xl border border-border bg-card text-sm sm:text-base font-mono font-bold text-right outline-none focus:ring-2 focus:ring-amber-500 pr-12 h-[44px]"
                                             />
-                                            <span className="absolute right-3.5 top-3 text-xs font-bold text-slate-400">KG</span>
+                                            <span className="absolute right-3.5 top-3 text-xs font-bold text-muted-foreground">KG</span>
                                         </div>
                                     </div>
 
                                     <div className="space-y-2">
-                                        <label className="text-sm font-bold text-slate-700 dark:text-slate-200 flex items-center justify-between">
+                                        <label className="text-sm font-bold text-foreground flex items-center justify-between">
                                             <span>Estimated Cost Rate (PKR / KG)</span>
-                                            <span className="text-xs text-slate-400 font-medium">Optional</span>
+                                            <span className="text-xs text-muted-foreground font-medium">Optional</span>
                                         </label>
                                         <div className="relative">
-                                            <span className="absolute left-3.5 top-3 text-xs font-bold text-slate-400">Rs.</span>
+                                            <span className="absolute left-3.5 top-3 text-xs font-bold text-muted-foreground">Rs.</span>
                                             <input
                                                 type="number"
                                                 step="any"
                                                 value={yarnModalAccrualRate}
                                                 onChange={(e) => setYarnModalAccrualRate(e.target.value)}
                                                 placeholder="0.00"
-                                                className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm sm:text-base font-mono font-bold text-right outline-none focus:ring-2 focus:ring-amber-500 h-[44px]"
+                                                className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-border bg-card text-sm sm:text-base font-mono font-bold text-right outline-none focus:ring-2 focus:ring-amber-500 h-[44px]"
                                             />
                                         </div>
                                     </div>
@@ -3344,27 +3344,27 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
                                 {/* Bill Ref & Date */}
                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 p-4 rounded-xl bg-amber-500/5 dark:bg-amber-950/20 border border-amber-500/15">
                                     <div className="space-y-1.5">
-                                        <label className="text-xs font-bold text-slate-700 dark:text-slate-300">
-                                            Supplier Bill / Invoice # <span className="text-slate-400 font-normal">(Optional Note)</span>
+                                        <label className="text-xs font-bold text-foreground">
+                                            Supplier Bill / Invoice # <span className="text-muted-foreground font-normal">(Optional Note)</span>
                                         </label>
                                         <input
                                             type="text"
                                             value={yarnModalAccrualBillRef}
                                             onChange={(e) => setYarnModalAccrualBillRef(e.target.value)}
                                             placeholder="e.g. YARN-INV-9901 or DC-880"
-                                            className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm font-medium outline-none focus:ring-2 focus:ring-amber-500 h-[44px]"
+                                            className="w-full px-3.5 py-2.5 rounded-xl border border-border bg-card text-sm font-medium outline-none focus:ring-2 focus:ring-amber-500 h-[44px]"
                                         />
                                     </div>
 
                                     <div className="space-y-1.5">
-                                        <label className="text-xs font-bold text-slate-700 dark:text-slate-300">
-                                            Bill Date <span className="text-slate-400 font-normal">(Optional)</span>
+                                        <label className="text-xs font-bold text-foreground">
+                                            Bill Date <span className="text-muted-foreground font-normal">(Optional)</span>
                                         </label>
                                         <input
                                             type="date"
                                             value={yarnModalAccrualBillDate}
                                             onChange={(e) => setYarnModalAccrualBillDate(e.target.value)}
-                                            className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm font-medium outline-none focus:ring-2 focus:ring-amber-500 h-[44px]"
+                                            className="w-full px-3.5 py-2.5 rounded-xl border border-border bg-card text-sm font-medium outline-none focus:ring-2 focus:ring-amber-500 h-[44px]"
                                         />
                                     </div>
                                 </div>
@@ -3372,15 +3372,15 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
                         ) : (
                             <>
                                 {/* Filter and Search Bar */}
-                                <div className="p-4 bg-slate-50/70 dark:bg-slate-800/40 border-b border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-3">
+                                <div className="p-4 bg-slate-50/70 dark:bg-slate-800/40 border-b border-border/60 flex flex-col sm:flex-row items-center justify-between gap-3">
                                     <div className="relative w-full sm:w-96">
-                                        <Search size={18} className="absolute left-3.5 top-3 text-slate-400" />
+                                        <Search size={18} className="absolute left-3.5 top-3 text-muted-foreground" />
                                         <input
                                             type="text"
                                             value={yarnModalSearch}
                                             onChange={(e) => setYarnModalSearch(e.target.value)}
                                             placeholder="Search yarn name, count, invoice, lot, HS code..."
-                                            className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm font-semibold outline-none focus:ring-2 focus:ring-indigo-500"
+                                            className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-border bg-card text-sm font-semibold outline-none focus:ring-2 focus:ring-primary/30"
                                         />
                                     </div>
 
@@ -3393,8 +3393,8 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
                                                 className={cn(
                                                     "px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all whitespace-nowrap",
                                                     yarnModalFilter === flt
-                                                        ? "bg-indigo-600 text-white shadow-sm font-black"
-                                                        : "bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
+                                                        ? "bg-primary text-primary-foreground shadow-sm font-black"
+                                                        : "bg-card border border-border text-slate-600 dark:text-muted-foreground hover:bg-slate-100 dark:hover:bg-slate-800"
                                                 )}
                                             >
                                                 {flt === "ALL" && "All Lots"}
@@ -3411,14 +3411,14 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
                                 <div className="overflow-y-auto flex-1 p-4">
                                     {filteredModalYarnLots.length === 0 ? (
                                         <div className="text-center py-20 space-y-2">
-                                            <Package size={42} className="mx-auto text-slate-400/50" />
+                                            <Package size={42} className="mx-auto text-muted-foreground/50" />
                                             <p className="text-base font-bold text-slate-500">No matching yarn lots found in stock.</p>
-                                            <p className="text-xs sm:text-sm text-slate-400">Click &quot;+ Create Accrual&quot; above to record an unbilled yarn consumption.</p>
+                                            <p className="text-xs sm:text-sm text-muted-foreground">Click &quot;+ Create Accrual&quot; above to record an unbilled yarn consumption.</p>
                                         </div>
                                     ) : (
-                                        <div className="border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden shadow-sm">
+                                        <div className="border border-border rounded-2xl overflow-hidden shadow-sm">
                                             <table className="w-full text-left border-collapse text-sm">
-                                                <thead className="bg-slate-100 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 font-black uppercase tracking-wider text-xs">
+                                                <thead className="bg-muted/80 text-muted-foreground font-black uppercase tracking-wider text-xs">
                                                     <tr>
                                                         <th className="py-3.5 px-4">Yarn Product</th>
                                                         <th className="py-3.5 px-3">Origin / Scheme</th>
@@ -3440,13 +3440,13 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
                                                         return (
                                                             <tr key={idx} className="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors">
                                                                 <td className="py-3.5 px-4">
-                                                                    <div className="font-bold text-slate-900 dark:text-white text-sm">
+                                                                    <div className="font-bold text-foreground text-sm">
                                                                         {prod?.name || lot.productName || 'Yarn'}
                                                                     </div>
-                                                                    <div className="flex items-center gap-2 mt-1 font-mono text-xs text-slate-400">
+                                                                    <div className="flex items-center gap-2 mt-1 font-mono text-xs text-muted-foreground">
                                                                         <span>{prod?.code || lot.productCode}</span>
                                                                         {(lot.hsCode || prod?.hsCode) && (
-                                                                            <span className="px-2 py-0.5 rounded bg-indigo-500/10 text-indigo-500 dark:text-indigo-400 font-bold border border-indigo-500/20">
+                                                                            <span className="px-2 py-0.5 rounded bg-primary/10 text-primary font-bold border border-primary/20">
                                                                                 HS: {lot.hsCode || prod?.hsCode}
                                                                             </span>
                                                                         )}
@@ -3473,9 +3473,9 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
                                                                     )}
                                                                 </td>
 
-                                                                <td className="py-3.5 px-3 font-mono font-bold text-slate-700 dark:text-slate-300">
+                                                                <td className="py-3.5 px-3 font-mono font-bold text-foreground">
                                                                     <div className="text-sm">{lot.invoiceNo}</div>
-                                                                    <div className="text-xs text-slate-400 font-normal">{lot.supplierName}</div>
+                                                                    <div className="text-xs text-muted-foreground font-normal">{lot.supplierName}</div>
                                                                 </td>
 
                                                                 <td className="py-3.5 px-3 font-mono text-xs text-slate-500">
@@ -3483,14 +3483,14 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
                                                                 </td>
 
                                                                 <td className="py-3.5 px-3 text-right font-mono font-black text-emerald-600 dark:text-emerald-400 text-sm">
-                                                                    {Number(lot.qty).toLocaleString()} <span className="text-xs text-slate-400">{lot.unitName || 'KG'}</span>
+                                                                    {Number(lot.qty).toLocaleString()} <span className="text-xs text-muted-foreground">{lot.unitName || 'KG'}</span>
                                                                 </td>
 
-                                                                <td className="py-3.5 px-3 text-right font-mono font-bold text-slate-900 dark:text-white text-sm">
+                                                                <td className="py-3.5 px-3 text-right font-mono font-bold text-foreground text-sm">
                                                                     Rs. {Number(lot.rate).toFixed(2)}
                                                                 </td>
 
-                                                                <td className="py-3.5 px-3 text-right font-mono font-black text-indigo-600 dark:text-indigo-400 text-sm">
+                                                                <td className="py-3.5 px-3 text-right font-mono font-black text-primary text-sm">
                                                                     Rs. {totalVal.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 0 })}
                                                                 </td>
 
@@ -3498,7 +3498,7 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
                                                                     <button
                                                                         type="button"
                                                                         onClick={() => handleSelectYarnLotFromModal(lot)}
-                                                                        className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs shadow-sm active:scale-95 transition-all"
+                                                                        className="px-4 py-2 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground font-bold text-xs shadow-sm active:scale-95 transition-all"
                                                                     >
                                                                         Select Lot
                                                                     </button>
@@ -3515,13 +3515,13 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
                         )}
 
                         {/* Modal Footer */}
-                        <div className="p-4 border-t border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50 flex items-center justify-between text-xs sm:text-sm text-slate-400">
+                        <div className="p-4 border-t border-border/60 bg-muted/20 flex items-center justify-between text-xs sm:text-sm text-muted-foreground">
                             {yarnModalShowAccrualForm ? (
                                 <>
                                     <button
                                         type="button"
                                         onClick={() => setYarnModalShowAccrualForm(false)}
-                                        className="px-5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold transition-all text-xs sm:text-sm"
+                                        className="px-5 py-2.5 rounded-xl border border-border hover:bg-slate-100 dark:hover:bg-slate-800 text-muted-foreground font-bold transition-all text-xs sm:text-sm"
                                     >
                                         ← Back to Available Lots
                                     </button>
@@ -3549,7 +3549,7 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
                                     <button
                                         type="button"
                                         onClick={() => { setIsYarnModalOpen(false); setActiveYarnRowIndex(null); }}
-                                        className="px-5 py-2.5 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-bold transition-all text-xs sm:text-sm"
+                                        className="px-5 py-2.5 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-foreground font-bold transition-all text-xs sm:text-sm"
                                     >
                                         Close
                                     </button>
@@ -3564,22 +3564,22 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
             {isServiceModalOpen && (
                 <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
                     <div className={cn(
-                        "bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-2xl overflow-hidden flex flex-col animate-in fade-in zoom-in-95 duration-200 my-auto",
+                        "bg-card border border-border rounded-3xl shadow-2xl overflow-hidden flex flex-col animate-in fade-in zoom-in-95 duration-200 my-auto",
                         modalShowAccrualForm
                             ? "w-full max-w-4xl"
                             : "w-full max-w-[96vw] 2xl:max-w-[1650px] h-[88vh] max-h-[900px] min-h-[660px]"
                     )}>
                         {/* Modal Header */}
-                        <div className="p-5 sm:p-6 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                        <div className="p-5 sm:p-6 border-b border-border/60 flex items-center justify-between">
                             <div className="flex items-center gap-3">
                                 <div className="w-12 h-12 rounded-2xl bg-amber-500/10 text-amber-500 flex items-center justify-center shrink-0">
                                     <FileText size={24} />
                                 </div>
                                 <div>
-                                    <h3 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white uppercase tracking-wider">
+                                    <h3 className="text-xl sm:text-2xl font-black text-foreground uppercase tracking-wider">
                                         Select Service / Process Bill (Dyeing, Printing, Weaving, Knitting, GRN & Opening)
                                     </h3>
-                                    <p className="text-xs sm:text-sm text-slate-400 mt-0.5">
+                                    <p className="text-xs sm:text-sm text-muted-foreground mt-0.5">
                                         Choose available vendor service bill, GRN receipt or opening service to offset conversion costs.
                                     </p>
                                 </div>
@@ -3587,15 +3587,15 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
                             <button
                                 type="button"
                                 onClick={() => setIsServiceModalOpen(false)}
-                                className="p-2.5 text-slate-400 hover:text-slate-600 dark:hover:text-white rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+                                className="p-2.5 text-muted-foreground hover:text-slate-600 dark:hover:text-white rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
                             >
                                 <X size={22} />
                             </button>
                         </div>
 
                         {/* Tab Switcher: Available Bills vs Create Accrual */}
-                        <div className="px-5 py-3 bg-slate-100/70 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-                            <div className="flex bg-white dark:bg-slate-900 p-1 rounded-xl border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-bold w-full sm:w-auto shadow-sm">
+                        <div className="px-5 py-3 bg-slate-100/70 dark:bg-slate-800/60 border-b border-border flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+                            <div className="flex bg-card p-1 rounded-xl border border-border text-xs sm:text-sm font-bold w-full sm:w-auto shadow-sm">
                                 <button
                                     type="button"
                                     onClick={() => setModalShowAccrualForm(false)}
@@ -3603,7 +3603,7 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
                                         "flex-1 sm:flex-initial px-4 py-2 rounded-lg transition-all flex items-center justify-center gap-2",
                                         !modalShowAccrualForm
                                             ? "bg-amber-600 text-white shadow-sm font-black"
-                                            : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+                                            : "text-slate-600 dark:text-muted-foreground hover:text-slate-900 dark:hover:text-white"
                                     )}
                                 >
                                     <FileText size={16} /> 
@@ -3616,7 +3616,7 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
                                         "flex-1 sm:flex-initial px-4 py-2 rounded-lg transition-all flex items-center justify-center gap-2",
                                         modalShowAccrualForm
                                             ? "bg-amber-600 text-white shadow-sm font-black"
-                                            : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+                                            : "text-slate-600 dark:text-muted-foreground hover:text-slate-900 dark:hover:text-white"
                                     )}
                                 >
                                     <Plus size={16} /> 
@@ -3625,7 +3625,7 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
                             </div>
 
                             {!modalShowAccrualForm && (
-                                <span className="text-xs text-slate-500 dark:text-slate-400 font-medium hidden sm:inline">
+                                <span className="text-xs text-muted-foreground font-medium hidden sm:inline">
                                     If service bill is not in stock, click &quot;+ Create Accrual&quot; to record an unbilled conversion cost.
                                 </span>
                             )}
@@ -3640,12 +3640,12 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
                                     </div>
                                     <div className="space-y-1">
                                         <div className="flex flex-wrap items-center gap-2">
-                                            <h4 className="font-black text-sm sm:text-base text-slate-900 dark:text-white">Unbilled Service Accrual Entry</h4>
+                                            <h4 className="font-black text-sm sm:text-base text-foreground">Unbilled Service Accrual Entry</h4>
                                             <span className="px-2.5 py-0.5 rounded-lg bg-amber-500/20 text-amber-700 dark:text-amber-300 font-mono text-[11px] font-black uppercase tracking-wider border border-amber-500/30">
                                                 Cr. Account 2130 (Accrued Expenses)
                                             </span>
                                         </div>
-                                        <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                                        <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
                                             Record unbilled conversion expenses when dyeing, printing, or weaving services have been executed in production prior to receiving the vendor invoice. Upon posting, the system automatically books <b>Dr WIP (1320)</b> and <b>Cr Accrued Expenses (2130)</b>, which will be reconciled once the vendor invoice is recorded.
                                         </p>
                                     </div>
@@ -3653,7 +3653,7 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
 
                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                                     <div className="space-y-2">
-                                        <label className="text-sm font-bold text-slate-700 dark:text-slate-200 flex items-center justify-between">
+                                        <label className="text-sm font-bold text-foreground flex items-center justify-between">
                                             <span>Service / Process Product <span className="text-rose-500 font-black">*</span></span>
                                             <span className="text-xs font-bold text-amber-600 dark:text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded-md border border-amber-500/20">
                                                 {serviceProductOptions.length} Service(s) Available
@@ -3671,13 +3671,13 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
 
                                     <div className="space-y-2">
                                         <div className="flex items-center justify-between">
-                                            <label className="text-sm font-bold text-slate-700 dark:text-slate-200">
+                                            <label className="text-sm font-bold text-foreground">
                                                 Job Work Vendor / Credit Account
                                             </label>
                                             <button
                                                 type="button"
                                                 onClick={() => openAddSupplierModal((id) => setModalAccrualSupplierId(id))}
-                                                className="text-xs font-bold text-indigo-600 dark:text-indigo-400 hover:underline flex items-center gap-1"
+                                                className="text-xs font-bold text-primary hover:underline flex items-center gap-1"
                                             >
                                                 <Plus size={12} /> Add Supplier
                                             </button>
@@ -3697,12 +3697,12 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
                                     const prod = serviceProducts.find(p => p.id === modalAccrualProductId) || products.find(p => p.id === modalAccrualProductId);
                                     if (!prod) return null;
                                     return (
-                                        <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 bg-slate-50 dark:bg-slate-800/80 rounded-xl border border-slate-200 dark:border-slate-700 text-xs shadow-sm">
+                                        <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 bg-muted/30/80 rounded-xl border border-border text-xs shadow-sm">
                                             <div className="flex flex-wrap items-center gap-2">
-                                                <span className="font-bold text-slate-900 dark:text-white text-sm sm:text-base">{prod.name}</span>
-                                                <span className="text-slate-400 font-mono font-semibold">({prod.code})</span>
+                                                <span className="font-bold text-foreground text-sm sm:text-base">{prod.name}</span>
+                                                <span className="text-muted-foreground font-mono font-semibold">({prod.code})</span>
                                                 {prod.hsCode && (
-                                                    <span className="px-2.5 py-0.5 rounded-md bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20 font-mono font-bold text-xs inline-flex items-center gap-1">
+                                                    <span className="px-2.5 py-0.5 rounded-md bg-primary/10 text-primary border border-primary/25 font-mono font-bold text-xs inline-flex items-center gap-1">
                                                         <span className="text-[10px] font-black opacity-75">HS</span>
                                                         {prod.hsCode}
                                                     </span>
@@ -3713,8 +3713,8 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
                                                     </span>
                                                 )}
                                             </div>
-                                            <div className="text-slate-600 dark:text-slate-300 text-xs sm:text-sm font-medium">
-                                                Billing Unit: <b className="font-mono text-slate-900 dark:text-white text-sm sm:text-base">{prod.baseUnit?.code || prod.Unit?.code || 'KG'}</b>
+                                            <div className="text-muted-foreground text-xs sm:text-sm font-medium">
+                                                Billing Unit: <b className="font-mono text-foreground text-sm sm:text-base">{prod.baseUnit?.code || prod.Unit?.code || 'KG'}</b>
                                             </div>
                                         </div>
                                     );
@@ -3729,7 +3729,7 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
                                         <select
                                             value={modalAccrualBaseStageId}
                                             onChange={(e) => handleModalBaseStageChange(e.target.value)}
-                                            className="px-2.5 py-1.5 bg-white dark:bg-slate-900 border border-amber-300 dark:border-amber-700 rounded-lg text-xs font-semibold text-slate-800 dark:text-slate-200 outline-none focus:ring-2 focus:ring-amber-500 shadow-sm"
+                                            className="px-2.5 py-1.5 bg-card border border-amber-300 dark:border-amber-700 rounded-lg text-xs font-semibold text-foreground outline-none focus:ring-2 focus:ring-amber-500 shadow-sm"
                                         >
                                             <option value="AUTO">AUTO: Latest Stage ({getModalBaseWeight("AUTO").toLocaleString()} KG)</option>
                                             <option value="TARGET_OUTPUT">Target Finished Output ({effectiveNetWeightKg.toLocaleString()} KG)</option>
@@ -3741,7 +3741,7 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
                                         </select>
                                     </div>
                                     <div className="flex items-center gap-2 font-mono">
-                                        <span className="text-slate-500 dark:text-slate-400">Base: <b className="text-slate-800 dark:text-slate-200">{getModalBaseWeight(modalAccrualBaseStageId).toLocaleString()} KG</b></span>
+                                        <span className="text-muted-foreground">Base: <b className="text-foreground">{getModalBaseWeight(modalAccrualBaseStageId).toLocaleString()} KG</b></span>
                                         <span>→</span>
                                         <span className="text-amber-600 dark:text-amber-400 font-bold">Billing Qty: <b>{modalAccrualQty || '0'} KG</b></span>
                                     </div>
@@ -3749,7 +3749,7 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
 
                                 <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
                                     <div className="space-y-1.5">
-                                        <label className="text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-200">
+                                        <label className="text-xs sm:text-sm font-bold text-foreground">
                                             Wastage %
                                         </label>
                                         <input
@@ -3758,13 +3758,13 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
                                             value={modalAccrualWastage}
                                             onChange={(e) => handleModalWastageChange(e.target.value)}
                                             placeholder="0"
-                                            className="w-full px-3.5 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-sm sm:text-base font-mono font-bold text-right outline-none focus:ring-2 focus:ring-amber-500 h-[46px]"
+                                            className="w-full px-3.5 py-2.5 bg-card border border-border rounded-xl text-sm sm:text-base font-mono font-bold text-right outline-none focus:ring-2 focus:ring-amber-500 h-[46px]"
                                         />
                                     </div>
 
                                     <div className="space-y-1.5">
                                         <div className="flex items-center justify-between">
-                                            <label className="text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-200">
+                                            <label className="text-xs sm:text-sm font-bold text-foreground">
                                                 Billing Qty <span className="text-rose-500 font-black">*</span>
                                             </label>
                                             {(parseFloat(modalAccrualWastage) || 0) > 0 && (
@@ -3788,7 +3788,7 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
                                                             const base = getModalBaseWeight(modalAccrualBaseStageId);
                                                             setModalAccrualQty(base.toString());
                                                         }}
-                                                        className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-200 font-bold"
+                                                        className="px-1.5 py-0.5 rounded bg-muted text-slate-600 dark:text-muted-foreground hover:bg-slate-200 font-bold"
                                                         title="Use Base Qty"
                                                     >
                                                         Net
@@ -3802,12 +3802,12 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
                                             value={modalAccrualQty}
                                             onChange={(e) => setModalAccrualQty(e.target.value)}
                                             placeholder="0.00"
-                                            className="w-full px-3.5 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-sm sm:text-base font-mono font-bold text-right outline-none focus:ring-2 focus:ring-amber-500 h-[46px]"
+                                            className="w-full px-3.5 py-2.5 bg-card border border-border rounded-xl text-sm sm:text-base font-mono font-bold text-right outline-none focus:ring-2 focus:ring-amber-500 h-[46px]"
                                         />
                                     </div>
 
                                     <div className="space-y-1.5">
-                                        <label className="text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-200">
+                                        <label className="text-xs sm:text-sm font-bold text-foreground">
                                             Estimated Rate (PKR) <span className="text-rose-500 font-black">*</span>
                                         </label>
                                         <input
@@ -3816,12 +3816,12 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
                                             value={modalAccrualRate}
                                             onChange={(e) => setModalAccrualRate(e.target.value)}
                                             placeholder="0.00"
-                                            className="w-full px-3.5 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-sm sm:text-base font-mono font-bold text-right outline-none focus:ring-2 focus:ring-amber-500 h-[46px]"
+                                            className="w-full px-3.5 py-2.5 bg-card border border-border rounded-xl text-sm sm:text-base font-mono font-bold text-right outline-none focus:ring-2 focus:ring-amber-500 h-[46px]"
                                         />
                                     </div>
 
                                     <div className="space-y-1.5">
-                                        <label className="text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-200">
+                                        <label className="text-xs sm:text-sm font-bold text-foreground">
                                             Estimated Line Total
                                         </label>
                                         <div className="px-3.5 py-2.5 bg-gradient-to-br from-amber-500/15 to-amber-600/5 dark:from-amber-950/40 dark:to-slate-900 rounded-xl border border-amber-500/30 font-mono text-sm sm:text-base font-black text-amber-600 dark:text-amber-400 text-right h-[46px] flex items-center justify-end shadow-inner">
@@ -3833,39 +3833,39 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
                                 {/* Bill Ref & Date for Service Accrual */}
                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 p-4 rounded-xl bg-amber-500/5 dark:bg-amber-950/20 border border-amber-500/15">
                                     <div className="space-y-1.5">
-                                        <label className="text-xs font-bold text-slate-700 dark:text-slate-300">
-                                            Supplier Bill / Invoice # <span className="text-slate-400 font-normal">(Optional Note)</span>
+                                        <label className="text-xs font-bold text-foreground">
+                                            Supplier Bill / Invoice # <span className="text-muted-foreground font-normal">(Optional Note)</span>
                                         </label>
                                         <input
                                             type="text"
                                             value={modalAccrualBillRef}
                                             onChange={(e) => setModalAccrualBillRef(e.target.value)}
                                             placeholder="e.g. DYE-INV-2041 or Challan # 789"
-                                            className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm font-medium outline-none focus:ring-2 focus:ring-amber-500 h-[44px]"
+                                            className="w-full px-3.5 py-2.5 rounded-xl border border-border bg-card text-sm font-medium outline-none focus:ring-2 focus:ring-amber-500 h-[44px]"
                                         />
                                     </div>
 
                                     <div className="space-y-1.5">
-                                        <label className="text-xs font-bold text-slate-700 dark:text-slate-300">
-                                            Bill Date <span className="text-slate-400 font-normal">(Optional)</span>
+                                        <label className="text-xs font-bold text-foreground">
+                                            Bill Date <span className="text-muted-foreground font-normal">(Optional)</span>
                                         </label>
                                         <input
                                             type="date"
                                             value={modalAccrualBillDate}
                                             onChange={(e) => setModalAccrualBillDate(e.target.value)}
-                                            className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm font-medium outline-none focus:ring-2 focus:ring-amber-500 h-[44px]"
+                                            className="w-full px-3.5 py-2.5 rounded-xl border border-border bg-card text-sm font-medium outline-none focus:ring-2 focus:ring-amber-500 h-[44px]"
                                         />
                                     </div>
                                 </div>
 
                                 {/* GL Posting Preview */}
-                                <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
-                                    <div className="flex items-center gap-3 text-slate-600 dark:text-slate-400">
+                                <div className="p-3.5 rounded-xl bg-muted/30/60 border border-border flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+                                    <div className="flex items-center gap-3 text-slate-600 dark:text-muted-foreground">
                                         <span>GL Debit: <b className="font-mono text-emerald-600 dark:text-emerald-400 font-bold">1320 - Work-in-Progress (WIP)</b></span>
                                         <span>•</span>
                                         <span>GL Credit: <b className="font-mono text-amber-600 dark:text-amber-400 font-bold">2130 - Accrued Expenses</b></span>
                                     </div>
-                                    <span className="text-slate-500 dark:text-slate-400 font-medium">
+                                    <span className="text-muted-foreground font-medium">
                                         Offset Policy: <b>Unbilled (Pending PI Match)</b>
                                     </span>
                                 </div>
@@ -3874,15 +3874,15 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
                             /* AVAILABLE BILLS & GRN VIEW */
                             <>
                                 {/* Filter and Search Bar */}
-                                <div className="p-4 bg-slate-50/70 dark:bg-slate-800/40 border-b border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-3">
+                                <div className="p-4 bg-slate-50/70 dark:bg-slate-800/40 border-b border-border/60 flex flex-col sm:flex-row items-center justify-between gap-3">
                                     <div className="relative w-full sm:w-96">
-                                        <Search size={18} className="absolute left-3.5 top-3 text-slate-400" />
+                                        <Search size={18} className="absolute left-3.5 top-3 text-muted-foreground" />
                                         <input
                                             type="text"
                                             value={serviceModalSearch}
                                             onChange={(e) => setServiceModalSearch(e.target.value)}
                                             placeholder="Search supplier, bill #, GRN, HS Code, service name..."
-                                            className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm font-semibold outline-none focus:ring-2 focus:ring-amber-500"
+                                            className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-border bg-card text-sm font-semibold outline-none focus:ring-2 focus:ring-amber-500"
                                         />
                                     </div>
 
@@ -3896,7 +3896,7 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
                                                     "px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all whitespace-nowrap",
                                                     serviceModalTypeFilter === flt
                                                         ? "bg-amber-600 text-white shadow-sm font-black"
-                                                        : "bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
+                                                        : "bg-card border border-border text-slate-600 dark:text-muted-foreground hover:bg-slate-100 dark:hover:bg-slate-800"
                                                 )}
                                             >
                                                 {flt === "ALL" && "All Bills"}
@@ -3915,8 +3915,8 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
                                     {filteredModalServices.length === 0 ? (
                                         <div className="text-center py-16 space-y-3 max-w-md mx-auto">
                                             <FileText size={44} className="mx-auto text-amber-500/50" />
-                                            <p className="text-base font-bold text-slate-800 dark:text-slate-200">No Matching Service Bills or GRN in Stock</p>
-                                            <p className="text-xs sm:text-sm text-slate-400">
+                                            <p className="text-base font-bold text-foreground">No Matching Service Bills or GRN in Stock</p>
+                                            <p className="text-xs sm:text-sm text-muted-foreground">
                                                 If this service has already been executed on the production floor without a vendor bill, you can record an Unbilled Accrual Entry directly.
                                             </p>
                                             <button
@@ -3928,9 +3928,9 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
                                             </button>
                                         </div>
                                     ) : (
-                                        <div className="border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden shadow-sm">
+                                        <div className="border border-border rounded-2xl overflow-hidden shadow-sm">
                                             <table className="w-full text-left border-collapse text-xs sm:text-sm">
-                                                <thead className="bg-slate-100 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 font-black uppercase tracking-wider text-xs">
+                                                <thead className="bg-muted/80 text-muted-foreground font-black uppercase tracking-wider text-xs">
                                                     <tr>
                                                         <th className="py-3.5 px-4">Vendor / Supplier</th>
                                                         <th className="py-3.5 px-3">Bill / GRN No</th>
@@ -3952,10 +3952,10 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
                                                         return (
                                                             <tr key={idx} className="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors">
                                                                 <td className="py-3.5 px-4">
-                                                                    <div className="font-bold text-slate-900 dark:text-white text-sm">
+                                                                    <div className="font-bold text-foreground text-sm">
                                                                         {svc.supplierName}
                                                                     </div>
-                                                                    <div className="text-xs text-slate-400 mt-0.5">
+                                                                    <div className="text-xs text-muted-foreground mt-0.5">
                                                                         {svc.isGRN ? (
                                                                             <span className="px-2 py-0.5 rounded text-[11px] font-bold bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20">
                                                                                 GRN Service Receipt
@@ -3972,20 +3972,20 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
                                                                     </div>
                                                                 </td>
 
-                                                                <td className="py-3.5 px-3 font-mono font-bold text-slate-700 dark:text-slate-300">
+                                                                <td className="py-3.5 px-3 font-mono font-bold text-foreground">
                                                                     <div className="text-sm">{svc.invoiceNo}</div>
                                                                     {svc.date && (
-                                                                        <div className="text-xs text-slate-400 font-normal mt-0.5">
+                                                                        <div className="text-xs text-muted-foreground font-normal mt-0.5">
                                                                             {new Date(svc.date).toISOString().split('T')[0]}
                                                                         </div>
                                                                     )}
                                                                 </td>
 
                                                                 <td className="py-3.5 px-3">
-                                                                    <div className="font-bold text-slate-900 dark:text-white text-sm">
+                                                                    <div className="font-bold text-foreground text-sm">
                                                                         {svc.productName}
                                                                     </div>
-                                                                    <div className="flex items-center gap-1.5 text-xs text-slate-400 font-mono mt-0.5">
+                                                                    <div className="flex items-center gap-1.5 text-xs text-muted-foreground font-mono mt-0.5">
                                                                         <span>{svc.productCode || prod?.code || ''}</span>
                                                                         {svc.categoryName && <span>• {svc.categoryName}</span>}
                                                                     </div>
@@ -3993,12 +3993,12 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
 
                                                                 <td className="py-3.5 px-3">
                                                                     {hsCode ? (
-                                                                        <span className="px-2.5 py-1 rounded-md bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20 font-mono font-bold text-xs inline-flex items-center gap-1">
+                                                                        <span className="px-2.5 py-1 rounded-md bg-primary/10 text-primary border border-primary/25 font-mono font-bold text-xs inline-flex items-center gap-1">
                                                                             <span className="text-[10px] font-black opacity-75">HS</span>
                                                                             {hsCode}
                                                                         </span>
                                                                     ) : (
-                                                                        <span className="text-xs text-slate-400 font-mono italic">-</span>
+                                                                        <span className="text-xs text-muted-foreground font-mono italic">-</span>
                                                                     )}
                                                                 </td>
 
@@ -4009,17 +4009,17 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
                                                                         svc.serviceType === "KNITTING" ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20" :
                                                                         svc.serviceType === "DYEING" ? "bg-purple-500/10 text-purple-600 dark:text-purple-400 border border-purple-500/20" :
                                                                         svc.serviceType === "PRINTING" ? "bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20" :
-                                                                        "bg-slate-500/10 text-slate-600 dark:text-slate-400 border border-slate-500/20"
+                                                                        "bg-slate-500/10 text-slate-600 dark:text-muted-foreground border border-slate-500/20"
                                                                     )}>
                                                                         {svc.serviceType}
                                                                     </span>
                                                                 </td>
 
                                                                 <td className="py-3.5 px-3 text-right font-mono font-black text-emerald-600 dark:text-emerald-400 text-sm">
-                                                                    {Number(svc.unconsumedQty).toLocaleString()} <span className="text-xs text-slate-400">{svc.unit || 'KG'}</span>
+                                                                    {Number(svc.unconsumedQty).toLocaleString()} <span className="text-xs text-muted-foreground">{svc.unit || 'KG'}</span>
                                                                 </td>
 
-                                                                <td className="py-3.5 px-3 text-right font-mono font-bold text-slate-900 dark:text-white text-sm">
+                                                                <td className="py-3.5 px-3 text-right font-mono font-bold text-foreground text-sm">
                                                                     Rs. {Number(svc.rate).toFixed(2)}
                                                                 </td>
 
@@ -4048,13 +4048,13 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
                         )}
 
                         {/* Modal Footer (Dynamic Clean Bar) */}
-                        <div className="p-4 sm:p-5 border-t border-slate-100 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-900/80 flex items-center justify-between text-xs sm:text-sm">
+                        <div className="p-4 sm:p-5 border-t border-border/60 bg-muted/20 flex items-center justify-between text-xs sm:text-sm">
                             {modalShowAccrualForm ? (
                                 <>
                                     <button
                                         type="button"
                                         onClick={() => setModalShowAccrualForm(false)}
-                                        className="px-5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold transition-all text-xs sm:text-sm"
+                                        className="px-5 py-2.5 rounded-xl border border-border hover:bg-slate-100 dark:hover:bg-slate-800 text-muted-foreground font-bold transition-all text-xs sm:text-sm"
                                     >
                                         ← Back to Available Bills
                                     </button>
@@ -4078,13 +4078,13 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
                                 </>
                             ) : (
                                 <>
-                                    <span className="text-slate-500 dark:text-slate-400 font-medium">
+                                    <span className="text-muted-foreground font-medium">
                                         Showing {filteredModalServices.length} available service bill(s) / receipt(s)
                                     </span>
                                     <button
                                         type="button"
                                         onClick={() => setIsServiceModalOpen(false)}
-                                        className="px-6 py-2.5 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-bold transition-all text-xs sm:text-sm"
+                                        className="px-6 py-2.5 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-foreground font-bold transition-all text-xs sm:text-sm"
                                     >
                                         Close
                                     </button>
@@ -4098,21 +4098,21 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
             {/* QUICK ADD SUPPLIER / PARTY MODAL */}
             {isAddSupplierModalOpen && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in">
-                    <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden">
-                        <div className="flex items-center justify-between p-4 sm:p-5 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50">
+                    <div className="bg-card border border-border rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden">
+                        <div className="flex items-center justify-between p-4 sm:p-5 border-b border-border bg-muted/30">
                             <div className="flex items-center gap-2.5">
-                                <div className="w-9 h-9 rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center font-bold">
+                                <div className="w-9 h-9 rounded-xl bg-primary/10 text-primary flex items-center justify-center font-bold">
                                     <Users size={18} />
                                 </div>
                                 <div>
-                                    <h3 className="font-black text-base text-slate-900 dark:text-white">Quick Add Supplier / Vendor</h3>
-                                    <p className="text-xs text-slate-500 dark:text-slate-400">Instantly create party record for accruals and purchase bills</p>
+                                    <h3 className="font-black text-base text-foreground">Quick Add Supplier / Vendor</h3>
+                                    <p className="text-xs text-muted-foreground">Instantly create party record for accruals and purchase bills</p>
                                 </div>
                             </div>
                             <button
                                 type="button"
                                 onClick={() => setIsAddSupplierModalOpen(false)}
-                                className="p-1 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"
+                                className="p-1 rounded-lg text-muted-foreground hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"
                             >
                                 <X size={18} />
                             </button>
@@ -4120,7 +4120,7 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
 
                         <div className="p-5 sm:p-6 space-y-4">
                             <div className="space-y-1.5">
-                                <label className="text-xs font-bold text-slate-700 dark:text-slate-300">
+                                <label className="text-xs font-bold text-foreground">
                                     Party / Supplier Name <span className="text-rose-500">*</span>
                                 </label>
                                 <input
@@ -4129,13 +4129,13 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
                                     value={newSupplierName}
                                     onChange={(e) => setNewSupplierName(e.target.value)}
                                     placeholder="e.g. Al-Madina Spinning Mills, Fast Dyeing House"
-                                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm font-medium outline-none focus:ring-2 focus:ring-indigo-500"
+                                    className="w-full px-3.5 py-2.5 rounded-xl border border-border bg-background text-sm font-medium outline-none focus:ring-2 focus:ring-primary/30"
                                 />
                             </div>
 
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                 <div className="space-y-1.5">
-                                    <label className="text-xs font-bold text-slate-700 dark:text-slate-300">
+                                    <label className="text-xs font-bold text-foreground">
                                         Supplier Code (Optional)
                                     </label>
                                     <input
@@ -4143,12 +4143,12 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
                                         value={newSupplierCode}
                                         onChange={(e) => setNewSupplierCode(e.target.value)}
                                         placeholder="Auto-generated if blank"
-                                        className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm font-mono outline-none focus:ring-2 focus:ring-indigo-500"
+                                        className="w-full px-3.5 py-2.5 rounded-xl border border-border bg-background text-sm font-mono outline-none focus:ring-2 focus:ring-primary/30"
                                     />
                                 </div>
 
                                 <div className="space-y-1.5">
-                                    <label className="text-xs font-bold text-slate-700 dark:text-slate-300">
+                                    <label className="text-xs font-bold text-foreground">
                                         Tax ID / NTN (Optional)
                                     </label>
                                     <input
@@ -4156,20 +4156,20 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
                                         value={newSupplierTaxId}
                                         onChange={(e) => setNewSupplierTaxId(e.target.value)}
                                         placeholder="e.g. 1234567-8"
-                                        className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm font-medium outline-none focus:ring-2 focus:ring-indigo-500"
+                                        className="w-full px-3.5 py-2.5 rounded-xl border border-border bg-background text-sm font-medium outline-none focus:ring-2 focus:ring-primary/30"
                                     />
                                 </div>
                             </div>
 
                             <div className="space-y-1.5">
-                                <label className="text-xs font-bold text-slate-700 dark:text-slate-300 flex items-center justify-between">
+                                <label className="text-xs font-bold text-foreground flex items-center justify-between">
                                     <span>Payable / Liability Account</span>
-                                    <span className="text-xs text-slate-400 font-normal">Defaults to 2100 Trade Creditors</span>
+                                    <span className="text-xs text-muted-foreground font-normal">Defaults to 2100 Trade Creditors</span>
                                 </label>
                                 <select
                                     value={newSupplierAccount}
                                     onChange={(e) => setNewSupplierAccount(e.target.value)}
-                                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm font-medium outline-none focus:ring-2 focus:ring-indigo-500"
+                                    className="w-full px-3.5 py-2.5 rounded-xl border border-border bg-background text-sm font-medium outline-none focus:ring-2 focus:ring-primary/30"
                                 >
                                     <option value="">Default (Accounts Payable / Trade Creditors 2100)</option>
                                     {accounts
@@ -4184,11 +4184,11 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
                             </div>
                         </div>
 
-                        <div className="flex items-center justify-end gap-3 p-4 sm:p-5 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50">
+                        <div className="flex items-center justify-end gap-3 p-4 sm:p-5 border-t border-border bg-muted/30">
                             <button
                                 type="button"
                                 onClick={() => setIsAddSupplierModalOpen(false)}
-                                className="px-4 py-2 text-sm font-bold rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300"
+                                className="px-4 py-2 text-sm font-bold rounded-xl border border-border hover:bg-slate-100 dark:hover:bg-slate-800 text-foreground"
                             >
                                 Cancel
                             </button>
@@ -4196,7 +4196,7 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
                                 type="button"
                                 disabled={isSavingSupplier || !newSupplierName.trim()}
                                 onClick={handleSaveQuickSupplier}
-                                className="px-5 py-2 text-sm font-bold rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white disabled:opacity-50 transition-all shadow-md flex items-center gap-2"
+                                className="px-5 py-2 text-sm font-bold rounded-xl bg-primary hover:bg-primary/90 text-white disabled:opacity-50 transition-all shadow-md flex items-center gap-2"
                             >
                                 {isSavingSupplier ? (
                                     <>

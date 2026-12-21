@@ -345,46 +345,45 @@ export default function NewProductPage() {
 
     return (
         <MainLayout>
-            <div className="w-full max-w-[98%] 2xl:max-w-[1700px] mx-auto px-2 sm:px-4 space-y-8 pb-32 animate-in fade-in duration-500">
+            <div className="w-full max-w-[1600px] mx-auto px-3 sm:px-5 lg:px-8 space-y-6 pb-32 animate-in fade-in duration-500">
                 {/* Header Action Bar */}
                 <div className="flex items-center justify-between">
                     <button 
                         onClick={() => router.back()}
-                        className="flex items-center gap-2 text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white transition-colors font-bold text-sm"
+                        className="flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors font-semibold text-sm cursor-pointer"
                     >
                         <ArrowLeft size={16} /> Back to Products
                     </button>
-                    <div className="flex items-center gap-2 text-sm font-bold text-slate-400">
-                        <PackageSearch size={16} className="text-violet-500" /> New Item
+                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/25 text-xs font-semibold text-primary">
+                        <PackageSearch size={14} /> New Item
                     </div>
                 </div>
 
-                {/* Premium Dark Header Card */}
-                <div className="bg-slate-950 rounded-[2rem] p-6 sm:p-10 shadow-2xl shadow-violet-500/10 relative overflow-hidden border border-slate-800 space-y-8">
-                    <div className="absolute top-0 right-0 w-96 h-96 bg-violet-500/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2 pointer-events-none"></div>
-                    
+                {/* Header Card */}
+                <div className="bg-gradient-to-br from-card via-primary/[0.03] to-primary/[0.09] rounded-2xl p-5 sm:p-8 shadow-sm relative border border-primary/20 space-y-6">
                     {/* Header Row */}
-                    <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-slate-800">
+                    <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 border-b border-border">
                         <div>
-                            <h1 className="text-3xl sm:text-4xl font-black text-white tracking-tight">New Product</h1>
-                            <p className="text-slate-300 font-medium text-base mt-1">Add an item to your inventory catalog</p>
+                            <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-primary">Item Master</span>
+                            <h1 className="text-2xl sm:text-3xl font-extrabold text-foreground tracking-tight mt-0.5">New Product</h1>
+                            <p className="text-xs sm:text-sm text-muted-foreground mt-1">Add an item to your inventory catalog</p>
                         </div>
-                        <div className="inline-flex items-center gap-2 bg-violet-500/15 text-violet-300 border border-violet-500/30 px-3.5 py-2 rounded-xl text-xs font-bold w-fit">
+                        <div className="inline-flex items-center gap-2 bg-primary/10 text-primary border border-primary/25 px-3.5 py-2 rounded-xl text-xs font-semibold w-fit">
                             <Info size={16} /> Accounting mapping has been simplified
                         </div>
                     </div>
                     
                     {/* Inputs Grid */}
-                    <div className="relative z-10 grid grid-cols-1 md:grid-cols-12 gap-6">
+                    <div className="grid grid-cols-1 md:grid-cols-12 gap-4 sm:gap-6">
                         {/* SKU */}
                         <div className="col-span-12 md:col-span-3 space-y-2">
-                            <label className="flex items-center gap-2 text-xs font-bold text-slate-300 uppercase tracking-wider">
-                                <Barcode size={15} className="text-violet-400" /> Product Code (SKU)
+                            <label className="flex items-center gap-2 text-xs font-semibold text-foreground uppercase tracking-wider">
+                                <Barcode size={14} className="text-primary" /> Product Code (SKU)
                             </label>
                             <input
                                 type="text"
                                 placeholder="Auto-generated if empty"
-                                className="w-full p-3.5 rounded-xl bg-slate-900/60 border border-slate-700 text-white outline-none focus:ring-2 focus:ring-violet-500 placeholder:text-slate-500 font-mono text-base font-medium"
+                                className="w-full h-10 px-3.5 rounded-xl bg-background border border-border text-foreground outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary placeholder:text-muted-foreground font-mono text-sm font-medium"
                                 value={formData.code}
                                 onChange={e => setFormData({ ...formData, code: e.target.value })}
                             />
@@ -392,14 +391,14 @@ export default function NewProductPage() {
 
                         {/* Product Name */}
                         <div className="col-span-12 md:col-span-6 space-y-2">
-                            <label className="flex items-center gap-2 text-xs font-bold text-slate-300 uppercase tracking-wider">
-                                <PackageSearch size={15} className="text-violet-400" /> Product Name <span className="text-rose-500">*</span>
+                            <label className="flex items-center gap-2 text-xs font-semibold text-foreground uppercase tracking-wider">
+                                <PackageSearch size={14} className="text-primary" /> Product Name <span className="text-destructive">*</span>
                             </label>
                             <input
                                 type="text"
                                 required
                                 placeholder="e.g. Premium Cotton Yarn / Dyeing Service / Dyed Fabric"
-                                className="w-full p-3.5 rounded-xl bg-slate-900/60 border border-slate-700 text-white outline-none focus:ring-2 focus:ring-violet-500 placeholder:text-slate-500 text-base font-semibold"
+                                className="w-full h-10 px-3.5 rounded-xl bg-background border border-border text-foreground outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary placeholder:text-muted-foreground text-sm font-semibold"
                                 value={formData.name}
                                 onChange={e => setFormData({ ...formData, name: e.target.value })}
                             />
@@ -407,14 +406,14 @@ export default function NewProductPage() {
 
                         {/* HS Code */}
                         <div className="col-span-12 md:col-span-3 space-y-2">
-                            <label className="flex items-center gap-2 text-xs font-bold text-slate-300 uppercase tracking-wider">
-                                <Barcode size={15} className="text-violet-400" /> HS Code <span className="text-rose-500">*</span>
+                            <label className="flex items-center gap-2 text-xs font-semibold text-foreground uppercase tracking-wider">
+                                <Barcode size={14} className="text-primary" /> HS Code <span className="text-destructive">*</span>
                             </label>
                             <input
                                 type="text"
                                 required
                                 placeholder="e.g. 5402.3300"
-                                className="w-full p-3.5 rounded-xl bg-slate-900/60 border border-slate-700 text-white outline-none focus:ring-2 focus:ring-violet-500 placeholder:text-slate-500 font-mono text-base font-medium"
+                                className="w-full h-10 px-3.5 rounded-xl bg-background border border-border text-foreground outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary placeholder:text-muted-foreground font-mono text-sm font-medium"
                                 value={formData.hsCode || ''}
                                 onChange={e => setFormData({ ...formData, hsCode: e.target.value })}
                             />
@@ -422,8 +421,8 @@ export default function NewProductPage() {
 
                         {/* Category (Combobox) */}
                         <div className="col-span-12 md:col-span-6 space-y-2">
-                            <label className="flex items-center gap-2 text-xs font-bold text-slate-300 uppercase tracking-wider">
-                                <Tags size={15} className="text-violet-400" /> Category <span className="text-rose-500">*</span>
+                            <label className="flex items-center gap-2 text-xs font-semibold text-foreground uppercase tracking-wider">
+                                <Tags size={14} className="text-primary" /> Category <span className="text-destructive">*</span>
                             </label>
                             <Combobox
                                 options={categories.map(c => ({ value: c.id, label: c.name }))}
@@ -431,15 +430,14 @@ export default function NewProductPage() {
                                 onChange={val => setFormData({ ...formData, categoryId: val })}
                                 placeholder="Select Category..."
                                 searchPlaceholder="Search category..."
-                                forceDark={true}
-                                className="p-3.5 text-base font-semibold"
+                                className="text-sm font-semibold"
                             />
                         </div>
 
                         {/* Base Unit (Combobox) */}
                         <div className="col-span-12 md:col-span-6 space-y-2">
-                            <label className="flex items-center gap-2 text-xs font-bold text-slate-300 uppercase tracking-wider">
-                                <Scale size={15} className="text-violet-400" /> Base Unit <span className="text-rose-500">*</span>
+                            <label className="flex items-center gap-2 text-xs font-semibold text-foreground uppercase tracking-wider">
+                                <Scale size={14} className="text-primary" /> Base Unit <span className="text-destructive">*</span>
                             </label>
                             <Combobox
                                 options={units.map(u => ({ value: u.id, label: `${u.name} (${u.code})` }))}
@@ -447,62 +445,61 @@ export default function NewProductPage() {
                                 onChange={val => setFormData({ ...formData, baseUnitId: val })}
                                 placeholder="Select Unit..."
                                 searchPlaceholder="Search unit..."
-                                forceDark={true}
-                                className="p-3.5 text-base font-semibold"
+                                className="text-sm font-semibold"
                             />
                         </div>
                     </div>
 
                     {/* Product Behavior */}
-                    <div className="border-t border-slate-800 pt-8 bg-slate-950/50 space-y-4">
-                        <h3 className="text-xl font-black text-white tracking-tight">Product Behavior</h3>
+                    <div className="border-t border-border pt-6 space-y-4">
+                        <h3 className="text-base sm:text-lg font-bold text-foreground tracking-tight">Product Behavior</h3>
                         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                            <label className="flex items-center gap-3.5 p-4 sm:p-5 rounded-2xl border border-slate-800 bg-slate-900/50 cursor-pointer hover:border-violet-500/50 hover:bg-slate-900 transition-all">
+                            <label className="flex items-center gap-3.5 p-4 rounded-xl border border-border bg-card cursor-pointer hover:border-primary/40 transition-all">
                                 <input 
                                     type="checkbox" 
-                                    className="w-5 h-5 rounded-md border-slate-700 text-violet-500 focus:ring-violet-500 bg-slate-800"
+                                    className="w-4 h-4 rounded border-border accent-primary cursor-pointer"
                                     checked={formData.canBeSold}
                                     onChange={(e) => setFormData({...formData, canBeSold: e.target.checked})}
                                 />
                                 <div>
-                                    <div className="text-base font-bold text-white">Can be Sold</div>
-                                    <div className="text-xs text-slate-400 mt-0.5">Available in Sales Invoices</div>
+                                    <div className="text-sm font-bold text-foreground">Can be Sold</div>
+                                    <div className="text-xs text-muted-foreground mt-0.5">Available in Sales Invoices</div>
                                 </div>
                             </label>
                             
-                            <label className="flex items-center gap-3.5 p-4 sm:p-5 rounded-2xl border border-slate-800 bg-slate-900/50 cursor-pointer hover:border-violet-500/50 hover:bg-slate-900 transition-all">
+                            <label className="flex items-center gap-3.5 p-4 rounded-xl border border-border bg-card cursor-pointer hover:border-primary/40 transition-all">
                                 <input 
                                     type="checkbox" 
-                                    className="w-5 h-5 rounded-md border-slate-700 text-violet-500 focus:ring-violet-500 bg-slate-800"
+                                    className="w-4 h-4 rounded border-border accent-primary cursor-pointer"
                                     checked={formData.canBePurchased}
                                     onChange={(e) => setFormData({...formData, canBePurchased: e.target.checked})}
                                 />
                                 <div>
-                                    <div className="text-base font-bold text-white">Can be Purchased</div>
-                                    <div className="text-xs text-slate-400 mt-0.5">Available in Purchase Invoices</div>
+                                    <div className="text-sm font-bold text-foreground">Can be Purchased</div>
+                                    <div className="text-xs text-muted-foreground mt-0.5">Available in Purchase Invoices</div>
                                 </div>
                             </label>
 
-                            <label className="flex flex-col p-4 sm:p-5 rounded-2xl border border-slate-800 bg-slate-900/50 hover:border-violet-500/50 hover:bg-slate-900 transition-all">
+                            <label className="flex flex-col p-4 rounded-xl border border-border bg-card hover:border-primary/40 transition-all">
                                 <div className="flex items-center gap-3.5 cursor-pointer">
                                     <input 
                                         type="checkbox" 
-                                        className="w-5 h-5 rounded-md border-slate-700 text-violet-500 focus:ring-violet-500 bg-slate-800"
+                                        className="w-4 h-4 rounded border-border accent-primary cursor-pointer"
                                         checked={formData.isManufactured}
                                         onChange={(e) => setFormData({...formData, isManufactured: e.target.checked})}
                                     />
                                     <div>
-                                        <div className="text-base font-bold text-white">Is Manufactured</div>
-                                        <div className="text-xs text-slate-400 mt-0.5">Produced internally via Job Work</div>
+                                        <div className="text-sm font-bold text-foreground">Is Manufactured</div>
+                                        <div className="text-xs text-muted-foreground mt-0.5">Produced internally via Job Work</div>
                                     </div>
                                 </div>
                                 {formData.isManufactured && (
-                                    <div className="mt-4 pt-3 border-t border-slate-800 space-y-1.5">
-                                        <label className="block text-xs font-bold text-slate-300 uppercase tracking-wider">
-                                            Stage <span className="text-rose-500">*</span>
+                                    <div className="mt-3 pt-3 border-t border-border space-y-1.5">
+                                        <label className="block text-xs font-semibold text-foreground uppercase tracking-wider">
+                                            Stage <span className="text-destructive">*</span>
                                         </label>
                                         <select
-                                            className="w-full p-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white outline-none focus:ring-2 focus:ring-violet-500 text-sm font-semibold"
+                                            className="w-full h-9 px-2.5 rounded-xl bg-background border border-border text-foreground outline-none focus:ring-2 focus:ring-primary/25 text-xs font-semibold"
                                             value={formData.stage}
                                             onChange={e => setFormData({ ...formData, stage: e.target.value })}
                                             required={formData.isManufactured}
@@ -516,16 +513,16 @@ export default function NewProductPage() {
                                 )}
                             </label>
 
-                            <label className="flex items-center gap-3.5 p-4 sm:p-5 rounded-2xl border border-slate-800 bg-slate-900/50 cursor-pointer hover:border-violet-500/50 hover:bg-slate-900 transition-all">
+                            <label className="flex items-center gap-3.5 p-4 rounded-xl border border-border bg-card cursor-pointer hover:border-primary/40 transition-all">
                                 <input 
                                     type="checkbox" 
-                                    className="w-5 h-5 rounded-md border-slate-700 text-violet-500 focus:ring-violet-500 bg-slate-800"
+                                    className="w-4 h-4 rounded border-border accent-primary cursor-pointer"
                                     checked={formData.isService}
                                     onChange={(e) => setFormData({...formData, isService: e.target.checked})}
                                 />
                                 <div>
-                                    <div className="text-base font-bold text-white">Is Service</div>
-                                    <div className="text-xs text-slate-400 mt-0.5">Dyeing, Weaving, Freight (No Stock)</div>
+                                    <div className="text-sm font-bold text-foreground">Is Service</div>
+                                    <div className="text-xs text-muted-foreground mt-0.5">Dyeing, Weaving, Freight (No Stock)</div>
                                 </div>
                             </label>
                         </div>
@@ -533,20 +530,20 @@ export default function NewProductPage() {
                 </div>
 
                 {/* Variants Section */}
-                <div className="bg-white dark:bg-slate-900 rounded-[2rem] border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
-                    <div className="p-6 border-b border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50">
+                <div className="bg-card rounded-2xl border border-border shadow-sm overflow-hidden">
+                    <div className="p-4 sm:p-6 border-b border-border bg-muted/20">
                         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                             <div>
-                                <h2 className="text-lg font-black text-slate-800 dark:text-white flex items-center gap-2">
-                                    <Layers size={20} className="text-violet-500" /> Product Variants
+                                <h2 className="text-base sm:text-lg font-bold text-foreground flex items-center gap-2">
+                                    <Layers size={20} className="text-primary" /> Product Variants
                                 </h2>
-                                <p className="text-xs text-slate-500 font-medium mt-1">Add variations like colors or sizes for this product.</p>
+                                <p className="text-xs text-muted-foreground mt-0.5">Add variations like colors or sizes for this product.</p>
                             </div>
                             
-                            <div className="flex items-center gap-2 bg-white dark:bg-slate-950 p-1.5 rounded-xl border border-slate-200 dark:border-slate-800 shadow-inner w-full md:w-80">
+                            <div className="flex items-center gap-2 bg-background p-1.5 rounded-xl border border-border w-full md:w-80">
                                 <input
                                     type="text"
-                                    className="flex-1 bg-transparent px-3 py-1 outline-none text-sm font-medium"
+                                    className="flex-1 bg-transparent px-3 py-1 outline-none text-sm text-foreground placeholder:text-muted-foreground"
                                     placeholder="Variant name (e.g. Red, XL)"
                                     value={variantInput}
                                     onChange={e => setVariantInput(e.target.value)}
@@ -556,7 +553,7 @@ export default function NewProductPage() {
                                     type="button"
                                     onClick={handleAddVariant}
                                     disabled={!variantInput.trim()}
-                                    className="bg-violet-100 dark:bg-violet-500/20 text-violet-600 dark:text-violet-400 p-2 rounded-lg hover:bg-violet-200 dark:hover:bg-violet-500/30 transition-colors disabled:opacity-50"
+                                    className="bg-primary/10 text-primary p-2 rounded-lg hover:bg-primary/15 transition-colors disabled:opacity-50 cursor-pointer"
                                 >
                                     <Plus size={16} />
                                 </button>
@@ -564,16 +561,16 @@ export default function NewProductPage() {
                         </div>
                     </div>
 
-                    <div className="p-6">
+                    <div className="p-4 sm:p-6 overflow-x-auto">
                         {formData.variants.length === 0 ? (
-                            <div className="text-center p-12 border-2 border-dashed border-slate-200 dark:border-slate-800 rounded-2xl">
-                                <Layers size={40} className="mx-auto text-slate-300 dark:text-slate-700 mb-3" />
-                                <p className="text-slate-500 font-bold">No variants added.</p>
-                                <p className="text-slate-400 text-sm mt-1">This will be treated as a standard, single-item product.</p>
+                            <div className="text-center p-10 border-2 border-dashed border-border rounded-2xl">
+                                <Layers size={36} className="mx-auto text-muted-foreground/40 mb-3" />
+                                <p className="text-foreground font-semibold">No variants added.</p>
+                                <p className="text-muted-foreground text-xs sm:text-sm mt-1">This will be treated as a standard, single-item product.</p>
                             </div>
                         ) : (
-                            <div className="grid grid-cols-1 gap-3">
-                                <div className="grid grid-cols-12 gap-4 px-4 text-xs font-bold uppercase tracking-widest text-slate-400 mb-2">
+                            <div className="min-w-[650px] grid grid-cols-1 gap-3">
+                                <div className="grid grid-cols-12 gap-4 px-4 py-2 rounded-xl bg-primary/12 border border-primary/20 text-[11px] font-bold uppercase tracking-wider text-foreground mb-1">
                                     <div className="col-span-5">Variant Name</div>
                                     <div className="col-span-4">SKU Suffix</div>
                                     <div className="col-span-2 text-right">Price Override</div>
@@ -581,22 +578,22 @@ export default function NewProductPage() {
                                 </div>
 
                                 {formData.variants.map((v: Variant, i: number) => (
-                                    <div key={i} className="grid grid-cols-12 gap-4 items-center bg-slate-50 dark:bg-slate-800/50 p-3 rounded-2xl border border-slate-100 dark:border-slate-700/50 transition-all hover:border-violet-200 dark:hover:border-violet-500/30">
+                                    <div key={i} className="grid grid-cols-12 gap-4 items-center bg-muted/25 p-3 rounded-xl border border-border/70 transition-all hover:border-primary/30">
                                         <div className="col-span-5">
                                             <input
                                                 type="text"
-                                                className="w-full bg-transparent border-b border-transparent focus:border-violet-500 focus:outline-none p-1 font-bold text-sm text-slate-800 dark:text-slate-200 transition-colors"
+                                                className="w-full bg-transparent border-b border-transparent focus:border-primary focus:outline-none p-1 font-semibold text-sm text-foreground transition-colors"
                                                 value={v.name}
                                                 onChange={e => handleVariantChange(i, 'name', e.target.value)}
                                             />
                                         </div>
                                         <div className="col-span-4 flex items-center">
-                                            <span className="text-xs text-slate-400 bg-slate-200 dark:bg-slate-800 px-2 py-1 rounded-l-md border border-r-0 border-slate-300 dark:border-slate-700">
+                                            <span className="text-xs text-muted-foreground bg-muted px-2 py-1.5 rounded-l-lg border border-r-0 border-border font-mono">
                                                 {formData.code || 'SKU'}
                                             </span>
                                             <input
                                                 type="text"
-                                                className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 focus:border-violet-500 focus:ring-1 focus:ring-violet-500 rounded-r-md p-1 font-mono text-xs outline-none"
+                                                className="w-full bg-background border border-border focus:border-primary rounded-r-lg p-1.5 font-mono text-xs text-foreground outline-none"
                                                 value={v.sku}
                                                 onChange={e => handleVariantChange(i, 'sku', e.target.value)}
                                             />
@@ -604,7 +601,7 @@ export default function NewProductPage() {
                                         <div className="col-span-2">
                                             <input
                                                 type="number"
-                                                className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 focus:border-violet-500 focus:ring-1 focus:ring-violet-500 rounded-lg p-1.5 text-right font-medium text-sm outline-none"
+                                                className="w-full bg-background border border-border focus:border-primary rounded-lg p-1.5 text-right font-mono tabular-nums text-sm text-foreground outline-none"
                                                 value={v.price || ''}
                                                 placeholder="Base"
                                                 onChange={e => handleVariantChange(i, 'price', parseFloat(e.target.value) || 0)}
@@ -614,7 +611,7 @@ export default function NewProductPage() {
                                             <button
                                                 type="button"
                                                 onClick={() => removeVariant(i)}
-                                                className="text-slate-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-500/10 p-2 rounded-xl transition-colors"
+                                                className="text-muted-foreground hover:text-destructive hover:bg-destructive/10 p-2 rounded-xl transition-colors cursor-pointer"
                                             >
                                                 <Trash2 size={18} />
                                             </button>
@@ -627,17 +624,17 @@ export default function NewProductPage() {
                 </div>
 
                 {/* Opening Stock / Opening Service (Optional) Card */}
-                <div className="bg-white dark:bg-slate-900 rounded-[2rem] border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden transition-all">
-                    <div className="p-6 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                <div className="bg-card rounded-2xl border border-border shadow-sm overflow-hidden transition-all">
+                    <div className="p-4 sm:p-6 border-b border-border flex items-center justify-between bg-muted/20">
                         <div className="flex items-center gap-3">
-                            <div className="w-10 h-10 rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center font-bold">
+                            <div className="w-10 h-10 rounded-xl bg-primary/10 text-primary border border-primary/20 flex items-center justify-center font-bold">
                                 <Layers size={20} />
                             </div>
                             <div>
-                                <h3 className="text-lg font-black text-slate-800 dark:text-white">
+                                <h3 className="text-base sm:text-lg font-bold text-foreground">
                                     {formData.isService ? "Opening Service Balance" : "Opening Stock"}
                                 </h3>
-                                <p className="text-xs text-slate-400 font-medium">
+                                <p className="text-xs text-muted-foreground">
                                     {formData.isService 
                                         ? "Record initial unconsumed service quantity, rate, and party / bill info" 
                                         : "Record initial stock balance, origin, and valuation immediately"}
@@ -646,7 +643,7 @@ export default function NewProductPage() {
                         </div>
 
                         <label className="flex items-center gap-2 cursor-pointer select-none">
-                            <span className="text-xs font-bold text-slate-600 dark:text-slate-300">
+                            <span className="text-xs font-semibold text-foreground">
                                 {enableOpeningStock ? 'Enabled' : (formData.isService ? 'Add Opening Balance' : 'Add Opening Stock')}
                             </span>
                             <div 
@@ -1130,12 +1127,12 @@ export default function NewProductPage() {
             </div>
 
             {/* Sticky Footer */}
-            <div className="fixed bottom-0 left-0 lg:left-64 right-0 p-4 z-40 bg-white/80 dark:bg-slate-950/80 backdrop-blur-xl border-t border-slate-200 dark:border-slate-800 shadow-[0_-10px_40px_rgba(0,0,0,0.05)]">
-                <div className="w-full max-w-[98%] 2xl:max-w-[1700px] mx-auto px-2 sm:px-4 flex flex-col md:flex-row items-center justify-end gap-4">
+            <div className="fixed bottom-0 left-0 lg:left-64 right-0 p-4 z-40 bg-card/95 backdrop-blur-xl border-t border-border shadow-lg">
+                <div className="w-full max-w-[1600px] mx-auto px-2 sm:px-4 flex flex-col md:flex-row items-center justify-end gap-4">
                     <div className="flex gap-3 w-full md:w-auto">
                         <button 
                             onClick={() => router.back()}
-                            className="flex-1 md:flex-none px-6 py-4 rounded-2xl font-black text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors uppercase tracking-widest text-sm"
+                            className="flex-1 md:flex-none px-6 py-3 rounded-xl font-semibold text-muted-foreground hover:text-foreground hover:bg-muted transition-colors text-sm cursor-pointer"
                         >
                             Cancel
                         </button>
@@ -1143,7 +1140,7 @@ export default function NewProductPage() {
                             onClick={handleSubmit}
                             disabled={loading || !formData.name?.trim() || !formData.categoryId || !formData.baseUnitId || !formData.hsCode?.trim()}
                             className={cn(
-                                "flex-1 md:flex-none px-8 py-4 rounded-2xl font-black text-white bg-gradient-to-r from-violet-500 to-fuchsia-600 hover:from-violet-600 hover:to-fuchsia-700 shadow-xl shadow-violet-500/20 transition-all uppercase tracking-widest text-sm flex items-center justify-center gap-2",
+                                "flex-1 md:flex-none px-7 py-3 rounded-xl font-semibold text-primary-foreground bg-primary hover:bg-primary/90 shadow-sm transition-all text-sm flex items-center justify-center gap-2 cursor-pointer",
                                 (loading || !formData.name?.trim() || !formData.categoryId || !formData.baseUnitId || !formData.hsCode?.trim()) && "opacity-70 cursor-not-allowed"
                             )}
                         >

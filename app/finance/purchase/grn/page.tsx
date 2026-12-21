@@ -4,9 +4,9 @@ import React, { useState, useEffect } from 'react';
 import MainLayout from '@/components/MainLayout';
 import { authenticatedFetch } from '@/lib/api-client';
 import DataTable, { Column } from '@/components/DataTable';
-import Combobox from '@/components/Combobox';
 import { useRouter } from 'next/navigation';
 import { format } from 'date-fns';
+import { Plus, Eye, Edit2, Trash2, PackageCheck, CheckCircle2 } from 'lucide-react';
 
 export default function GRNPage() {
     const router = useRouter();
@@ -43,46 +43,64 @@ export default function GRNPage() {
         }
     };
 
+    const billedCount = grns.filter(g => g.invoices?.length > 0).length;
+
     const columns: Column<any>[] = [
-        { header: 'GRN #', accessor: 'grnNo' },
-        { header: 'Date', accessor: (row) => format(new Date(row.date), 'dd/MM/yyyy') },
-        { header: 'PO #', accessor: (row) => row.po?.poNo || '-' },
-        { header: 'Supplier', accessor: (row) => row.supplier?.name },
-        { header: 'Warehouse', accessor: (row) => row.warehouse?.name },
+        {
+            header: 'GRN #',
+            accessor: (row) => (
+                <button
+                    type="button"
+                    onClick={() => router.push(`/finance/purchase/grn/${row.id}`)}
+                    className="font-mono font-bold text-primary hover:underline cursor-pointer"
+                >
+                    {row.grnNo}
+                </button>
+            )
+        },
+        { header: 'Date', accessor: (row) => <span className="font-mono text-xs text-muted-foreground">{format(new Date(row.date), 'dd/MM/yyyy')}</span> },
+        { header: 'PO #', accessor: (row) => <span className="font-mono text-xs text-muted-foreground">{row.po?.poNo || '-'}</span> },
+        { header: 'Supplier', accessor: (row) => <span className="font-semibold text-foreground">{row.supplier?.name || '-'}</span> },
+        { header: 'Warehouse', accessor: (row) => <span className="text-muted-foreground">{row.warehouse?.name || '-'}</span> },
         {
             header: 'Status',
             accessor: (row) => row.invoices?.length > 0
-                ? <span className="bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded text-xs font-bold">BILLED</span>
-                : <span className="bg-slate-100 text-slate-500 px-2 py-0.5 rounded text-xs font-bold">UNBILLED</span>
+                ? <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25">BILLED</span>
+                : <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/25">UNBILLED</span>
         },
         {
             header: 'Items Rec.',
+            className: 'text-right font-mono',
             accessor: (row) => row.items?.length || 0
         },
         {
             header: 'Actions',
+            className: 'text-right',
             accessor: (row) => (
-                <div className="flex gap-2">
+                <div className="flex justify-end gap-1">
                     <button
+                        type="button"
                         onClick={() => router.push(`/finance/purchase/grn/${row.id}`)}
-                        className="p-1.5 text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors border border-transparent hover:border-indigo-100"
+                        className="p-2 text-muted-foreground hover:text-primary hover:bg-primary/10 rounded-lg transition-colors cursor-pointer"
                         title="View/Print"
                     >
-                        👁
+                        <Eye className="size-4" />
                     </button>
                     <button
+                        type="button"
                         onClick={() => router.push(`/finance/purchase/grn/${row.id}/edit`)}
-                        className="p-1.5 text-slate-400 hover:text-amber-600 hover:bg-amber-50 rounded-lg transition-colors border border-transparent hover:border-amber-100"
+                        className="p-2 text-muted-foreground hover:text-amber-500 hover:bg-amber-500/10 rounded-lg transition-colors cursor-pointer"
                         title="Edit"
                     >
-                        📝
+                        <Edit2 className="size-4" />
                     </button>
                     <button
+                        type="button"
                         onClick={() => handleDelete(row.id)}
-                        className="p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors border border-transparent hover:border-red-100"
+                        className="p-2 text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-lg transition-colors cursor-pointer"
                         title="Delete"
                     >
-                        🗑
+                        <Trash2 className="size-4" />
                     </button>
                 </div>
             )
@@ -91,30 +109,80 @@ export default function GRNPage() {
 
     return (
         <MainLayout>
-            <div className="flex justify-between items-center mb-6">
-                <div>
-                    <h2 className="text-2xl font-black text-slate-800 dark:text-white uppercase tracking-tight">
-                        Goods Received Notes
-                    </h2>
-                    <p className="text-slate-500">Track inventory received against Purchase Orders.</p>
+            <div className="space-y-6 sm:space-y-7">
+                <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                    <div className="space-y-1 min-w-0">
+                        <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.12em] text-primary">
+                            Warehouse Receiving
+                        </span>
+                        <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground">
+                            Goods Received Notes
+                        </h1>
+                        <p className="text-xs sm:text-sm text-muted-foreground">Track inventory received against Purchase Orders.</p>
+                    </div>
+                    <button
+                        type="button"
+                        onClick={() => router.push('/finance/purchase/grn/new')}
+                        className="w-full sm:w-auto h-10 px-4 bg-primary text-primary-foreground hover:bg-primary/90 rounded-xl font-semibold text-sm shadow-sm transition-all active:scale-[0.98] flex items-center justify-center gap-2 cursor-pointer shrink-0"
+                    >
+                        <Plus className="size-4" strokeWidth={2.5} />
+                        <span>New GRN</span>
+                    </button>
                 </div>
-                <button
-                    onClick={() => router.push('/finance/purchase/grn/new')}
-                    className="bg-indigo-600 text-white px-6 py-2 rounded-xl font-bold shadow-lg shadow-indigo-500/20 hover:bg-indigo-700 transition-all flex items-center gap-2"
-                >
-                    <span className="text-xl">+</span> New GRN
-                </button>
-            </div>
 
-            <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+                <div className="grid grid-cols-1 gap-3 min-[480px]:grid-cols-2 sm:gap-4">
+                    <div className="group p-4 sm:p-5 rounded-xl border border-primary/20 bg-gradient-to-br from-card via-primary/[0.04] to-primary/[0.11] flex items-center justify-between shadow-sm">
+                        <div>
+                            <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-muted-foreground">Total GRNs</p>
+                            <p className="text-2xl font-extrabold font-mono tabular-nums text-foreground mt-0.5">{grns.length}</p>
+                        </div>
+                        <div className="size-10 rounded-xl bg-primary/10 text-primary border border-primary/20 flex items-center justify-center transition-transform duration-300 group-hover:scale-110 group-hover:rotate-6">
+                            <PackageCheck className="size-5" />
+                        </div>
+                    </div>
+                    <div className="group p-4 sm:p-5 rounded-xl border border-primary/20 bg-gradient-to-br from-card via-primary/[0.04] to-primary/[0.11] flex items-center justify-between shadow-sm">
+                        <div>
+                            <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-muted-foreground">Billed / Unbilled</p>
+                            <p className="text-2xl font-extrabold font-mono tabular-nums text-foreground mt-0.5">{billedCount} / {grns.length - billedCount}</p>
+                        </div>
+                        <div className="size-10 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 flex items-center justify-center transition-transform duration-300 group-hover:scale-110 group-hover:rotate-6">
+                            <CheckCircle2 className="size-5" />
+                        </div>
+                    </div>
+                </div>
+
                 <DataTable
                     data={grns}
                     columns={columns}
                     isLoading={loading}
+                    searchPlaceholder="Search GRN #, PO #, supplier, warehouse..."
+                    renderMobileCard={(row) => (
+                        <div className="p-4 rounded-xl border border-border bg-card space-y-2.5 shadow-sm">
+                            <div className="flex items-start justify-between gap-2">
+                                <div className="min-w-0">
+                                    <div className="font-mono font-bold text-sm text-primary">{row.grnNo}</div>
+                                    <div className="text-xs text-muted-foreground truncate">{row.supplier?.name || '-'} &bull; {row.warehouse?.name || '-'}</div>
+                                </div>
+                                <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase border shrink-0 ${
+                                    row.invoices?.length > 0
+                                        ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/25'
+                                        : 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/25'
+                                }`}>
+                                    {row.invoices?.length > 0 ? 'BILLED' : 'UNBILLED'}
+                                </span>
+                            </div>
+                            <div className="flex items-center justify-between pt-2 border-t border-border/60">
+                                <div className="text-xs font-mono text-muted-foreground">{format(new Date(row.date), 'dd/MM/yyyy')} &bull; {row.items?.length || 0} items</div>
+                                <div className="flex gap-1">
+                                    <button type="button" onClick={() => router.push(`/finance/purchase/grn/${row.id}`)} className="p-2 text-muted-foreground hover:text-primary rounded-lg"><Eye className="size-4" /></button>
+                                    <button type="button" onClick={() => router.push(`/finance/purchase/grn/${row.id}/edit`)} className="p-2 text-muted-foreground hover:text-amber-500 rounded-lg"><Edit2 className="size-4" /></button>
+                                    <button type="button" onClick={() => handleDelete(row.id)} className="p-2 text-muted-foreground hover:text-destructive rounded-lg"><Trash2 className="size-4" /></button>
+                                </div>
+                            </div>
+                        </div>
+                    )}
                 />
             </div>
-
-            {/* Modals removed, use dedicated page /new or /edit */}
         </MainLayout>
     );
 }

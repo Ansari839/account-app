@@ -175,18 +175,18 @@ export default function UserAccessPlugboard() {
     return (
         <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
             <div>
-                <h2 className="text-2xl font-black text-slate-900 dark:text-white tracking-tight">Access Control Plugboard</h2>
-                <p className="text-sm font-bold text-slate-400 mt-1">
+                <h2 className="text-2xl font-black text-foreground tracking-tight">Access Control Plugboard</h2>
+                <p className="text-sm font-bold text-muted-foreground mt-1">
                     Manage direct granular permissions for each user.
                 </p>
             </div>
 
-            <div className="flex flex-col lg:flex-row gap-6 bg-slate-50 dark:bg-slate-950 p-1 rounded-[2rem] border border-slate-200 dark:border-slate-800">
+            <div className="flex flex-col lg:flex-row gap-6 bg-muted/25 p-1 rounded-2xl border border-border">
                 
                 {/* Left Sidebar - Users List */}
-                <div className="w-full lg:w-72 flex-shrink-0 bg-white dark:bg-slate-900 rounded-[1.8rem] border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden flex flex-col h-[700px]">
-                    <div className="p-4 border-b border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50">
-                        <h3 className="text-xs font-black text-slate-400 uppercase tracking-widest">Users</h3>
+                <div className="w-full lg:w-72 flex-shrink-0 bg-card rounded-[1.8rem] border border-border shadow-sm overflow-hidden flex flex-col h-[700px]">
+                    <div className="p-4 border-b border-border/60 bg-muted/20">
+                        <h3 className="text-xs font-black text-muted-foreground uppercase tracking-widest">Users</h3>
                     </div>
                     <div className="overflow-y-auto p-2 space-y-1 custom-scrollbar">
                         {users.map(user => (
@@ -195,13 +195,13 @@ export default function UserAccessPlugboard() {
                                 onClick={() => setSelectedUserId(user.id)}
                                 className={`w-full text-left p-3 rounded-xl transition-all ${
                                     selectedUserId === user.id 
-                                        ? 'bg-indigo-600 text-white shadow-md shadow-indigo-500/20' 
-                                        : 'hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300'
+                                        ? 'bg-primary text-primary-foreground shadow-md shadow-sm' 
+                                        : 'hover:bg-slate-50 dark:hover:bg-slate-800 text-foreground'
                                 }`}
                             >
                                 <div className="font-bold truncate">{user.fullName || 'No Name'}</div>
                                 <div className={`text-[10px] mt-0.5 uppercase font-black tracking-widest ${
-                                    selectedUserId === user.id ? 'text-indigo-200' : 'text-slate-400'
+                                    selectedUserId === user.id ? 'text-primary-foreground/80' : 'text-muted-foreground'
                                 }`}>
                                     {user.isSuperAdmin ? 'SUPER ADMIN' : user.companyRole}
                                 </div>
@@ -211,13 +211,13 @@ export default function UserAccessPlugboard() {
                 </div>
 
                 {/* Right Area - Modules Matrix */}
-                <div className="flex-1 bg-white dark:bg-slate-900 rounded-[1.8rem] border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden flex flex-col h-[700px]">
+                <div className="flex-1 bg-card rounded-[1.8rem] border border-border shadow-sm overflow-hidden flex flex-col h-[700px]">
                     {selectedUser ? (
                         <>
-                            <div className="p-4 border-b border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50 flex justify-between items-center">
+                            <div className="p-4 border-b border-border/60 bg-muted/20 flex justify-between items-center">
                                 <div>
-                                    <h3 className="text-sm font-black text-slate-900 dark:text-white uppercase tracking-widest">{selectedUser.fullName}'s Permissions</h3>
-                                    <p className="text-[10px] text-slate-400 font-bold uppercase mt-1">Configure module access</p>
+                                    <h3 className="text-sm font-black text-foreground uppercase tracking-widest">{selectedUser.fullName}'s Permissions</h3>
+                                    <p className="text-[10px] text-muted-foreground font-bold uppercase mt-1">Configure module access</p>
                                 </div>
                                 {(() => {
                                     const isCompanyAdmin = selectedUser.companyRole === 'ADMIN' || selectedUser.companyRole === 'OWNER';
@@ -236,7 +236,7 @@ export default function UserAccessPlugboard() {
                             
                             <div className="overflow-y-auto custom-scrollbar flex-1">
                                 <table className="w-full text-sm text-left">
-                                    <thead className="bg-white dark:bg-slate-900 sticky top-0 z-10 text-[10px] font-black text-slate-400 uppercase tracking-widest border-b border-slate-100 dark:border-slate-800">
+                                    <thead className="bg-card sticky top-0 z-10 text-[10px] font-black text-muted-foreground uppercase tracking-widest border-b border-border/60">
                                         <tr>
                                             <th className="px-6 py-4">Module Identity</th>
                                             <th className="px-4 py-4 text-center">Read / View</th>
@@ -261,13 +261,13 @@ export default function UserAccessPlugboard() {
                                             const isExpanded = !!expandedModules[mod.id];
 
                                             return (
-                                                <tr key={mod.id} className={`transition-colors ${mod.type === 'main' ? 'bg-slate-50/30 dark:bg-slate-800/10' : 'bg-white dark:bg-slate-900'} hover:bg-slate-50 dark:hover:bg-slate-800/30`}>
-                                                    <td className={`px-6 py-3 font-bold ${mod.type === 'main' ? 'text-slate-900 dark:text-white' : 'text-slate-600 dark:text-slate-400 pl-12'}`}>
+                                                <tr key={mod.id} className={`transition-colors ${mod.type === 'main' ? 'bg-slate-50/30 dark:bg-slate-800/10' : 'bg-card'} hover:bg-slate-50 dark:hover:bg-slate-800/30`}>
+                                                    <td className={`px-6 py-3 font-bold ${mod.type === 'main' ? 'text-foreground' : 'text-muted-foreground pl-12'}`}>
                                                         <div className="flex items-center gap-2">
                                                             {mod.isParent && (
                                                                 <button 
                                                                     onClick={() => toggleModuleExpansion(mod.id)}
-                                                                    className="p-1 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-md transition-colors"
+                                                                    className="p-1 hover:bg-muted/80 rounded-md transition-colors"
                                                                 >
                                                                     <svg className={`w-4 h-4 transition-transform ${isExpanded ? 'rotate-90' : ''}`} fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                                                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
@@ -337,7 +337,7 @@ export default function UserAccessPlugboard() {
                             </div>
                         </>
                     ) : (
-                        <div className="flex flex-col items-center justify-center h-full text-slate-400">
+                        <div className="flex flex-col items-center justify-center h-full text-muted-foreground">
                             <svg className="w-12 h-12 mb-4 opacity-20" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                                 <path strokeLinecap="round" strokeLinejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
                             </svg>
@@ -353,7 +353,7 @@ export default function UserAccessPlugboard() {
 // Reusable Toggle Component
 function Toggle({ active, onChange, loading, disabled, color }: { active: boolean, onChange: () => void, loading?: boolean, disabled?: boolean, color: 'emerald' | 'indigo' | 'rose' | 'amber' }) {
     
-    let colorClasses = 'bg-slate-200 dark:bg-slate-800';
+    let colorClasses = 'bg-muted';
     if (active) {
         if (color === 'emerald') colorClasses = 'bg-emerald-500';
         if (color === 'indigo') colorClasses = 'bg-indigo-500';

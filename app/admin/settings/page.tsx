@@ -42,34 +42,32 @@ export default function SettingsPage() {
 
     return (
         <MainLayout>
-            <div className="max-w-[90rem] mx-auto space-y-8 animate-in fade-in duration-700 pb-32">
+            <div className="w-full max-w-[1600px] mx-auto space-y-6 animate-in fade-in duration-700 pb-24">
                 
-                {/* Premium Hero Header */}
-                <div className="bg-slate-950 rounded-[2rem] p-8 shadow-2xl relative overflow-hidden border border-slate-800 flex flex-col md:flex-row justify-between md:items-center gap-6">
-                    <div className="absolute top-0 right-0 w-96 h-96 bg-indigo-500/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2 pointer-events-none"></div>
-                    
+                {/* Header */}
+                <div className="bg-gradient-to-br from-card via-card to-primary/[0.08] rounded-2xl p-6 sm:p-8 shadow-sm relative overflow-hidden border border-primary/20 flex flex-col md:flex-row justify-between md:items-center gap-6">
                     <div className="relative z-10">
-                        <div className="flex items-center gap-2 text-xs font-bold text-indigo-400 uppercase tracking-widest mb-3">
+                        <div className="flex items-center gap-2 text-xs font-bold text-primary uppercase tracking-widest mb-2">
                             <Settings size={14} />
-                            <span className="text-white">Administration</span>
+                            <span>Administration</span>
                         </div>
-                        <h1 className="text-4xl font-black text-white tracking-tight">System Settings</h1>
-                        <p className="text-slate-400 font-medium mt-1">Configure global rules, master data, and company profile.</p>
+                        <h1 className="text-3xl sm:text-4xl font-black text-foreground tracking-tight">System Settings</h1>
+                        <p className="text-muted-foreground font-medium mt-1 text-sm">Configure global rules, master data, and company profile.</p>
                     </div>
                 </div>
 
-                {/* Modern Tab Navigation */}
-                <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-2 shadow-sm overflow-x-auto scrollbar-hide">
-                    <div className="flex gap-2 min-w-max">
+                {/* Tab Navigation */}
+                <div className="bg-card rounded-2xl border border-primary/20 p-2 shadow-sm overflow-x-auto scrollbar-hide">
+                    <div className="flex gap-1.5 min-w-max">
                         {TABS.map(tab => (
                             <button
                                 key={tab.id}
                                 onClick={() => setActiveTab(tab.id)}
                                 className={cn(
-                                    "flex items-center gap-2 px-6 py-3 rounded-xl font-bold text-sm transition-all duration-300",
+                                    "flex items-center gap-2 px-5 py-2.5 rounded-xl font-bold text-sm transition-all duration-200 cursor-pointer",
                                     activeTab === tab.id
-                                        ? "bg-indigo-50 dark:bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 shadow-sm"
-                                        : "text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800/50"
+                                        ? "bg-primary text-primary-foreground shadow-sm"
+                                        : "text-muted-foreground hover:text-foreground hover:bg-muted/60"
                                 )}
                             >
                                 {tab.icon}

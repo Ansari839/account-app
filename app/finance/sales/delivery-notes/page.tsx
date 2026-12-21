@@ -4,9 +4,9 @@ import React, { useState, useEffect } from "react";
 import MainLayout from "@/components/MainLayout";
 import { authenticatedFetch } from "@/lib/api-client";
 import DataTable, { Column } from "@/components/DataTable";
-import Combobox from "@/components/Combobox";
 import { format } from "date-fns";
 import { useRouter } from "next/navigation";
+import { Eye, Trash2, Plus, Truck, CheckCircle2 } from "lucide-react";
 
 export default function DeliveryNotesPage() {
     const router = useRouter();
@@ -46,15 +46,15 @@ export default function DeliveryNotesPage() {
     };
 
     const columns: Column<any>[] = [
-        { header: "DN #", accessor: "doNo" },
-        { header: "Date", accessor: (row) => format(new Date(row.date), "dd/MM/yyyy") },
-        { header: "Customer", accessor: (row) => row.customer?.name },
-        { header: "Ref Order", accessor: (row) => row.order?.orderNo || "-" },
-        { header: "Warehouse", accessor: (row) => row.warehouse?.name },
+        { header: "DN #", accessor: (row) => <span className="font-mono font-bold text-primary">{row.doNo}</span> },
+        { header: "Date", accessor: (row) => <span className="font-mono text-muted-foreground">{format(new Date(row.date), "dd/MM/yyyy")}</span> },
+        { header: "Customer", accessor: (row) => <span className="font-semibold text-foreground">{row.customer?.name}</span> },
+        { header: "Ref Order", accessor: (row) => <span className="font-mono text-xs text-muted-foreground">{row.order?.orderNo || "-"}</span> },
+        { header: "Warehouse", accessor: (row) => <span className="text-foreground">{row.warehouse?.name}</span> },
         {
             header: "Status",
             accessor: (row) => (
-                <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${row.invoices?.length > 0 ? 'bg-indigo-100 text-indigo-700' : 'bg-slate-100 text-slate-500'}`}>
+                <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${row.invoices?.length > 0 ? 'bg-primary/10 text-primary border-primary/25' : 'bg-amber-500/10 text-amber-500 border-amber-500/25'}`}>
                     {row.invoices?.length > 0 ? 'INVOICED' : 'PENDING'}
                 </span>
             )
@@ -62,44 +62,93 @@ export default function DeliveryNotesPage() {
         {
             header: "Actions",
             accessor: (row) => (
-                <div className="flex gap-2">
+                <div className="flex gap-1.5">
                     <button
                         onClick={() => router.push(`/finance/sales/delivery-notes/${row.id}`)}
-                        className="p-1.5 text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors border border-transparent hover:border-indigo-100"
+                        className="p-1.5 text-muted-foreground hover:text-primary hover:bg-primary/10 rounded-lg transition-colors cursor-pointer"
                         title="View"
                     >
-                        👁
+                        <Eye size={16} />
                     </button>
                     <button
                         onClick={() => handleDelete(row.id)}
-                        className="p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors border border-transparent hover:border-red-100"
+                        className="p-1.5 text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-lg transition-colors cursor-pointer"
                         title="Delete"
                     >
-                        🗑
+                        <Trash2 size={16} />
                     </button>
                 </div>
             )
         }
     ];
 
+    const invoicedCount = dns.filter(d => d.invoices?.length > 0).length;
+
     return (
         <MainLayout>
-            <div className="flex justify-between items-center mb-6">
-                <div>
-                    <h2 className="text-2xl font-black text-slate-800 dark:text-white uppercase tracking-tight">Delivery Notes</h2>
-                    <p className="text-slate-500">Manage goods dispatch and stock delivery.</p>
+            <div className="w-full max-w-[1600px] mx-auto space-y-6">
+                <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                    <div>
+                        <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-primary">Warehouse Dispatch</span>
+                        <h1 className="text-2xl sm:text-3xl font-extrabold text-foreground tracking-tight">Delivery Notes</h1>
+                        <p className="text-xs sm:text-sm text-muted-foreground mt-0.5">Manage goods dispatch and stock delivery.</p>
+                    </div>
+                    <button
+                        onClick={() => router.push('/finance/sales/delivery-notes/new')}
+                        className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-primary hover:bg-primary/90 text-primary-foreground px-5 py-2.5 rounded-xl font-semibold text-sm shadow-sm transition-all cursor-pointer"
+                    >
+                        <Plus size={16} /> New Delivery Note
+                    </button>
                 </div>
-                <button
-                    onClick={() => router.push('/finance/sales/delivery-notes/new')}
-                    className="bg-indigo-600 text-white px-6 py-2 rounded-xl font-bold shadow-lg"
-                >
-                    + New Delivery Note
-                </button>
+
+                <div className="grid grid-cols-1 min-[480px]:grid-cols-2 gap-4">
+                    <div className="group bg-gradient-to-br from-card via-primary/[0.04] to-primary/[0.10] border border-primary/20 rounded-xl p-4 sm:p-5 flex items-center justify-between">
+                        <div>
+                            <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Total Delivery Notes</p>
+                            <p className="text-2xl font-extrabold font-mono tabular-nums text-foreground mt-1">{dns.length}</p>
+                        </div>
+                        <div className="size-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center transition-transform duration-300 group-hover:scale-110 group-hover:rotate-3">
+                            <Truck size={20} />
+                        </div>
+                    </div>
+                    <div className="group bg-gradient-to-br from-card via-primary/[0.04] to-primary/[0.10] border border-primary/20 rounded-xl p-4 sm:p-5 flex items-center justify-between">
+                        <div>
+                            <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Invoiced / Pending</p>
+                            <p className="text-2xl font-extrabold font-mono tabular-nums text-status-posted mt-1">
+                                {invoicedCount} <span className="text-sm font-normal text-muted-foreground">/ {dns.length - invoicedCount}</span>
+                            </p>
+                        </div>
+                        <div className="size-10 rounded-xl bg-status-posted/10 text-status-posted flex items-center justify-center transition-transform duration-300 group-hover:scale-110 group-hover:rotate-3">
+                            <CheckCircle2 size={20} />
+                        </div>
+                    </div>
+                </div>
+
+                <DataTable
+                    data={dns}
+                    columns={columns}
+                    isLoading={loading}
+                    renderMobileCard={(row) => (
+                        <div className="p-4 rounded-xl border border-border bg-card space-y-2.5">
+                            <div className="flex items-center justify-between gap-2">
+                                <span className="font-mono font-bold text-primary text-sm">{row.doNo}</span>
+                                <span className={`px-2 py-0.5 rounded-full text-[10px] font-semibold border ${row.invoices?.length > 0 ? 'bg-primary/10 text-primary border-primary/25' : 'bg-amber-500/10 text-amber-500 border-amber-500/25'}`}>
+                                    {row.invoices?.length > 0 ? 'INVOICED' : 'PENDING'}
+                                </span>
+                            </div>
+                            <p className="font-semibold text-foreground text-sm truncate">{row.customer?.name}</p>
+                            <div className="flex items-center justify-between text-xs text-muted-foreground font-mono">
+                                <span>{format(new Date(row.date), "dd/MM/yyyy")}</span>
+                                <span>{row.warehouse?.name || '-'}</span>
+                            </div>
+                            <div className="flex justify-end gap-2 pt-1 border-t border-border/60">
+                                <button onClick={() => router.push(`/finance/sales/delivery-notes/${row.id}`)} className="p-1.5 text-muted-foreground hover:text-primary rounded-lg"><Eye size={15} /></button>
+                                <button onClick={() => handleDelete(row.id)} className="p-1.5 text-muted-foreground hover:text-destructive rounded-lg"><Trash2 size={15} /></button>
+                            </div>
+                        </div>
+                    )}
+                />
             </div>
-
-            <DataTable data={dns} columns={columns} isLoading={loading} />
-
-            {/* Modals removed, use dedicated page /new */}
         </MainLayout>
     );
 }

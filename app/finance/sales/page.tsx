@@ -12,10 +12,10 @@ export default function SalesPage() {
     }, [router]);
 
     return (
-        <div className="flex items-center justify-center h-screen bg-slate-50 dark:bg-slate-900">
+        <div className="flex items-center justify-center h-screen bg-background">
             <div className="flex flex-col items-center gap-4">
-                <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600"></div>
-                <p className="text-slate-500 font-medium animate-pulse">Loading Sales Dashboard...</p>
+                <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
+                <p className="text-muted-foreground font-medium animate-pulse">Loading Sales Dashboard...</p>
             </div>
         </div>
     );

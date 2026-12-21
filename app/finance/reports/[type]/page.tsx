@@ -38,7 +38,10 @@ export default function ReportViewer() {
     const router = useRouter();
     const searchParams = useSearchParams();
     const reportPath = type as string;
-    const reportType = reportPath?.replace(/-/g, ' ').toUpperCase() || 'REPORT';
+    const agingType = searchParams.get('type') || 'AR';
+    const reportType = reportPath === 'aging'
+        ? `${agingType === 'AP' ? 'AP' : 'AR'} AGING REPORT`
+        : (reportPath?.replace(/-/g, ' ').toUpperCase() || 'REPORT');
 
     const { activeCompany } = useCompany();
     const [companyDetails, setCompanyDetails] = useState<any>(null);
@@ -121,7 +124,7 @@ export default function ReportViewer() {
         if (reportPath === 'ledger' && !selectedAccount) return;
         if (reportPath === 'stock-ledger' && !selectedProduct) return;
         fetchData();
-    }, [reportPath, selectedAccount, selectedProduct]);
+    }, [reportPath, selectedAccount, selectedProduct, agingType]);
 
     // Fetch full active company details for official address/phone/email
     useEffect(() => {
@@ -192,6 +195,10 @@ export default function ReportViewer() {
                 url += `&productId=${selectedProduct}`;
             }
 
+            if (reportPath === 'aging') {
+                url += `&type=${agingType}`;
+            }
+
             const res = await authenticatedFetch(url);
             const json = await res.json();
 
@@ -210,37 +217,37 @@ export default function ReportViewer() {
 
     const renderReportContent = (isPrintView = false) => {
         if (loading) return (
-            <div className="p-32 flex flex-col items-center justify-center">
-                <div className="relative w-16 h-16 mb-6">
-                    <div className="absolute inset-0 border-4 border-indigo-200 dark:border-indigo-900 rounded-full"></div>
-                    <div className="absolute inset-0 border-4 border-indigo-600 border-t-transparent rounded-full animate-spin"></div>
+            <div className="p-24 flex flex-col items-center justify-center">
+                <div className="relative w-14 h-14 mb-5">
+                    <div className="absolute inset-0 border-4 border-primary/20 rounded-full"></div>
+                    <div className="absolute inset-0 border-4 border-primary border-t-transparent rounded-full animate-spin"></div>
                 </div>
-                <p className="text-slate-500 font-black uppercase tracking-widest text-sm animate-pulse">Computing Financials...</p>
+                <p className="text-muted-foreground font-bold uppercase tracking-wider text-xs animate-pulse">Computing Financials...</p>
             </div>
         );
 
         if (reportPath === 'ledger' && !selectedAccount) {
             return (
-                <div className="bg-white dark:bg-slate-900 rounded-3xl p-16 text-center h-64 flex flex-col items-center justify-center border border-dashed border-slate-300 dark:border-slate-700">
-                    <Layers size={48} className="text-slate-300 dark:text-slate-700 mb-4" />
-                    <p className="text-slate-500 font-bold text-lg">Select an account above to view its ledger.</p>
+                <div className="bg-card rounded-2xl p-12 text-center h-64 flex flex-col items-center justify-center border border-dashed border-border">
+                    <Layers size={44} className="text-muted-foreground/40 mb-3" />
+                    <p className="text-muted-foreground font-semibold text-base">Select an account above to view its ledger.</p>
                 </div>
             );
         }
 
         if (reportPath === 'stock-ledger' && !selectedProduct) {
             return (
-                <div className="bg-white dark:bg-slate-900 rounded-3xl p-16 text-center h-64 flex flex-col items-center justify-center border border-dashed border-slate-300 dark:border-slate-700">
-                    <Box size={48} className="text-slate-300 dark:text-slate-700 mb-4" />
-                    <p className="text-slate-500 font-bold text-lg">Select a product above to view its stock ledger.</p>
+                <div className="bg-card rounded-2xl p-12 text-center h-64 flex flex-col items-center justify-center border border-dashed border-border">
+                    <Box size={44} className="text-muted-foreground/40 mb-3" />
+                    <p className="text-muted-foreground font-semibold text-base">Select a product above to view its stock ledger.</p>
                 </div>
             );
         }
 
         if (!data) return (
-            <div className="bg-white dark:bg-slate-900 rounded-3xl p-16 text-center border border-slate-200 dark:border-slate-800">
-                <FileBarChart size={48} className="text-slate-300 dark:text-slate-700 mb-4 mx-auto" />
-                <h2 className="text-xl font-bold text-slate-500">{error || 'No Data Available'}</h2>
+            <div className="bg-card rounded-2xl p-12 text-center border border-border">
+                <FileBarChart size={44} className="text-muted-foreground/40 mb-3 mx-auto" />
+                <h2 className="text-lg font-bold text-muted-foreground">{error || 'No Data Available'}</h2>
             </div>
         );
 
@@ -1661,8 +1668,49 @@ export default function ReportViewer() {
             );
         }
 
+        // --- AGING REPORT (AR / AP) ---
+        if (reportPath === 'aging') {
+            const rows = (Array.isArray(data) ? data : []).map((r: any, i: number) => ({ ...r, id: `ag-${i}` }));
+            const columns: Column<any>[] = [
+                { header: 'Code', accessor: (row: any) => <span className="font-mono text-xs text-muted-foreground">{row.accountCode}</span> },
+                { header: 'Account Name', accessor: (row: any) => <span className="font-semibold text-foreground">{row.accountName}</span> },
+                { header: '0-30 Days', accessor: (row: any) => <span className="font-mono tabular-nums block text-right text-foreground">{fmtAmt(row.buckets?.['0-30'])}</span> },
+                { header: '31-60 Days', accessor: (row: any) => <span className="font-mono tabular-nums block text-right text-foreground">{fmtAmt(row.buckets?.['31-60'])}</span> },
+                { header: '61-90 Days', accessor: (row: any) => <span className="font-mono tabular-nums block text-right text-amber-500">{fmtAmt(row.buckets?.['61-90'])}</span> },
+                { header: '90+ Days', accessor: (row: any) => <span className="font-mono tabular-nums block text-right text-destructive font-semibold">{fmtAmt(row.buckets?.['90+'])}</span> },
+                { header: 'Total Balance', accessor: (row: any) => <span className="font-mono tabular-nums block text-right font-bold text-primary">{fmtAmt(row.total)}</span> },
+            ];
+            return (
+                <div className="space-y-4">
+                    <DataTable data={rows} columns={columns} />
+                </div>
+            );
+        }
+
+        // --- TAX SUMMARY ---
+        if (reportPath === 'tax-summary') {
+            const rows = (Array.isArray(data) ? data : []).map((r: any, i: number) => ({ ...r, id: `tax-${i}` }));
+            const columns: Column<any>[] = [
+                { header: 'Account Code', accessor: (row: any) => <span className="font-mono text-xs text-muted-foreground">{row.code || '-'}</span> },
+                { header: 'Tax Account', accessor: (row: any) => <span className="font-semibold text-foreground">{row.name || 'Tax Account'}</span> },
+                {
+                    header: 'Net Tax Balance',
+                    accessor: (row: any) => (
+                        <span className={cn("font-mono tabular-nums font-bold block text-right", Number(row.netTax) >= 0 ? "text-status-posted" : "text-destructive")}>
+                            {fmtAmt(row.netTax)}
+                        </span>
+                    )
+                },
+            ];
+            return (
+                <div className="space-y-4">
+                    <DataTable data={rows} columns={columns} />
+                </div>
+            );
+        }
+
         return (
-            <pre className="bg-slate-900 text-indigo-400 p-8 rounded-3xl overflow-auto text-xs font-mono border border-slate-800 shadow-inner">
+            <pre className="bg-card text-primary p-6 rounded-2xl overflow-auto text-xs font-mono border border-border shadow-sm">
                 {JSON.stringify(data, null, 2)}
             </pre>
         );
@@ -1670,42 +1718,40 @@ export default function ReportViewer() {
 
     return (
         <MainLayout>
-            <div className="w-full max-w-[98%] 2xl:max-w-[1700px] mx-auto px-2 sm:px-4 space-y-8 animate-in fade-in duration-700 pb-32">
+            <div className="w-full max-w-[1600px] mx-auto px-3 sm:px-5 lg:px-8 space-y-6 animate-in fade-in duration-500 pb-24">
                 
                 {/* SCREEN ONLY HEADER */}
-                <div className="print:hidden bg-slate-950 rounded-[2rem] p-8 shadow-2xl relative overflow-hidden border border-slate-800 flex flex-col lg:flex-row justify-between lg:items-center gap-6">
-                    <div className="absolute top-0 right-0 w-96 h-96 bg-indigo-500/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2 pointer-events-none"></div>
-                    
-                    <div className="relative z-10">
-                        <div className="flex items-center gap-2 text-xs font-bold text-indigo-400 uppercase tracking-widest mb-3">
-                            <button onClick={() => router.push('/finance/reports')} className="hover:text-indigo-300 transition-colors flex items-center gap-1">
+                <div className="print:hidden bg-gradient-to-br from-card via-primary/[0.04] to-primary/[0.10] rounded-2xl p-5 sm:p-8 shadow-sm relative overflow-hidden border border-primary/20 flex flex-col lg:flex-row justify-between lg:items-center gap-6">
+                    <div>
+                        <div className="flex items-center gap-2 text-xs font-bold text-primary uppercase tracking-wider mb-2">
+                            <button onClick={() => router.push('/finance/reports')} className="hover:text-primary/80 transition-colors flex items-center gap-1 cursor-pointer">
                                 <ArrowLeft size={14}/> Reports Hub
                             </button>
                             <span className="opacity-50">/</span>
-                            <span className="text-white">{reportType}</span>
+                            <span className="text-foreground">{reportType}</span>
                         </div>
-                        <h1 className="text-4xl font-black text-white tracking-tight">{reportType}</h1>
-                        <p className="text-slate-400 font-medium mt-1">Generate and analyze your real-time financial data.</p>
+                        <h1 className="text-2xl sm:text-4xl font-extrabold text-foreground tracking-tight">{reportType}</h1>
+                        <p className="text-muted-foreground text-xs sm:text-sm mt-1">Generate and analyze your real-time financial data.</p>
                     </div>
 
-                    <div className="relative z-10 flex flex-wrap gap-3">
+                    <div className="flex flex-wrap gap-2.5 sm:gap-3">
                         <button
                             onClick={fetchData}
-                            className="flex items-center gap-2 px-6 py-3 bg-slate-800/50 border border-slate-700 rounded-xl text-sm font-bold text-white hover:bg-slate-700 transition-all shadow-sm"
+                            className="flex items-center gap-2 px-4 py-2.5 bg-card border border-border rounded-xl text-sm font-semibold text-foreground hover:bg-muted transition-all shadow-sm cursor-pointer"
                         >
                             <RefreshCw size={16} className={loading ? "animate-spin" : ""} /> Refresh Data
                         </button>
                         <button
                             type="button"
                             onClick={() => setIsPrintPreviewOpen(true)}
-                            className="flex items-center gap-2 px-6 py-3 bg-slate-800/80 hover:bg-slate-700 border border-indigo-500/40 text-indigo-300 font-bold rounded-xl shadow-lg transition-all"
+                            className="flex items-center gap-2 px-4 py-2.5 bg-primary/10 hover:bg-primary/15 border border-primary/25 text-primary font-semibold text-sm rounded-xl transition-all cursor-pointer"
                         >
                             <Eye size={16} /> A4 Print Preview
                         </button>
                         <button
                             type="button"
                             onClick={() => window.print()}
-                            className="flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-indigo-500 to-indigo-600 text-white font-black rounded-xl shadow-lg shadow-indigo-500/20 hover:scale-105 transition-transform"
+                            className="flex items-center gap-2 px-5 py-2.5 bg-primary hover:bg-primary/90 text-primary-foreground font-semibold text-sm rounded-xl shadow-sm transition-all cursor-pointer"
                         >
                             <Printer size={16} /> Print / PDF (A4)
                         </button>
@@ -1716,9 +1762,9 @@ export default function ReportViewer() {
                 <div className="grid grid-cols-1 md:grid-cols-4 gap-4 print:hidden">
                     {/* Product Selection */}
                     {reportPath === 'stock-ledger' && (
-                        <div className="p-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl md:col-span-1 shadow-sm flex flex-col justify-end">
-                            <p className="text-xs font-black text-slate-400 uppercase tracking-widest mb-2 flex items-center gap-2">
-                                <Box size={14}/> Select Product
+                        <div className="p-5 bg-card border border-border rounded-2xl md:col-span-1 shadow-sm flex flex-col justify-end">
+                            <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-2 flex items-center gap-2">
+                                <Box size={14} className="text-primary"/> Select Product
                             </p>
                             <Combobox
                                 options={products}
@@ -1734,9 +1780,9 @@ export default function ReportViewer() {
 
                     {/* Account Selection */}
                     {reportPath === 'ledger' && (
-                        <div className="p-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl md:col-span-1 shadow-sm flex flex-col justify-end">
-                            <p className="text-xs font-black text-slate-400 uppercase tracking-widest mb-2 flex items-center gap-2">
-                                <Layers size={14}/> Select Account
+                        <div className="p-5 bg-card border border-border rounded-2xl md:col-span-1 shadow-sm flex flex-col justify-end">
+                            <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-2 flex items-center gap-2">
+                                <Layers size={14} className="text-primary"/> Select Account
                             </p>
                             <Combobox
                                 options={accounts}
@@ -1749,34 +1795,34 @@ export default function ReportViewer() {
 
                     {/* Date Selection */}
                     <div className={cn(
-                        "p-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl flex flex-col md:flex-row gap-4 md:items-end shadow-sm",
+                        "p-5 bg-card border border-border rounded-2xl flex flex-col md:flex-row gap-4 md:items-end shadow-sm",
                         (reportPath === 'ledger' || reportPath === 'stock-ledger') ? "md:col-span-3" : "md:col-span-4 lg:col-span-3"
                     )}>
                         <div className="flex-1">
-                            <p className="text-xs font-black text-slate-400 uppercase tracking-widest mb-2 flex items-center gap-2">
-                                <Calendar size={14}/> Start Date
+                            <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-2 flex items-center gap-2">
+                                <Calendar size={14} className="text-primary"/> Start Date
                             </p>
                             <input
                                 type="date"
                                 value={dateRange.start}
                                 onChange={(e) => setDateRange({ ...dateRange, start: e.target.value })}
-                                className="w-full p-3 bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-700 rounded-xl font-mono text-sm outline-none focus:ring-2 focus:ring-indigo-500 font-bold text-slate-700 dark:text-slate-300"
+                                className="w-full h-11 px-3 bg-background border border-border rounded-xl font-mono text-sm outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary font-semibold text-foreground"
                             />
                         </div>
                         <div className="flex-1">
-                            <p className="text-xs font-black text-slate-400 uppercase tracking-widest mb-2 flex items-center gap-2">
-                                <Calendar size={14}/> End Date
+                            <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-2 flex items-center gap-2">
+                                <Calendar size={14} className="text-primary"/> End Date
                             </p>
                             <input
                                 type="date"
                                 value={dateRange.end}
                                 onChange={(e) => setDateRange({ ...dateRange, end: e.target.value })}
-                                className="w-full p-3 bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-700 rounded-xl font-mono text-sm outline-none focus:ring-2 focus:ring-indigo-500 font-bold text-slate-700 dark:text-slate-300"
+                                className="w-full h-11 px-3 bg-background border border-border rounded-xl font-mono text-sm outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary font-semibold text-foreground"
                             />
                         </div>
                         <button 
                             onClick={fetchData} 
-                            className="px-8 py-3 bg-indigo-50 dark:bg-indigo-900/20 text-indigo-600 dark:text-indigo-400 font-black rounded-xl hover:bg-indigo-100 dark:hover:bg-indigo-900/40 transition-colors border border-indigo-200 dark:border-indigo-800 whitespace-nowrap h-[46px]"
+                            className="px-6 py-2.5 bg-primary/10 text-primary font-semibold rounded-xl hover:bg-primary/15 transition-colors border border-primary/25 whitespace-nowrap h-11 cursor-pointer"
                         >
                             Apply Filters
                         </button>

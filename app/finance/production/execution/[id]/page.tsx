@@ -461,7 +461,7 @@ export default function ViewProductionExecutionPage({ params }: { params: Promis
         return (
             <MainLayout>
                 <div className="flex items-center justify-center min-h-[60vh]">
-                    <Loader2 className="w-12 h-12 text-indigo-500 animate-spin" />
+                    <Loader2 className="w-12 h-12 text-primary animate-spin" />
                 </div>
             </MainLayout>
         );
@@ -477,17 +477,17 @@ export default function ViewProductionExecutionPage({ params }: { params: Promis
             <div className="w-full max-w-[98%] 2xl:max-w-[1700px] mx-auto px-2 sm:px-4 space-y-8 animate-in fade-in duration-500 pb-20">
                 
                 {/* Header Section */}
-                <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-white dark:bg-slate-900 p-8 rounded-[2rem] border border-slate-200 dark:border-slate-800 shadow-sm relative overflow-hidden">
-                    <div className="absolute top-0 right-0 w-64 h-64 bg-indigo-500/5 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2 pointer-events-none"></div>
+                <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-card p-8 rounded-[2rem] border border-border shadow-sm relative overflow-hidden">
+                    <div className="absolute top-0 right-0 w-64 h-64 bg-primary/5 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2 pointer-events-none"></div>
                     <div className="relative z-10">
-                        <button onClick={() => router.push('/finance/production/execution')} className="flex items-center gap-2 text-sm text-slate-500 hover:text-indigo-500 mb-4 transition-colors font-medium">
+                        <button onClick={() => router.push('/finance/production/execution')} className="flex items-center gap-2 text-sm text-muted-foreground hover:text-primary mb-4 transition-colors font-medium">
                             <ArrowLeft size={16} /> Back to Executions
                         </button>
-                        <h1 className="text-3xl font-black tracking-tight text-slate-900 dark:text-white flex items-center gap-3">
-                            <Hammer className="w-8 h-8 text-indigo-500" />
+                        <h1 className="text-3xl font-black tracking-tight text-foreground flex items-center gap-3">
+                            <Hammer className="w-8 h-8 text-primary" />
                             Production Batch Details
                         </h1>
-                        <div className="flex flex-wrap items-center gap-2.5 mt-3 text-xs sm:text-sm text-slate-500 font-medium">
+                        <div className="flex flex-wrap items-center gap-2.5 mt-3 text-xs sm:text-sm text-muted-foreground font-medium">
                             <span className="inline-flex items-center gap-1.5 bg-slate-100 dark:bg-slate-800 px-3 py-1 rounded-full text-slate-600 dark:text-slate-300">
                                 <Calendar size={13} className="text-slate-400" />
                                 {new Date(record.date).toLocaleDateString()}
@@ -497,7 +497,7 @@ export default function ViewProductionExecutionPage({ params }: { params: Promis
                                 {record.status}
                             </span>
                             {record.outputStage && (
-                                <span className="inline-flex items-center gap-1.5 bg-indigo-100 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-400 px-3 py-1 rounded-full font-bold">
+                                <span className="inline-flex items-center gap-1.5 bg-primary/10 text-primary px-3 py-1 rounded-full font-bold">
                                     <Layers size={13} />
                                     Stage: {record.outputStage}
                                 </span>
@@ -516,13 +516,13 @@ export default function ViewProductionExecutionPage({ params }: { params: Promis
                 </div>
 
                 {/* Output Summary Card */}
-                <div className="bg-indigo-500/10 border border-indigo-500/20 rounded-3xl p-6 sm:p-8 shadow-inner shadow-indigo-500/5 relative overflow-hidden">
-                    <div className="absolute bottom-0 right-0 w-64 h-64 bg-indigo-500/20 rounded-full blur-3xl translate-y-1/2 translate-x-1/2 pointer-events-none"></div>
+                <div className="bg-primary/10 border border-primary/25 rounded-3xl p-6 sm:p-8 shadow-inner shadow-sm relative overflow-hidden">
+                    <div className="absolute bottom-0 right-0 w-64 h-64 bg-primary/15 rounded-full blur-3xl translate-y-1/2 translate-x-1/2 pointer-events-none"></div>
                     <div className="relative z-10 grid grid-cols-1 md:grid-cols-4 gap-6 sm:gap-8 items-start">
                         <div className="md:col-span-2 space-y-2">
-                            <h3 className="text-xs font-bold text-indigo-400/80 uppercase tracking-widest">Output Product</h3>
-                            <div className="text-3xl font-black text-indigo-950 dark:text-indigo-50">{record.outputProduct?.name}</div>
-                            <div className="text-sm text-indigo-800 dark:text-indigo-300 font-medium flex items-center gap-2">
+                            <h3 className="text-xs font-bold text-primary uppercase tracking-widest">Output Product</h3>
+                            <div className="text-3xl font-black text-foreground">{record.outputProduct?.name}</div>
+                            <div className="text-sm text-primary font-medium flex items-center gap-2">
                                 <Package size={16} />
                                 <span>{record.outputProduct?.category?.name || 'Uncategorized'}</span>
                                 <span>•</span>
@@ -537,30 +537,30 @@ export default function ViewProductionExecutionPage({ params }: { params: Promis
                                         </div>
                                     )}
                                     {record.outputProduct?.hsCode && (
-                                        <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-mono font-bold text-slate-700 dark:text-slate-200">
+                                        <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-border text-xs font-mono font-bold text-slate-700 dark:text-slate-200">
                                             <Hash size={12} className="text-slate-400" />
                                             <span>HS: {record.outputProduct.hsCode}</span>
                                         </div>
                                     )}
                                     {record.balesCount && (
-                                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white/70 dark:bg-slate-800/80 text-xs font-bold text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 shadow-xs">
+                                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-card/80 text-xs font-bold text-foreground border border-border shadow-xs">
                                             <Boxes size={12} className="text-slate-400" />
                                             Bales: {record.balesCount}
                                         </span>
                                     )}
                                     {parsedSpecs.cleanBatchNo && (
-                                        <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-500/15 border border-indigo-500/25 text-xs font-mono font-bold text-indigo-700 dark:text-indigo-300">
-                                            <FileText size={13} className="text-indigo-500" />
+                                        <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-primary/10 border border-primary/25 text-xs font-mono font-bold text-primary">
+                                            <FileText size={13} className="text-primary" />
                                             <span>Batch #{parsedSpecs.cleanBatchNo}</span>
                                         </div>
                                     )}
                                     {parsedSpecs.cutSize && (
-                                        <span className="px-2.5 py-1 rounded-xl bg-white/70 dark:bg-slate-800/80 text-xs font-mono font-bold text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 shadow-xs">
+                                        <span className="px-2.5 py-1 rounded-xl bg-card/80 text-xs font-mono font-bold text-foreground border border-border shadow-xs">
                                             Cut: {parsedSpecs.cutSize} {parsedSpecs.cutUnit}/PC
                                         </span>
                                     )}
                                     {parsedSpecs.pieceWeightKg && (
-                                        <span className="px-2.5 py-1 rounded-xl bg-white/70 dark:bg-slate-800/80 text-xs font-mono font-bold text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 shadow-xs">
+                                        <span className="px-2.5 py-1 rounded-xl bg-card/80 text-xs font-mono font-bold text-foreground border border-border shadow-xs">
                                             Piece Wt: {parseFloat(parsedSpecs.pieceWeightKg).toFixed(4)} KG
                                         </span>
                                     )}
@@ -568,7 +568,7 @@ export default function ViewProductionExecutionPage({ params }: { params: Promis
                             )}
                         </div>
                         <div>
-                            <h3 className="text-xs font-bold text-indigo-400/80 uppercase tracking-widest mb-2">Quantity Produced</h3>
+                            <h3 className="text-xs font-bold text-primary uppercase tracking-widest mb-2">Quantity Produced</h3>
                             <div className="text-4xl font-black text-emerald-600 dark:text-emerald-400 flex items-baseline gap-2">
                                 <span>{Number(record.outputQuantity).toLocaleString()}</span>
                                 <span className="text-xl font-extrabold text-emerald-600 dark:text-emerald-400">{parsedSpecs?.outputUnit || record.outputProduct?.baseUnit?.code || 'Units'}</span>
@@ -581,7 +581,7 @@ export default function ViewProductionExecutionPage({ params }: { params: Promis
                             )}
                         </div>
                         <div>
-                            <h3 className="text-xs font-bold text-indigo-400/80 uppercase tracking-widest mb-2">Cost Per Unit</h3>
+                            <h3 className="text-xs font-bold text-primary uppercase tracking-widest mb-2">Cost Per Unit</h3>
                             <div className="text-4xl font-black text-amber-600 dark:text-amber-400 flex items-baseline gap-1.5">
                                 <span className="text-xl font-normal text-amber-600/70 dark:text-amber-400/70">Rs.</span>
                                 <span>{(Number(record.totalCost) / Number(record.outputQuantity)).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 3})}</span>
@@ -601,26 +601,26 @@ export default function ViewProductionExecutionPage({ params }: { params: Promis
 
                 {/* Reverse Consumption & Wastage Breakdown */}
                 {wastageAnalytics && wastageAnalytics.totalRawInputKg > 0 && (
-                    <div className="bg-white dark:bg-slate-900 rounded-[2rem] border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm space-y-5">
+                    <div className="bg-card rounded-[2rem] border border-border p-5 sm:p-6 shadow-sm space-y-5">
                         {/* Section Header */}
                         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                             <div className="flex items-start gap-3">
-                                <span className="w-10 h-10 rounded-xl bg-indigo-500/10 border border-indigo-500/25 flex items-center justify-center shrink-0 mt-0.5">
-                                    <GitBranch className="w-5 h-5 text-indigo-500" />
+                                <span className="w-10 h-10 rounded-xl bg-primary/10 border border-primary/25 flex items-center justify-center shrink-0 mt-0.5">
+                                    <GitBranch className="w-5 h-5 text-primary" />
                                 </span>
                                 <div>
-                                    <h3 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">
+                                    <h3 className="text-lg sm:text-xl font-bold text-foreground">
                                         Reverse Consumption & Wastage Breakdown
                                     </h3>
-                                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                                    <p className="text-xs text-muted-foreground dark:text-slate-400 mt-0.5">
                                         Stage-by-stage material balance from Finished Export Output back to Raw Yarn consumed.
                                     </p>
                                 </div>
                             </div>
                             <div className="flex flex-wrap items-center gap-2">
                                 {wastageAnalytics.totalFinishedLength > 0 && (
-                                    <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-mono font-bold text-slate-700 dark:text-slate-200">
-                                        <Ruler size={13} className="text-indigo-400" />
+                                    <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-border text-xs font-mono font-bold text-slate-700 dark:text-slate-200">
+                                        <Ruler size={13} className="text-primary" />
                                         {wastageAnalytics.totalFinishedLength.toLocaleString(undefined, { maximumFractionDigits: 2 })} {wastageAnalytics.cutUnit}
                                         {wastageAnalytics.kgPerUnitLength > 0 && (
                                             <span className="text-slate-400 ml-1">({wastageAnalytics.kgPerUnitLength.toFixed(4)} KG/{wastageAnalytics.cutUnit})</span>
@@ -640,23 +640,23 @@ export default function ViewProductionExecutionPage({ params }: { params: Promis
 
                         {/* KPI Summary Strip */}
                         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
-                            <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-700/60">
-                                <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                                    <Scale size={13} className="text-indigo-500" />
+                            <div className="p-4 rounded-2xl bg-muted/30 border border-slate-200/80 dark:border-slate-700/60">
+                                <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-muted-foreground dark:text-slate-400">
+                                    <Scale size={13} className="text-primary" />
                                     Net Output Weight
                                 </div>
-                                <div className="mt-1.5 text-xl sm:text-2xl font-black font-mono text-slate-900 dark:text-white">
+                                <div className="mt-1.5 text-xl sm:text-2xl font-black font-mono text-foreground">
                                     {wastageAnalytics.effectiveOutputKg.toLocaleString(undefined, { maximumFractionDigits: 2 })}
                                     <span className="text-xs font-bold text-slate-400 ml-1">KG</span>
                                 </div>
                             </div>
 
-                            <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-700/60">
-                                <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                            <div className="p-4 rounded-2xl bg-muted/30 border border-slate-200/80 dark:border-slate-700/60">
+                                <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-muted-foreground dark:text-slate-400">
                                     <Boxes size={13} className="text-emerald-500" />
                                     Gross Raw Input
                                 </div>
-                                <div className="mt-1.5 text-xl sm:text-2xl font-black font-mono text-slate-900 dark:text-white">
+                                <div className="mt-1.5 text-xl sm:text-2xl font-black font-mono text-foreground">
                                     {wastageAnalytics.totalRawInputKg.toLocaleString(undefined, { maximumFractionDigits: 2 })}
                                     <span className="text-xs font-bold text-slate-400 ml-1">KG</span>
                                 </div>
@@ -699,8 +699,8 @@ export default function ViewProductionExecutionPage({ params }: { params: Promis
 
                         {/* Stage-by-Stage Reverse Flow Table */}
                         <div className="overflow-x-auto">
-                            <table className="w-full text-left text-sm text-slate-500 dark:text-slate-400">
-                                <thead className="text-xs text-slate-700 uppercase bg-slate-50 dark:bg-slate-800/80 dark:text-slate-300">
+                            <table className="w-full text-left text-sm text-muted-foreground dark:text-slate-400">
+                                <thead className="text-xs text-slate-700 uppercase bg-muted/30/80 dark:text-slate-300">
                                     <tr>
                                         <th className="px-4 py-3 rounded-tl-xl whitespace-nowrap">Reverse Step</th>
                                         <th className="px-4 py-3">Stage / Item</th>
@@ -717,7 +717,7 @@ export default function ViewProductionExecutionPage({ params }: { params: Promis
                                                 <div className="inline-flex items-center gap-2">
                                                     <span className={`w-6 h-6 rounded-lg text-xs font-black flex items-center justify-center ${
                                                         st.stageType === 'OUTPUT'
-                                                            ? 'bg-indigo-500/15 text-indigo-600 dark:text-indigo-300'
+                                                            ? 'bg-primary/10 text-primary'
                                                             : st.stageType === 'FINISH'
                                                                 ? 'bg-violet-500/15 text-violet-600 dark:text-violet-300'
                                                                 : st.stageType === 'GREY'
@@ -728,7 +728,7 @@ export default function ViewProductionExecutionPage({ params }: { params: Promis
                                                     </span>
                                                     <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold border ${
                                                         st.stageType === 'OUTPUT'
-                                                            ? 'bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border-indigo-500/25'
+                                                            ? 'bg-primary/10 text-primary border-primary/25'
                                                             : st.stageType === 'FINISH'
                                                                 ? 'bg-violet-500/10 text-violet-700 dark:text-violet-300 border-violet-500/25'
                                                                 : st.stageType === 'GREY'
@@ -746,7 +746,7 @@ export default function ViewProductionExecutionPage({ params }: { params: Promis
                                                 <div className="font-bold text-slate-900 dark:text-slate-100">{st.title}</div>
                                                 <div className="text-xs text-slate-400 mt-0.5">{st.subtitle}</div>
                                                 {st.secondaryMetric && (
-                                                    <div className="text-[11px] font-mono text-indigo-500 dark:text-indigo-400 mt-0.5">{st.secondaryMetric}</div>
+                                                    <div className="text-[11px] font-mono text-primary mt-0.5">{st.secondaryMetric}</div>
                                                 )}
                                             </td>
                                             <td className="px-4 py-3.5 text-right font-mono font-bold text-slate-800 dark:text-slate-100 whitespace-nowrap">
@@ -765,14 +765,14 @@ export default function ViewProductionExecutionPage({ params }: { params: Promis
                                             </td>
                                             <td className="px-4 py-3.5 text-center whitespace-nowrap">
                                                 {st.stageType === 'OUTPUT' ? (
-                                                    <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-indigo-500/10 text-indigo-600 dark:text-indigo-300">
+                                                    <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-primary/10 text-primary">
                                                         100% Net
                                                     </span>
                                                 ) : st.stageWastagePct !== null ? (
                                                     <span className={`px-2.5 py-0.5 rounded-full text-xs font-mono font-bold ${
                                                         st.stageWastagePct > 0
                                                             ? "bg-rose-500/15 text-rose-600 dark:text-rose-300 border border-rose-500/25"
-                                                            : "bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400"
+                                                            : "bg-slate-100 dark:bg-slate-800 text-muted-foreground dark:text-slate-400"
                                                     }`}>
                                                         {st.stageWastagePct.toFixed(2)}%
                                                     </span>
@@ -796,9 +796,9 @@ export default function ViewProductionExecutionPage({ params }: { params: Promis
                     <div className="lg:col-span-2 space-y-6">
                         
                         {/* Raw Materials Consumed */}
-                        <div className="bg-white dark:bg-slate-900 rounded-[2rem] border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm">
+                        <div className="bg-card rounded-[2rem] border border-border p-5 sm:p-6 shadow-sm">
                             <div className="flex flex-wrap justify-between items-center gap-3 mb-5">
-                                <h3 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white flex items-center gap-3">
+                                <h3 className="text-lg sm:text-xl font-bold text-foreground flex items-center gap-3">
                                     <span className="w-9 h-9 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center shrink-0">
                                         <Layers className="w-5 h-5 text-emerald-500" />
                                     </span>
@@ -810,8 +810,8 @@ export default function ViewProductionExecutionPage({ params }: { params: Promis
                             </div>
                             
                             <div className="overflow-x-auto">
-                                <table className="w-full text-left text-sm text-slate-500 dark:text-slate-400">
-                                    <thead className="text-xs text-slate-700 uppercase bg-slate-50 dark:bg-slate-800/80 dark:text-slate-300">
+                                <table className="w-full text-left text-sm text-muted-foreground dark:text-slate-400">
+                                    <thead className="text-xs text-slate-700 uppercase bg-muted/30/80 dark:text-slate-300">
                                         <tr>
                                             <th className="px-4 py-3 rounded-tl-xl">Material</th>
                                             <th className="px-4 py-3 text-right whitespace-nowrap">Quantity</th>
@@ -823,7 +823,7 @@ export default function ViewProductionExecutionPage({ params }: { params: Promis
                                     <tbody>
                                         {record.inputs.map((input: any) => (
                                             <React.Fragment key={input.id}>
-                                                <tr className="border-b dark:border-slate-800 last:border-0 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
+                                                <tr className="border-b border-border/60 last:border-0 bg-card hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
                                                     <td className="px-4 py-4 font-bold text-slate-900 dark:text-slate-100 align-middle">
                                                         {(() => {
                                                             const isAccrualLot = Boolean(input.lotNumber && input.lotNumber.toUpperCase().includes('ACCRUAL'));
@@ -848,7 +848,7 @@ export default function ViewProductionExecutionPage({ params }: { params: Promis
                                                     <td className="px-4 py-4 text-right font-medium align-middle whitespace-nowrap font-mono">
                                                         {Number(input.quantity).toLocaleString()} {input.product?.baseUnit?.code}
                                                     </td>
-                                                    <td className="px-4 py-4 text-right text-slate-500 font-medium align-middle whitespace-nowrap font-mono">
+                                                    <td className="px-4 py-4 text-right text-muted-foreground font-medium align-middle whitespace-nowrap font-mono">
                                                         {(Number(input.costValue) / Number(input.quantity || 1)).toLocaleString(undefined, {minimumFractionDigits: 2})}
                                                     </td>
                                                     <td className="px-4 py-4 text-right text-emerald-600 dark:text-emerald-400 font-bold align-middle whitespace-nowrap font-mono">
@@ -856,35 +856,35 @@ export default function ViewProductionExecutionPage({ params }: { params: Promis
                                                     </td>
                                                     <td className="px-4 py-4 text-center align-middle whitespace-nowrap">
                                                         {input.inputStage ? (
-                                                            <span className="inline-flex items-center px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-600 dark:text-slate-300">
+                                                            <span className="inline-flex items-center px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 border border-border text-xs font-bold text-slate-600 dark:text-slate-300">
                                                                 {input.inputStage}
                                                             </span>
                                                         ) : '-'}
                                                     </td>
                                                 </tr>
                                                 {input.hierarchy?.materials?.map((mat: any, idx: number) => (
-                                                    <tr key={`mat-${input.id}-${idx}`} className="border-b dark:border-slate-800/50 bg-slate-50/50 dark:bg-slate-900/50">
+                                                    <tr key={`mat-${input.id}-${idx}`} className="border-b border-border/60 bg-muted/20">
                                                         <td className="px-4 py-3 pl-8 text-sm font-medium text-slate-600 dark:text-slate-400 flex items-center gap-2">
                                                             <span className="text-slate-300 dark:text-slate-600">└─</span>
-                                                            <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-indigo-50 text-indigo-500 dark:bg-indigo-500/10 uppercase tracking-wider">Material</span>
+                                                            <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-primary/10 text-primary uppercase tracking-wider">Material</span>
                                                             {mat.name}
                                                         </td>
                                                         <td className="px-4 py-3 text-right text-sm text-slate-600 dark:text-slate-400 whitespace-nowrap font-mono">
                                                             {mat.quantity.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 4})} {mat.unit}
                                                         </td>
-                                                        <td className="px-4 py-3 text-right text-sm text-slate-500 whitespace-nowrap font-mono">
+                                                        <td className="px-4 py-3 text-right text-sm text-muted-foreground whitespace-nowrap font-mono">
                                                             {(mat.cost / (mat.quantity || 1)).toLocaleString(undefined, {minimumFractionDigits: 2})}
                                                         </td>
-                                                        <td className="px-4 py-3 text-right text-sm font-medium text-slate-700 dark:text-slate-300 whitespace-nowrap font-mono">
+                                                        <td className="px-4 py-3 text-right text-sm font-medium text-foreground whitespace-nowrap font-mono">
                                                             {mat.cost.toLocaleString(undefined, {minimumFractionDigits: 2})}
                                                         </td>
-                                                        <td className="px-4 py-3 text-center text-sm text-slate-500 whitespace-nowrap">
+                                                        <td className="px-4 py-3 text-center text-sm text-muted-foreground whitespace-nowrap">
                                                             {mat.stage}
                                                         </td>
                                                     </tr>
                                                 ))}
                                                 {input.hierarchy?.services?.map((svc: any, idx: number) => (
-                                                    <tr key={`svc-${input.id}-${idx}`} className="border-b dark:border-slate-800/50 bg-slate-50/50 dark:bg-slate-900/50">
+                                                    <tr key={`svc-${input.id}-${idx}`} className="border-b border-border/60 bg-muted/20">
                                                         <td className="px-4 py-3 pl-8 text-sm font-medium text-slate-600 dark:text-slate-400 flex items-center gap-2">
                                                             <span className="text-slate-300 dark:text-slate-600">└─</span>
                                                             <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-50 text-amber-600 dark:bg-amber-500/10 uppercase tracking-wider">Service</span>
@@ -893,13 +893,13 @@ export default function ViewProductionExecutionPage({ params }: { params: Promis
                                                         <td className="px-4 py-3 text-right text-sm text-slate-600 dark:text-slate-400 whitespace-nowrap font-mono">
                                                             {svc.quantity ? `${svc.quantity.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 4})} ${svc.unit}` : '-'}
                                                         </td>
-                                                        <td className="px-4 py-3 text-right text-sm text-slate-500 whitespace-nowrap font-mono">
+                                                        <td className="px-4 py-3 text-right text-sm text-muted-foreground whitespace-nowrap font-mono">
                                                             {svc.quantity ? (svc.cost / svc.quantity).toLocaleString(undefined, {minimumFractionDigits: 2}) : '-'}
                                                         </td>
-                                                        <td className="px-4 py-3 text-right text-sm font-medium text-slate-700 dark:text-slate-300 whitespace-nowrap font-mono">
+                                                        <td className="px-4 py-3 text-right text-sm font-medium text-foreground whitespace-nowrap font-mono">
                                                             {svc.cost.toLocaleString(undefined, {minimumFractionDigits: 2})}
                                                         </td>
-                                                        <td className="px-4 py-3 text-center text-sm text-slate-500 whitespace-nowrap">
+                                                        <td className="px-4 py-3 text-center text-sm text-muted-foreground whitespace-nowrap">
                                                             -
                                                         </td>
                                                     </tr>
@@ -912,9 +912,9 @@ export default function ViewProductionExecutionPage({ params }: { params: Promis
                         </div>
 
                         {/* Services / Overheads */}
-                        <div className="bg-white dark:bg-slate-900 rounded-[2rem] border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm">
+                        <div className="bg-card rounded-[2rem] border border-border p-5 sm:p-6 shadow-sm">
                             <div className="flex flex-wrap justify-between items-center gap-3 mb-5">
-                                <h3 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white flex items-center gap-3">
+                                <h3 className="text-lg sm:text-xl font-bold text-foreground flex items-center gap-3">
                                     <span className="w-9 h-9 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center shrink-0">
                                         <Wrench className="w-5 h-5 text-amber-500" />
                                     </span>
@@ -927,8 +927,8 @@ export default function ViewProductionExecutionPage({ params }: { params: Promis
 
                             {record.overheads.length > 0 ? (
                                 <div className="overflow-x-auto">
-                                    <table className="w-full text-left text-sm text-slate-500 dark:text-slate-400">
-                                        <thead className="text-xs text-slate-700 uppercase bg-slate-50 dark:bg-slate-800/80 dark:text-slate-300">
+                                    <table className="w-full text-left text-sm text-muted-foreground dark:text-slate-400">
+                                        <thead className="text-xs text-slate-700 uppercase bg-muted/30/80 dark:text-slate-300">
                                             <tr>
                                                 <th className="px-4 py-3 rounded-tl-xl">Description</th>
                                                 <th className="px-4 py-3 text-right whitespace-nowrap">Service Item</th>
@@ -938,11 +938,11 @@ export default function ViewProductionExecutionPage({ params }: { params: Promis
                                         </thead>
                                         <tbody>
                                             {record.overheads.map((ov: any) => (
-                                                <tr key={ov.id} className="border-b dark:border-slate-800 last:border-0 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
+                                                <tr key={ov.id} className="border-b border-border/60 last:border-0 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
                                                     <td className="px-4 py-4 font-medium text-slate-900 dark:text-slate-200">
                                                         {ov.description}
                                                     </td>
-                                                    <td className="px-4 py-4 text-right text-slate-500 whitespace-nowrap">
+                                                    <td className="px-4 py-4 text-right text-muted-foreground whitespace-nowrap">
                                                         {ov.purchaseInvoiceItem?.product?.name || '-'}
                                                     </td>
                                                     <td className="px-4 py-4 text-right font-medium whitespace-nowrap font-mono">
@@ -957,7 +957,7 @@ export default function ViewProductionExecutionPage({ params }: { params: Promis
                                     </table>
                                 </div>
                             ) : (
-                                <div className="text-center py-8 text-slate-500 border border-slate-200 dark:border-slate-800 border-dashed rounded-xl">
+                                <div className="text-center py-8 text-muted-foreground border border-border border-dashed rounded-xl">
                                     No services or overheads consumed for this batch.
                                 </div>
                             )}
@@ -966,7 +966,7 @@ export default function ViewProductionExecutionPage({ params }: { params: Promis
 
                     {/* Right Column: Financial Summary */}
                     <div className="lg:sticky lg:top-6 space-y-6">
-                        <div className="bg-slate-950 rounded-[2rem] border border-slate-800 p-6 shadow-xl shadow-slate-900/50 text-white">
+                        <div className="bg-gradient-to-br from-card via-primary/[0.04] to-primary/[0.10] rounded-2xl border border-primary/20 p-6 shadow-sm text-foreground">
                             <h3 className="text-lg font-bold mb-5 flex items-center gap-3">
                                 <span className="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/25 flex items-center justify-center shrink-0">
                                     <Wallet className="w-5 h-5 text-emerald-400" />
@@ -983,7 +983,7 @@ export default function ViewProductionExecutionPage({ params }: { params: Promis
                                     <span className="text-slate-400 text-sm font-medium">Overheads / Services</span>
                                     <span className="font-bold font-mono">{serviceCost.toLocaleString(undefined, {minimumFractionDigits: 2})}</span>
                                 </div>
-                                <div className="flex justify-between items-center py-4 bg-slate-900/80 border border-slate-800 px-4 rounded-2xl">
+                                <div className="flex justify-between items-center py-4 bg-muted/30 border border-border px-4 rounded-2xl">
                                     <span className="text-slate-300 font-bold text-sm">Total Batch Cost</span>
                                     <span className="text-2xl font-black text-emerald-400 font-mono">{Number(record.totalCost).toLocaleString(undefined, {minimumFractionDigits: 2})}</span>
                                 </div>
@@ -1005,9 +1005,9 @@ export default function ViewProductionExecutionPage({ params }: { params: Promis
                                 </div>
                             </div>
 
-                            <div className="mt-6 bg-indigo-500/10 border border-indigo-500/20 rounded-xl p-4 flex items-start gap-3">
-                                <AlertCircle className="text-indigo-400 shrink-0 mt-0.5" size={18} />
-                                <p className="text-xs text-indigo-200/75 font-medium leading-relaxed">
+                            <div className="mt-6 bg-primary/10 border border-primary/25 rounded-xl p-4 flex items-start gap-3">
+                                <AlertCircle className="text-primary shrink-0 mt-0.5" size={18} />
+                                <p className="text-xs text-muted-foreground font-medium leading-relaxed">
                                     This batch has been posted to the general ledger. The total batch cost has been debited to the inventory account of the output product, and respective materials have been credited.
                                 </p>
                             </div>
@@ -1017,17 +1017,17 @@ export default function ViewProductionExecutionPage({ params }: { params: Promis
 
                 {/* Full-Width Section: Production Accruals & Unbilled Liabilities (PAC) */}
                 {record.accruals && record.accruals.length > 0 && (
-                    <div className="bg-white dark:bg-slate-900 rounded-[2rem] border border-amber-500/20 dark:border-amber-500/30 p-5 sm:p-6 shadow-sm">
+                    <div className="bg-card rounded-[2rem] border border-amber-500/20 dark:border-amber-500/30 p-5 sm:p-6 shadow-sm">
                         <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-3 mb-5">
                             <div className="flex items-start gap-3">
                                 <span className="w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-500/25 flex items-center justify-center shrink-0 mt-0.5">
                                     <Clock className="w-5 h-5 text-amber-500" />
                                 </span>
                                 <div>
-                                    <h3 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">
+                                    <h3 className="text-lg sm:text-xl font-bold text-foreground">
                                         Accrued Liabilities & Unbilled Purchases (PAC)
                                     </h3>
-                                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                                    <p className="text-xs text-muted-foreground dark:text-slate-400 mt-0.5">
                                         Pending liabilities booked to GL (Accrued Expenses). Ready for FIFO Purchase Invoice or Stock settlement.
                                     </p>
                                 </div>
@@ -1039,8 +1039,8 @@ export default function ViewProductionExecutionPage({ params }: { params: Promis
                         </div>
 
                         <div className="overflow-x-auto">
-                            <table className="w-full text-left text-sm text-slate-500 dark:text-slate-400">
-                                <thead className="text-xs text-slate-700 uppercase bg-slate-50 dark:bg-slate-800/80 dark:text-slate-300">
+                            <table className="w-full text-left text-sm text-muted-foreground dark:text-slate-400">
+                                <thead className="text-xs text-slate-700 uppercase bg-muted/30/80 dark:text-slate-300">
                                     <tr>
                                         <th className="px-4 py-3.5 rounded-tl-xl whitespace-nowrap">Accrual #</th>
                                         <th className="px-4 py-3.5 whitespace-nowrap">Stage / Service</th>
@@ -1065,7 +1065,7 @@ export default function ViewProductionExecutionPage({ params }: { params: Promis
                                         const isPending = acc.status === "PENDING";
                                         return (
                                             <tr key={acc.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors">
-                                                <td className="px-4 py-4 font-mono font-bold text-indigo-600 dark:text-indigo-400 whitespace-nowrap">
+                                                <td className="px-4 py-4 font-mono font-bold text-primary whitespace-nowrap">
                                                     {acc.accrualNo}
                                                 </td>
                                                 <td className="px-4 py-4 whitespace-nowrap">
@@ -1121,7 +1121,7 @@ export default function ViewProductionExecutionPage({ params }: { params: Promis
                                                 <td className="px-4 py-4 text-right font-mono font-medium text-slate-700 dark:text-slate-200 whitespace-nowrap">
                                                     {Number(acc.qty).toLocaleString()} <span className="text-xs text-slate-400">{acc.Unit?.code || 'KG'}</span>
                                                 </td>
-                                                <td className="px-4 py-4 text-right font-mono text-slate-500 dark:text-slate-400 font-medium whitespace-nowrap">
+                                                <td className="px-4 py-4 text-right font-mono text-muted-foreground dark:text-slate-400 font-medium whitespace-nowrap">
                                                     Rs. {Number(acc.rate).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                                                 </td>
                                                 <td className="px-4 py-4 text-right font-mono text-amber-600 dark:text-amber-400 font-bold whitespace-nowrap">
@@ -1182,7 +1182,7 @@ export default function ViewProductionExecutionPage({ params }: { params: Promis
                                                                         <button
                                                                             type="button"
                                                                             onClick={() => setViewingSettlement(linkedSettlement)}
-                                                                            className="px-2.5 py-1.5 text-xs font-bold rounded-xl bg-indigo-500/10 text-indigo-700 hover:bg-indigo-500/20 dark:text-indigo-300 border border-indigo-500/30 inline-flex items-center gap-1.5 transition-all whitespace-nowrap"
+                                                                            className="px-2.5 py-1.5 text-xs font-bold rounded-xl bg-primary/10 text-primary hover:bg-primary/20 border border-primary/25 inline-flex items-center gap-1.5 transition-all whitespace-nowrap"
                                                                             title="View Settlement & GL Voucher"
                                                                         >
                                                                             <Eye size={13} />
@@ -1229,15 +1229,15 @@ export default function ViewProductionExecutionPage({ params }: { params: Promis
             {/* Settle Single Accrual Against Warehouse Stock Modal */}
             {selectedAccrualForStock && (
                 <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-                    <div className="w-full max-w-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+                    <div className="w-full max-w-xl bg-card border border-border rounded-3xl shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-200">
                         {/* Header */}
-                        <div className="p-6 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                        <div className="p-6 border-b border-slate-100 border-border/60 flex items-center justify-between">
                             <div className="flex items-center gap-3">
                                 <div className="w-12 h-12 rounded-2xl bg-emerald-500/10 text-emerald-500 flex items-center justify-center font-black">
                                     <Package size={24} />
                                 </div>
                                 <div>
-                                    <h3 className="text-xl font-black text-slate-900 dark:text-white uppercase tracking-wider flex items-center gap-2">
+                                    <h3 className="text-xl font-black text-foreground uppercase tracking-wider flex items-center gap-2">
                                         Settle Accrual from Stock
                                     </h3>
                                     <p className="text-xs text-slate-400">
@@ -1257,10 +1257,10 @@ export default function ViewProductionExecutionPage({ params }: { params: Promis
                         {/* Body */}
                         <div className="p-6 space-y-4">
                             {/* Accrual Details Card */}
-                            <div className="bg-slate-50 dark:bg-slate-800/60 p-4 rounded-2xl border border-slate-200 dark:border-slate-700/50 space-y-2">
+                            <div className="bg-muted/30/60 p-4 rounded-2xl border border-border/50 space-y-2">
                                 <div className="flex justify-between items-center text-xs">
                                     <span className="text-slate-400 font-bold uppercase">Product / Material:</span>
-                                    <span className="font-black text-slate-900 dark:text-white">{selectedAccrualForStock.Product?.name || 'Raw Material'}</span>
+                                    <span className="font-black text-foreground">{selectedAccrualForStock.Product?.name || 'Raw Material'}</span>
                                 </div>
                                 <div className="flex justify-between items-center text-xs">
                                     <span className="text-slate-400 font-bold uppercase">Pending Quantity:</span>
@@ -1268,14 +1268,14 @@ export default function ViewProductionExecutionPage({ params }: { params: Promis
                                 </div>
                                 <div className="flex justify-between items-center text-xs">
                                     <span className="text-slate-400 font-bold uppercase">Total Booked Value:</span>
-                                    <span className="font-black text-slate-900 dark:text-white">Rs. {Number(selectedAccrualForStock.amount).toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
+                                    <span className="font-black text-foreground">Rs. {Number(selectedAccrualForStock.amount).toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
                                 </div>
                             </div>
 
                             {/* Inputs */}
                             <div className="space-y-3">
                                 <div>
-                                    <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+                                    <label className="block text-xs font-bold uppercase tracking-wider text-muted-foreground mb-1.5">
                                         Physical Stock Item to Deduct (Change Yarn / Material) *
                                     </label>
                                     <select
@@ -1287,7 +1287,7 @@ export default function ViewProductionExecutionPage({ params }: { params: Promis
                                                 setStockSettleRate(p.purchasePrice || p.standardCost);
                                             }
                                         }}
-                                        className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm font-bold text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-emerald-500"
+                                        className="w-full px-4 py-2.5 rounded-xl border border-border bg-background text-sm font-bold text-foreground outline-none focus:ring-2 focus:ring-emerald-500"
                                     >
                                         <option value="">Select Yarn / Material from Stock...</option>
                                         {products
@@ -1316,37 +1316,37 @@ export default function ViewProductionExecutionPage({ params }: { params: Promis
 
                                 <div className="grid grid-cols-2 gap-3">
                                     <div>
-                                        <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+                                        <label className="block text-xs font-bold uppercase tracking-wider text-muted-foreground mb-1.5">
                                             Settle Quantity ({selectedAccrualForStock.Unit?.code || 'KG'}) *
                                         </label>
                                         <input
                                             type="number"
                                             value={stockSettleQty}
                                             onChange={(e) => setStockSettleQty(e.target.value)}
-                                            className="w-full px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm font-black text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-emerald-500"
+                                            className="w-full px-4 py-2 rounded-xl border border-border bg-background text-sm font-black text-foreground outline-none focus:ring-2 focus:ring-emerald-500"
                                         />
                                     </div>
                                     <div>
-                                        <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+                                        <label className="block text-xs font-bold uppercase tracking-wider text-muted-foreground mb-1.5">
                                             Stock Cost Rate (PKR) *
                                         </label>
                                         <input
                                             type="number"
                                             value={stockSettleRate}
                                             onChange={(e) => setStockSettleRate(e.target.value)}
-                                            className="w-full px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm font-bold text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-emerald-500"
+                                            className="w-full px-4 py-2 rounded-xl border border-border bg-background text-sm font-bold text-foreground outline-none focus:ring-2 focus:ring-emerald-500"
                                         />
                                     </div>
                                 </div>
 
                                 <div>
-                                    <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+                                    <label className="block text-xs font-bold uppercase tracking-wider text-muted-foreground mb-1.5">
                                         Target Warehouse (Physical Stock Deduction) *
                                     </label>
                                     <select
                                         value={stockSettleWarehouseId}
                                         onChange={(e) => setStockSettleWarehouseId(e.target.value)}
-                                        className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm font-bold text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-emerald-500"
+                                        className="w-full px-4 py-2.5 rounded-xl border border-border bg-background text-sm font-bold text-foreground outline-none focus:ring-2 focus:ring-emerald-500"
                                     >
                                         <option value="">Choose Warehouse...</option>
                                         {warehouses.map((w: any) => (
@@ -1356,19 +1356,19 @@ export default function ViewProductionExecutionPage({ params }: { params: Promis
                                 </div>
 
                                 <div>
-                                    <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+                                    <label className="block text-xs font-bold uppercase tracking-wider text-muted-foreground mb-1.5">
                                         Settlement Date *
                                     </label>
                                     <input
                                         type="date"
                                         value={stockSettleDate}
                                         onChange={(e) => setStockSettleDate(e.target.value)}
-                                        className="w-full px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm font-semibold text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-emerald-500"
+                                        className="w-full px-4 py-2 rounded-xl border border-border bg-background text-sm font-semibold text-foreground outline-none focus:ring-2 focus:ring-emerald-500"
                                     />
                                 </div>
 
                                 <div>
-                                    <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+                                    <label className="block text-xs font-bold uppercase tracking-wider text-muted-foreground mb-1.5">
                                         Remarks (Optional)
                                     </label>
                                     <input
@@ -1376,7 +1376,7 @@ export default function ViewProductionExecutionPage({ params }: { params: Promis
                                         value={stockSettleRemarks}
                                         onChange={(e) => setStockSettleRemarks(e.target.value)}
                                         placeholder="e.g. Settle accrual against warehouse stock..."
-                                        className="w-full px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-emerald-500"
+                                        className="w-full px-4 py-2 rounded-xl border border-border bg-background text-sm text-foreground outline-none focus:ring-2 focus:ring-emerald-500"
                                     />
                                 </div>
                             </div>
@@ -1394,12 +1394,12 @@ export default function ViewProductionExecutionPage({ params }: { params: Promis
                         </div>
 
                         {/* Footer */}
-                        <div className="p-5 bg-slate-50 dark:bg-slate-800/80 border-t border-slate-100 dark:border-slate-800 flex items-center justify-end gap-3">
+                        <div className="p-5 bg-muted/30/80 border-t border-slate-100 border-border/60 flex items-center justify-end gap-3">
                             <button
                                 type="button"
                                 disabled={isStockSettling}
                                 onClick={() => setSelectedAccrualForStock(null)}
-                                className="px-4 py-2 rounded-xl font-bold text-slate-500 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors text-xs uppercase tracking-wider"
+                                className="px-4 py-2 rounded-xl font-bold text-muted-foreground hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors text-xs uppercase tracking-wider"
                             >
                                 Cancel
                             </button>
@@ -1429,15 +1429,15 @@ export default function ViewProductionExecutionPage({ params }: { params: Promis
             {/* View Settlement Modal */}
             {viewingSettlement && (
                 <div className="fixed inset-0 z-[70] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-200">
-                    <div className="w-full max-w-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+                    <div className="w-full max-w-xl bg-card border border-border rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
                         {/* Header */}
-                        <div className="p-6 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                        <div className="p-6 border-b border-slate-100 border-border/60 flex items-center justify-between">
                             <div className="flex items-center gap-3">
-                                <div className="w-12 h-12 rounded-2xl bg-indigo-500/10 text-indigo-500 flex items-center justify-center font-black">
+                                <div className="w-12 h-12 rounded-2xl bg-primary/10 text-primary flex items-center justify-center font-black">
                                     <Eye size={24} />
                                 </div>
                                 <div>
-                                    <h3 className="text-xl font-black text-slate-900 dark:text-white uppercase tracking-wider">
+                                    <h3 className="text-xl font-black text-foreground uppercase tracking-wider">
                                         Settlement Details
                                     </h3>
                                     <p className="text-xs text-slate-400">
@@ -1457,14 +1457,14 @@ export default function ViewProductionExecutionPage({ params }: { params: Promis
                         {/* Body */}
                         <div className="p-6 space-y-4 overflow-y-auto flex-1">
                             {/* Summary Card */}
-                            <div className="bg-slate-50 dark:bg-slate-800/60 p-4 rounded-2xl border border-slate-200 dark:border-slate-700/50 space-y-2.5">
+                            <div className="bg-muted/30/60 p-4 rounded-2xl border border-border/50 space-y-2.5">
                                 <div className="flex justify-between items-center text-xs">
                                     <span className="text-slate-400 font-bold uppercase">Product / Material:</span>
-                                    <span className="font-black text-slate-900 dark:text-white">{viewingSettlement.productName}</span>
+                                    <span className="font-black text-foreground">{viewingSettlement.productName}</span>
                                 </div>
                                 <div className="flex justify-between items-center text-xs">
                                     <span className="text-slate-400 font-bold uppercase">Deduction Warehouse:</span>
-                                    <span className="font-black text-slate-900 dark:text-white">{viewingSettlement.warehouseName}</span>
+                                    <span className="font-black text-foreground">{viewingSettlement.warehouseName}</span>
                                 </div>
                                 <div className="flex justify-between items-center text-xs">
                                     <span className="text-slate-400 font-bold uppercase">Settled Quantity:</span>
@@ -1472,18 +1472,18 @@ export default function ViewProductionExecutionPage({ params }: { params: Promis
                                 </div>
                                 <div className="flex justify-between items-center text-xs">
                                     <span className="text-slate-400 font-bold uppercase">Settlement Cost Rate:</span>
-                                    <span className="font-black text-slate-900 dark:text-white">Rs. {Number(viewingSettlement.rate).toFixed(2)} / KG</span>
+                                    <span className="font-black text-foreground">Rs. {Number(viewingSettlement.rate).toFixed(2)} / KG</span>
                                 </div>
-                                <div className="flex justify-between items-center text-xs pt-1 border-t border-slate-200 dark:border-slate-700">
-                                    <span className="text-slate-500 font-black uppercase">Total Settlement Value:</span>
-                                    <span className="font-black text-indigo-600 dark:text-indigo-400 text-sm">Rs. {Number(viewingSettlement.amount).toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
+                                <div className="flex justify-between items-center text-xs pt-1 border-t border-border">
+                                    <span className="text-muted-foreground font-black uppercase">Total Settlement Value:</span>
+                                    <span className="font-black text-primary text-sm">Rs. {Number(viewingSettlement.amount).toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
                                 </div>
                                 <div className="flex justify-between items-center text-xs">
                                     <span className="text-slate-400 font-bold uppercase">Settlement Date:</span>
-                                    <span className="font-mono text-slate-700 dark:text-slate-300">{viewingSettlement.settlementDate}</span>
+                                    <span className="font-mono text-foreground">{viewingSettlement.settlementDate}</span>
                                 </div>
                                 {viewingSettlement.remarks && (
-                                    <div className="text-xs pt-1 border-t border-slate-200 dark:border-slate-700 text-slate-500">
+                                    <div className="text-xs pt-1 border-t border-border text-muted-foreground">
                                         <span className="font-bold">Remarks:</span> {viewingSettlement.remarks}
                                     </div>
                                 )}
@@ -1493,18 +1493,18 @@ export default function ViewProductionExecutionPage({ params }: { params: Promis
                             {viewingSettlement.journalEntry ? (
                                 <div className="space-y-2">
                                     <div className="flex items-center justify-between text-xs">
-                                        <span className="font-black uppercase tracking-wider text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
-                                            <FileText size={14} className="text-indigo-500" />
+                                        <span className="font-black uppercase tracking-wider text-foreground flex items-center gap-1.5">
+                                            <FileText size={14} className="text-primary" />
                                             General Ledger Voucher
                                         </span>
-                                        <span className="font-mono font-bold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/50 px-2 py-0.5 rounded-md border border-indigo-200 dark:border-indigo-800">
+                                        <span className="font-mono font-bold text-primary bg-primary/10 px-2 py-0.5 rounded-md border border-primary/25">
                                             {viewingSettlement.journalEntry.number}
                                         </span>
                                     </div>
 
-                                    <div className="border border-slate-200 dark:border-slate-700 rounded-2xl overflow-hidden shadow-sm">
+                                    <div className="border border-border rounded-2xl overflow-hidden shadow-sm">
                                         <table className="w-full text-xs text-left">
-                                            <thead className="bg-slate-100 dark:bg-slate-800 text-slate-500 uppercase font-black text-[10px]">
+                                            <thead className="bg-slate-100 dark:bg-slate-800 text-muted-foreground uppercase font-black text-[10px]">
                                                 <tr>
                                                     <th className="p-2.5">Account</th>
                                                     <th className="p-2.5 text-right">Debit (PKR)</th>
@@ -1518,10 +1518,10 @@ export default function ViewProductionExecutionPage({ params }: { params: Promis
                                                             <div>{l.accountName}</div>
                                                             <div className="text-[10px] text-slate-400 font-mono">{l.accountCode}</div>
                                                         </td>
-                                                        <td className="p-2.5 text-right font-mono font-bold text-slate-900 dark:text-white">
+                                                        <td className="p-2.5 text-right font-mono font-bold text-foreground">
                                                             {l.debit > 0 ? Number(l.debit).toLocaleString(undefined, { minimumFractionDigits: 2 }) : '-'}
                                                         </td>
-                                                        <td className="p-2.5 text-right font-mono font-bold text-slate-900 dark:text-white">
+                                                        <td className="p-2.5 text-right font-mono font-bold text-foreground">
                                                             {l.credit > 0 ? Number(l.credit).toLocaleString(undefined, { minimumFractionDigits: 2 }) : '-'}
                                                         </td>
                                                     </tr>
@@ -1538,7 +1538,7 @@ export default function ViewProductionExecutionPage({ params }: { params: Promis
                         </div>
 
                         {/* Footer */}
-                        <div className="p-5 bg-slate-50 dark:bg-slate-800/80 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                        <div className="p-5 bg-muted/30/80 border-t border-slate-100 border-border/60 flex items-center justify-between">
                             <button
                                 type="button"
                                 disabled={isReverting}
@@ -1566,15 +1566,15 @@ export default function ViewProductionExecutionPage({ params }: { params: Promis
             {/* Edit Settlement Modal */}
             {editingSettlement && (
                 <div className="fixed inset-0 z-[70] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-200">
-                    <div className="w-full max-w-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+                    <div className="w-full max-w-xl bg-card border border-border rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
                         {/* Header */}
-                        <div className="p-6 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                        <div className="p-6 border-b border-slate-100 border-border/60 flex items-center justify-between">
                             <div className="flex items-center gap-3">
                                 <div className="w-12 h-12 rounded-2xl bg-amber-500/10 text-amber-500 flex items-center justify-center font-black">
                                     <Edit2 size={24} />
                                 </div>
                                 <div>
-                                    <h3 className="text-xl font-black text-slate-900 dark:text-white uppercase tracking-wider">
+                                    <h3 className="text-xl font-black text-foreground uppercase tracking-wider">
                                         Edit Settlement
                                     </h3>
                                     <p className="text-xs text-slate-400">
@@ -1594,13 +1594,13 @@ export default function ViewProductionExecutionPage({ params }: { params: Promis
                         {/* Body */}
                         <div className="p-6 space-y-4 overflow-y-auto flex-1">
                             <div>
-                                <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+                                <label className="block text-xs font-bold uppercase tracking-wider text-muted-foreground mb-1.5">
                                     Physical Product / Material *
                                 </label>
                                 <select
                                     value={editProductId}
                                     onChange={(e) => setEditProductId(e.target.value)}
-                                    className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm font-bold text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-amber-500"
+                                    className="w-full px-4 py-2.5 rounded-xl border border-border bg-background text-sm font-bold text-foreground outline-none focus:ring-2 focus:ring-amber-500"
                                 >
                                     {products.map((p: any) => (
                                         <option key={p.id} value={p.id}>
@@ -1612,38 +1612,38 @@ export default function ViewProductionExecutionPage({ params }: { params: Promis
 
                             <div className="grid grid-cols-2 gap-3">
                                 <div>
-                                    <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+                                    <label className="block text-xs font-bold uppercase tracking-wider text-muted-foreground mb-1.5">
                                         Settled Quantity (KG) *
                                     </label>
                                     <input
                                         type="number"
                                         value={editQty}
                                         onChange={(e) => setEditQty(e.target.value)}
-                                        className="w-full px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm font-black text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-amber-500"
+                                        className="w-full px-4 py-2 rounded-xl border border-border bg-background text-sm font-black text-foreground outline-none focus:ring-2 focus:ring-amber-500"
                                     />
                                 </div>
                                 <div>
-                                    <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+                                    <label className="block text-xs font-bold uppercase tracking-wider text-muted-foreground mb-1.5">
                                         Stock Cost Rate (PKR) *
                                     </label>
                                     <input
                                         type="number"
                                         value={editRate}
                                         onChange={(e) => setEditRate(e.target.value)}
-                                        className="w-full px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm font-bold text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-amber-500"
+                                        className="w-full px-4 py-2 rounded-xl border border-border bg-background text-sm font-bold text-foreground outline-none focus:ring-2 focus:ring-amber-500"
                                     />
                                 </div>
                             </div>
 
                             <div className="grid grid-cols-2 gap-3">
                                 <div>
-                                    <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+                                    <label className="block text-xs font-bold uppercase tracking-wider text-muted-foreground mb-1.5">
                                         Deduction Warehouse *
                                     </label>
                                     <select
                                         value={editWarehouseId}
                                         onChange={(e) => setEditWarehouseId(e.target.value)}
-                                        className="w-full px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm font-semibold text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-amber-500"
+                                        className="w-full px-4 py-2 rounded-xl border border-border bg-background text-sm font-semibold text-foreground outline-none focus:ring-2 focus:ring-amber-500"
                                     >
                                         {warehouses.map((w: any) => (
                                             <option key={w.id} value={w.id}>{w.name}</option>
@@ -1651,20 +1651,20 @@ export default function ViewProductionExecutionPage({ params }: { params: Promis
                                     </select>
                                 </div>
                                 <div>
-                                    <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+                                    <label className="block text-xs font-bold uppercase tracking-wider text-muted-foreground mb-1.5">
                                         Settlement Date *
                                     </label>
                                     <input
                                         type="date"
                                         value={editDate}
                                         onChange={(e) => setEditDate(e.target.value)}
-                                        className="w-full px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm font-semibold text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-amber-500"
+                                        className="w-full px-4 py-2 rounded-xl border border-border bg-background text-sm font-semibold text-foreground outline-none focus:ring-2 focus:ring-amber-500"
                                     />
                                 </div>
                             </div>
 
                             <div>
-                                <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+                                <label className="block text-xs font-bold uppercase tracking-wider text-muted-foreground mb-1.5">
                                     Remarks / Notes
                                 </label>
                                 <input
@@ -1672,7 +1672,7 @@ export default function ViewProductionExecutionPage({ params }: { params: Promis
                                     value={editRemarks}
                                     onChange={(e) => setEditRemarks(e.target.value)}
                                     placeholder="Optional settlement note..."
-                                    className="w-full px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-amber-500"
+                                    className="w-full px-4 py-2 rounded-xl border border-border bg-background text-sm text-foreground outline-none focus:ring-2 focus:ring-amber-500"
                                 />
                             </div>
 
@@ -1688,12 +1688,12 @@ export default function ViewProductionExecutionPage({ params }: { params: Promis
                         </div>
 
                         {/* Footer */}
-                        <div className="p-5 bg-slate-50 dark:bg-slate-800/80 border-t border-slate-100 dark:border-slate-800 flex items-center justify-end gap-3">
+                        <div className="p-5 bg-muted/30/80 border-t border-slate-100 border-border/60 flex items-center justify-end gap-3">
                             <button
                                 type="button"
                                 disabled={isSavingEdit}
                                 onClick={() => setEditingSettlement(null)}
-                                className="px-4 py-2 rounded-xl font-bold text-slate-500 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors text-xs uppercase tracking-wider"
+                                className="px-4 py-2 rounded-xl font-bold text-muted-foreground hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors text-xs uppercase tracking-wider"
                             >
                                 Cancel
                             </button>

@@ -1401,45 +1401,41 @@ export default function NewPurchaseInvoicePage() {
 
     return (
         <MainLayout>
-            <div className="max-w-[98%] 2xl:max-w-[1700px] mx-auto px-2 sm:px-4 space-y-6 pb-32 animate-in fade-in duration-500">
+            <div className="w-full max-w-[1600px] mx-auto px-3 sm:px-5 lg:px-8 space-y-6 pb-32 animate-in fade-in duration-500">
                 {/* Header Action Bar */}
                 <div className="flex items-center justify-between">
                     <button 
                         onClick={() => router.back()}
-                        className="flex items-center gap-2 text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white transition-colors font-bold text-sm"
+                        className="flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors font-semibold text-sm cursor-pointer"
                     >
                         <ArrowLeft size={16} /> Back to Invoices
                     </button>
-                    <div className="flex items-center gap-2 text-sm font-bold text-slate-400">
-                        <CheckCircle2 size={16} className="text-emerald-500" /> New Bill
+                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-status-posted/10 border border-status-posted/25 text-xs font-semibold text-status-posted">
+                        <CheckCircle2 size={14} /> New Bill
                     </div>
                 </div>
 
-                {/* Premium Dark Header Card */}
-                <div className="bg-slate-950 rounded-[2rem] p-8 shadow-2xl shadow-indigo-500/10 relative border border-slate-800 z-10">
-                    <div className="absolute inset-0 overflow-hidden rounded-[2rem] pointer-events-none">
-                        <div className="absolute top-0 right-0 w-96 h-96 bg-indigo-500/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2 pointer-events-none"></div>
-                    </div>
-                    
-                    <div className="relative z-20 grid grid-cols-1 lg:grid-cols-12 gap-8">
+                {/* Header Card */}
+                <div className="bg-gradient-to-br from-card via-primary/[0.03] to-primary/[0.10] rounded-2xl p-5 sm:p-8 shadow-sm relative border border-primary/20 z-10">
+                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8">
                         <div className="lg:col-span-4 space-y-4">
                             <div>
                                 <div className="flex items-center gap-2 mb-2">
-                                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-black uppercase tracking-wider bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
+                                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-status-posted/10 text-status-posted border border-status-posted/25">
                                         ● Local Purchase
                                     </span>
                                 </div>
-                                <h1 className="text-4xl font-black text-white tracking-tight">New Bill</h1>
-                                <p className="text-slate-400 font-medium">Create a Local Purchase Invoice</p>
+                                <h1 className="text-2xl sm:text-3xl font-extrabold text-foreground tracking-tight">New Bill</h1>
+                                <p className="text-xs sm:text-sm text-muted-foreground">Create a Local Purchase Invoice</p>
                             </div>
                             
-                            <div className="bg-slate-900/80 rounded-xl p-2 flex gap-1 border border-slate-800">
+                            <div className="bg-muted/40 rounded-xl p-1.5 flex gap-1 border border-border">
                                 <button 
                                     onClick={() => setFormData({ ...formData, sourceType: "PO", sourceId: "", items: [] })}
                                     disabled={isGrnMandatory}
                                     className={cn(
-                                        "flex-1 flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-lg text-xs font-bold transition-all",
-                                        formData.sourceType === "PO" ? "bg-indigo-600 text-white shadow-lg" : "text-slate-400 hover:text-slate-200",
+                                        "flex-1 flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-lg text-xs font-semibold transition-all cursor-pointer",
+                                        formData.sourceType === "PO" ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground hover:text-foreground",
                                         isGrnMandatory && "opacity-50 cursor-not-allowed"
                                     )}
                                 >
@@ -1448,8 +1444,8 @@ export default function NewPurchaseInvoicePage() {
                                 <button 
                                     onClick={() => setFormData({ ...formData, sourceType: "GRN", sourceId: "", items: [] })}
                                     className={cn(
-                                        "flex-1 flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-lg text-xs font-bold transition-all",
-                                        formData.sourceType === "GRN" ? "bg-indigo-600 text-white shadow-lg" : "text-slate-400 hover:text-slate-200"
+                                        "flex-1 flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-lg text-xs font-semibold transition-all cursor-pointer",
+                                        formData.sourceType === "GRN" ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
                                     )}
                                 >
                                     <Truck size={14} /> GRN
@@ -1457,8 +1453,8 @@ export default function NewPurchaseInvoicePage() {
                                 <button 
                                     onClick={() => setFormData({ ...formData, sourceType: "PRODUCTION", sourceId: "", items: [] })}
                                     className={cn(
-                                        "flex-1 flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-lg text-xs font-bold transition-all whitespace-nowrap",
-                                        formData.sourceType === "PRODUCTION" ? "bg-amber-600 text-white shadow-lg" : "text-slate-400 hover:text-slate-200"
+                                        "flex-1 flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-lg text-xs font-semibold transition-all whitespace-nowrap cursor-pointer",
+                                        formData.sourceType === "PRODUCTION" ? "bg-amber-600 text-white shadow-sm" : "text-muted-foreground hover:text-foreground"
                                     )}
                                 >
                                     <Layers size={14} /> Accrual
@@ -1467,8 +1463,8 @@ export default function NewPurchaseInvoicePage() {
                                     <button 
                                         onClick={() => setFormData({ ...formData, sourceType: "DIRECT", sourceId: "", items: [] })}
                                         className={cn(
-                                            "flex-1 flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-lg text-xs font-bold transition-all",
-                                            formData.sourceType === "DIRECT" ? "bg-indigo-600 text-white shadow-lg" : "text-slate-400 hover:text-slate-200"
+                                            "flex-1 flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-lg text-xs font-semibold transition-all cursor-pointer",
+                                            formData.sourceType === "DIRECT" ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
                                         )}
                                     >
                                         <Settings2 size={14} /> Direct
@@ -1477,39 +1473,39 @@ export default function NewPurchaseInvoicePage() {
                             </div>
                         </div>
                         
-                        <div className="lg:col-span-8 grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div className="lg:col-span-8 grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
                             {formData.sourceType === "PRODUCTION" && (
                                 <div className="md:col-span-2 space-y-2.5">
                                     <div className="flex flex-wrap items-center justify-between gap-2">
-                                        <label className="flex items-center gap-2 text-xs font-bold text-slate-400 uppercase tracking-widest">
-                                            <FileText size={14} /> Link Production Accrual (FIFO Date-wise)
+                                        <label className="flex items-center gap-2 text-xs font-semibold text-foreground uppercase tracking-wider">
+                                            <FileText size={14} className="text-primary" /> Link Production Accrual (FIFO Date-wise)
                                         </label>
-                                        <div className="flex bg-slate-800 p-0.5 rounded-lg border border-slate-700 text-xs font-bold">
+                                        <div className="flex bg-muted/50 p-0.5 rounded-lg border border-border text-xs font-semibold">
                                             <button
                                                 type="button"
                                                 onClick={() => setAccrualStageFilter("ALL")}
-                                                className={cn("px-2.5 py-1 rounded-md transition-all", accrualStageFilter === "ALL" ? "bg-amber-600 text-white shadow-sm font-black" : "text-slate-400 hover:text-white")}
+                                                className={cn("px-2.5 py-1 rounded-md transition-all cursor-pointer", accrualStageFilter === "ALL" ? "bg-amber-600 text-white shadow-sm font-bold" : "text-muted-foreground hover:text-foreground")}
                                             >
                                                 All
                                             </button>
                                             <button
                                                 type="button"
                                                 onClick={() => setAccrualStageFilter("RAW")}
-                                                className={cn("px-2.5 py-1 rounded-md transition-all", accrualStageFilter === "RAW" ? "bg-emerald-600 text-white shadow-sm font-black" : "text-slate-400 hover:text-white")}
+                                                className={cn("px-2.5 py-1 rounded-md transition-all cursor-pointer", accrualStageFilter === "RAW" ? "bg-emerald-600 text-white shadow-sm font-bold" : "text-muted-foreground hover:text-foreground")}
                                             >
                                                 🧶 Raw Yarn
                                             </button>
                                             <button
                                                 type="button"
                                                 onClick={() => setAccrualStageFilter("GREY")}
-                                                className={cn("px-2.5 py-1 rounded-md transition-all", accrualStageFilter === "GREY" ? "bg-blue-600 text-white shadow-sm font-black" : "text-slate-400 hover:text-white")}
+                                                className={cn("px-2.5 py-1 rounded-md transition-all cursor-pointer", accrualStageFilter === "GREY" ? "bg-blue-600 text-white shadow-sm font-bold" : "text-muted-foreground hover:text-foreground")}
                                             >
                                                 🧵 Weaving/Knit
                                             </button>
                                             <button
                                                 type="button"
                                                 onClick={() => setAccrualStageFilter("FINISH")}
-                                                className={cn("px-2.5 py-1 rounded-md transition-all", accrualStageFilter === "FINISH" ? "bg-indigo-600 text-white shadow-sm font-black" : "text-slate-400 hover:text-white")}
+                                                className={cn("px-2.5 py-1 rounded-md transition-all cursor-pointer", accrualStageFilter === "FINISH" ? "bg-primary text-primary-foreground shadow-sm font-bold" : "text-muted-foreground hover:text-foreground")}
                                             >
                                                 🎨 Dyeing/Print
                                             </button>
@@ -1523,7 +1519,7 @@ export default function NewPurchaseInvoicePage() {
                                                 onChange={(val) => handleSelectSource(val)}
                                                 placeholder="Select single Pending Production Accrual..."
                                                 searchPlaceholder="Search accrual #, service, supplier, HS code..."
-                                                className="w-full bg-slate-900/50 border-slate-700 text-white"
+                                                className="w-full"
                                             />
                                         </div>
                                         <button
@@ -1539,15 +1535,15 @@ export default function NewPurchaseInvoicePage() {
                                                 fetchSettledHistory();
                                                 setIsBulkAccrualModalOpen(true);
                                             }}
-                                            className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-white font-black text-xs shadow-lg shadow-amber-500/20 flex items-center justify-center gap-2 transition-all shrink-0 cursor-pointer"
+                                            className="px-4 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs shadow-sm flex items-center justify-center gap-2 transition-all shrink-0 cursor-pointer"
                                         >
                                             <Zap size={14} className="fill-current text-white" />
-                                            <span>⚡ Bulk FIFO Allocation</span>
+                                            <span>Bulk FIFO Allocation</span>
                                         </button>
                                     </div>
                                     {formData.items.length > 0 && (
-                                        <div className="flex items-center justify-between text-xs font-semibold text-slate-400 px-1 pt-1">
-                                            <span>Linked Accrual Items: <b className="text-white font-mono">{formData.items.length} line(s)</b> (You can add more accruals from the dropdown above)</span>
+                                        <div className="flex items-center justify-between text-xs font-medium text-muted-foreground px-1 pt-1">
+                                            <span>Linked Accrual Items: <b className="text-foreground font-mono">{formData.items.length} line(s)</b> (You can add more accruals from the dropdown above)</span>
                                         </div>
                                     )}
                                 </div>
@@ -1555,15 +1551,15 @@ export default function NewPurchaseInvoicePage() {
 
                             {(formData.sourceType === "PO" || formData.sourceType === "GRN") && (
                                 <div className="md:col-span-2 space-y-2">
-                                    <label className="flex items-center gap-2 text-xs font-bold text-slate-400 uppercase tracking-widest">
-                                        <FileText size={14} /> Link {formData.sourceType}
+                                    <label className="flex items-center gap-2 text-xs font-semibold text-foreground uppercase tracking-wider">
+                                        <FileText size={14} className="text-primary" /> Link {formData.sourceType}
                                     </label>
                                     <Combobox
                                         options={sourceOptions}
                                         value={formData.sourceId}
                                         onChange={(val) => handleSelectSource(val)}
                                         placeholder={`Select ${formData.sourceType}...`}
-                                        className="w-full bg-slate-900/50 border-slate-700 text-white"
+                                        className="w-full"
                                     />
                                 </div>
                             )}
@@ -1571,13 +1567,13 @@ export default function NewPurchaseInvoicePage() {
                             {/* Supplier Account with + Quick Add Supplier button */}
                             <div className="space-y-2">
                                 <div className="flex items-center justify-between">
-                                    <label className="flex items-center gap-2 text-xs font-bold text-slate-400 uppercase tracking-widest">
-                                        <Building2 size={14} /> Supplier Account
+                                    <label className="flex items-center gap-2 text-xs font-semibold text-foreground uppercase tracking-wider">
+                                        <Building2 size={14} className="text-primary" /> Supplier Account
                                     </label>
                                     <button
                                         type="button"
                                         onClick={() => setIsAddSupplierModalOpen(true)}
-                                        className="text-xs font-bold text-indigo-400 hover:text-indigo-300 transition-colors flex items-center gap-1 cursor-pointer"
+                                        className="text-xs font-semibold text-primary hover:text-primary/80 transition-colors flex items-center gap-1 cursor-pointer"
                                     >
                                         <Plus size={12} /> Add Supplier
                                     </button>
@@ -1588,60 +1584,60 @@ export default function NewPurchaseInvoicePage() {
                                     onChange={(val) => setFormData((p: any) => ({ ...p, supplierId: val }))}
                                     placeholder="Select supplier..."
                                     searchPlaceholder="Search vendor or posting account..."
-                                    className="w-full bg-slate-900/50 border-slate-700 text-white"
+                                    className="w-full"
                                 />
                             </div>
 
                             {/* Supplier Bill / Invoice Number */}
                             <div className="space-y-2">
-                                <label className="flex items-center gap-2 text-xs font-bold text-slate-400 uppercase tracking-widest">
-                                    <Receipt size={14} /> Supplier Bill / Invoice #
+                                <label className="flex items-center gap-2 text-xs font-semibold text-foreground uppercase tracking-wider">
+                                    <Receipt size={14} className="text-primary" /> Supplier Bill / Invoice #
                                 </label>
                                 <input
                                     type="text"
                                     value={formData.invoiceNo || ""}
                                     onChange={(e) => setFormData((p: any) => ({ ...p, invoiceNo: e.target.value }))}
                                     placeholder="e.g. INV-2026-101 / Vendor Bill #"
-                                    className="w-full p-2.5 rounded-xl bg-slate-900/50 border border-slate-700 text-white placeholder-slate-500 font-mono text-sm outline-none focus:ring-2 focus:ring-indigo-500"
+                                    className="w-full h-10 px-3 rounded-xl bg-background border border-border text-foreground placeholder:text-muted-foreground font-mono text-sm outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary"
                                 />
                             </div>
 
                             {/* Target Warehouse */}
                             <div className="space-y-2">
-                                <label className="flex items-center gap-2 text-xs font-bold text-slate-400 uppercase tracking-widest">
-                                    <Warehouse size={14} /> Target Warehouse
+                                <label className="flex items-center gap-2 text-xs font-semibold text-foreground uppercase tracking-wider">
+                                    <Warehouse size={14} className="text-primary" /> Target Warehouse
                                 </label>
                                 <Combobox
                                     options={warehouseOptions}
                                     value={formData.warehouseId}
                                     onChange={(val) => setFormData((p: any) => ({ ...p, warehouseId: val }))}
                                     placeholder="Choose Warehouse..."
-                                    className="w-full bg-slate-900/60 border-slate-700 text-white"
+                                    className="w-full"
                                 />
                             </div>
 
                             {/* Dates: Invoice Date & Due Date */}
                             <div className="grid grid-cols-2 gap-3">
                                 <div className="space-y-2">
-                                    <label className="flex items-center gap-2 text-xs font-bold text-slate-400 uppercase tracking-widest">
-                                        <Calendar size={14} /> Bill Date
+                                    <label className="flex items-center gap-2 text-xs font-semibold text-foreground uppercase tracking-wider">
+                                        <Calendar size={14} className="text-primary" /> Bill Date
                                     </label>
                                     <input
                                         type="date"
                                         value={formData.date}
                                         onChange={(e) => setFormData((p: any) => ({ ...p, date: e.target.value }))}
-                                        className="w-full p-2.5 rounded-xl bg-slate-900/50 border border-slate-700 text-white outline-none focus:ring-2 focus:ring-indigo-500 text-sm"
+                                        className="w-full h-10 px-3 rounded-xl bg-background border border-border text-foreground font-mono outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary text-sm"
                                     />
                                 </div>
                                 <div className="space-y-2">
-                                    <label className="flex items-center gap-2 text-xs font-bold text-slate-400 uppercase tracking-widest">
-                                        <Calendar size={14} /> Due Date
+                                    <label className="flex items-center gap-2 text-xs font-semibold text-foreground uppercase tracking-wider">
+                                        <Calendar size={14} className="text-primary" /> Due Date
                                     </label>
                                     <input
                                         type="date"
                                         value={formData.dueDate}
                                         onChange={(e) => setFormData((p: any) => ({ ...p, dueDate: e.target.value }))}
-                                        className="w-full p-2.5 rounded-xl bg-slate-900/50 border border-slate-700 text-white outline-none focus:ring-2 focus:ring-indigo-500 text-sm"
+                                        className="w-full h-10 px-3 rounded-xl bg-background border border-border text-foreground font-mono outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary text-sm"
                                     />
                                 </div>
                             </div>
@@ -1650,24 +1646,24 @@ export default function NewPurchaseInvoicePage() {
                 </div>
 
                 {/* Items Section */}
-                <div className="bg-white dark:bg-slate-900 rounded-[2rem] border border-slate-200 dark:border-slate-800 shadow-sm overflow-visible">
-                    <div className="p-6 border-b border-slate-100 dark:border-slate-800 flex justify-between items-center bg-slate-50/50 dark:bg-slate-900/50">
-                        <h2 className="text-lg font-black text-slate-800 dark:text-white flex items-center gap-2">
-                            <Receipt size={20} className="text-indigo-500" /> Billed Items
+                <div className="bg-card rounded-2xl border border-border shadow-sm overflow-visible">
+                    <div className="p-4 sm:p-6 border-b border-border flex flex-col sm:flex-row justify-between sm:items-center gap-3 bg-muted/20 rounded-t-2xl">
+                        <h2 className="text-base sm:text-lg font-bold text-foreground flex items-center gap-2">
+                            <Receipt size={20} className="text-primary" /> Billed Items
                         </h2>
                         {formData.sourceType === "DIRECT" && (
                             <button 
                                 onClick={handleAddItem}
-                                className="flex items-center gap-2 px-4 py-2 bg-indigo-50 dark:bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 rounded-xl font-bold text-sm hover:bg-indigo-100 dark:hover:bg-indigo-500/20 transition-colors"
+                                className="flex items-center justify-center gap-2 px-4 py-2 bg-primary/10 text-primary border border-primary/20 rounded-xl font-semibold text-sm hover:bg-primary/15 transition-colors cursor-pointer"
                             >
                                 <Plus size={16} /> Add Product
                             </button>
                         )}
                     </div>
 
-                    <div className="p-6 overflow-visible">
+                    <div className="p-4 sm:p-6 overflow-x-auto">
                         <div className="min-w-[800px]">
-                            <div className="grid grid-cols-12 gap-4 mb-3 px-4 text-xs font-bold uppercase tracking-widest text-slate-400">
+                            <div className="grid grid-cols-12 gap-4 mb-3 px-4 py-2.5 rounded-xl bg-primary/12 border border-primary/20 text-[11px] font-bold uppercase tracking-wider text-foreground">
                                 <div className={formData.sourceType !== "DIRECT" ? "col-span-3" : "col-span-4"}>Product</div>
                                 <div className="col-span-2">Unit</div>
                                 {formData.sourceType !== "DIRECT" && <div className="col-span-1 text-center">Available</div>}
@@ -1678,13 +1674,13 @@ export default function NewPurchaseInvoicePage() {
                             </div>
 
                             <div className="space-y-3">
-                                {formData.items.map((item: any, index: number) => (
-                                    <div key={item.id} className="grid grid-cols-12 gap-4 items-center bg-slate-50 dark:bg-slate-800/50 p-3 rounded-2xl border border-slate-100 dark:border-slate-700/50 transition-all hover:border-indigo-200 dark:hover:border-indigo-500/30">
+                                {formData.items.map((item: any) => (
+                                    <div key={item.id} className="grid grid-cols-12 gap-4 items-center bg-muted/25 p-3 rounded-xl border border-border/70 transition-all hover:border-primary/30 hover:bg-primary/[0.03]">
                                         <div className={formData.sourceType !== "DIRECT" ? "col-span-3" : "col-span-4"}>
                                             {formData.sourceType === "PRODUCTION" || item.productionAccrualId ? (
                                                 <div className="space-y-1">
                                                     <div className="flex items-center gap-1.5">
-                                                        <span className="px-1.5 py-0.5 rounded text-[10px] font-black uppercase bg-indigo-100 text-indigo-700 dark:bg-indigo-900/50 dark:text-indigo-300">
+                                                        <span className="px-1.5 py-0.5 rounded text-[10px] font-bold uppercase bg-primary/10 text-primary border border-primary/20">
                                                             Accrual #{item.accrualNo || 'DEMAND'}
                                                         </span>
                                                     </div>
@@ -1694,7 +1690,7 @@ export default function NewPurchaseInvoicePage() {
                                                         onChange={(val) => updateItem(item.id, 'productId', val)}
                                                         placeholder="Select product..."
                                                         searchPlaceholder="Search by name, code, or HS code..."
-                                                        className="w-full bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-xs font-bold"
+                                                        className="w-full text-xs font-semibold"
                                                     />
                                                     {item.notes && (
                                                         <div className="text-[10px] text-amber-600 dark:text-amber-400 font-mono truncate px-1" title={item.notes}>
@@ -1703,7 +1699,7 @@ export default function NewPurchaseInvoicePage() {
                                                     )}
                                                 </div>
                                             ) : formData.sourceType !== "DIRECT" ? (
-                                                <div className="px-2 font-bold text-slate-800 dark:text-slate-200">
+                                                <div className="px-2 font-semibold text-foreground">
                                                     {item.productName}
                                                 </div>
                                             ) : (
@@ -1713,7 +1709,7 @@ export default function NewPurchaseInvoicePage() {
                                                     onChange={(val) => updateItem(item.id, 'productId', val)}
                                                     placeholder="Select product..."
                                                     searchPlaceholder="Search by name, code, or HS code..."
-                                                    className="w-full bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200"
+                                                    className="w-full"
                                                 />
                                             )}
                                         </div>
@@ -1724,12 +1720,12 @@ export default function NewPurchaseInvoicePage() {
                                                 onChange={(val) => updateItem(item.id, 'unitId', val)}
                                                 placeholder="Select Unit..."
                                                 searchPlaceholder="Search units..."
-                                                className="w-full bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200"
+                                                className="w-full"
                                             />
                                         </div>
                                         {formData.sourceType !== "DIRECT" && (
                                             <div className="col-span-1 text-center text-sm">
-                                                <span className="font-bold text-slate-500">{item.qtyAvailable}</span>
+                                                <span className="font-bold font-mono tabular-nums text-muted-foreground">{item.qtyAvailable}</span>
                                             </div>
                                         )}
 
@@ -1741,10 +1737,10 @@ export default function NewPurchaseInvoicePage() {
                                                 placeholder="0"
                                                 min="0"
                                                 max={(formData.sourceType !== "DIRECT" && formData.sourceType !== "PRODUCTION") ? item.qtyAvailable : undefined}
-                                                className="w-full p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-indigo-200 dark:border-indigo-500/30 text-indigo-700 dark:text-indigo-400 outline-none focus:ring-2 focus:ring-indigo-500 font-bold text-sm text-right"
+                                                className="w-full p-2.5 rounded-xl bg-background border border-primary/30 text-primary outline-none focus:ring-2 focus:ring-primary/25 font-bold font-mono tabular-nums text-sm text-right"
                                             />
                                             {item.productionAccrualId && item.qty > item.qtyAvailable && (
-                                                <div className="text-[10px] font-black text-emerald-600 dark:text-emerald-400 text-right mt-0.5">
+                                                <div className="text-[10px] font-bold text-status-posted text-right mt-0.5">
                                                     +{(item.qty - item.qtyAvailable).toFixed(2)} to Stock
                                                 </div>
                                             )}
@@ -1757,12 +1753,12 @@ export default function NewPurchaseInvoicePage() {
                                                 onChange={e => updateItem(item.id, 'rate', parseFloat(e.target.value))}
                                                 placeholder="0.00"
                                                 min="0"
-                                                className="w-full p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 outline-none focus:ring-2 focus:ring-indigo-500 text-sm font-medium text-right"
+                                                className="w-full p-2.5 rounded-xl bg-background border border-border text-foreground outline-none focus:ring-2 focus:ring-primary/25 text-sm font-mono tabular-nums text-right"
                                             />
                                         </div>
 
                                         <div className="col-span-1 flex items-center justify-end px-2">
-                                            <span className="font-black text-slate-800 dark:text-white truncate">
+                                            <span className="font-bold font-mono tabular-nums text-foreground truncate">
                                                 {item.total.toLocaleString(undefined, { minimumFractionDigits: 2 })}
                                             </span>
                                         </div>
@@ -1771,7 +1767,7 @@ export default function NewPurchaseInvoicePage() {
                                             <button 
                                                 type="button"
                                                 onClick={() => handleRemoveItem(item.id)}
-                                                className="p-2 text-slate-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-500/10 rounded-xl transition-colors cursor-pointer"
+                                                className="p-2 text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-xl transition-colors cursor-pointer"
                                                 title="Remove item"
                                             >
                                                 <Trash2 size={18} />
@@ -1780,7 +1776,7 @@ export default function NewPurchaseInvoicePage() {
                                     </div>
                                 ))}
                                 {formData.items.length === 0 && (
-                                    <div className="text-center p-12 border-2 border-dashed border-slate-200 dark:border-slate-800 rounded-2xl text-slate-400 font-bold">
+                                    <div className="text-center p-12 border-2 border-dashed border-border rounded-2xl text-muted-foreground font-semibold">
                                         No items. Please select a source or add items.
                                     </div>
                                 )}
@@ -1790,22 +1786,22 @@ export default function NewPurchaseInvoicePage() {
                 </div>
 
                 {/* Taxes & Charges Section */}
-                <div className="bg-white dark:bg-slate-900 rounded-[2rem] border border-slate-200 dark:border-slate-800 shadow-sm overflow-visible mt-6">
-                    <div className="p-6 border-b border-slate-100 dark:border-slate-800 flex justify-between items-center bg-slate-50/50 dark:bg-slate-900/50">
-                        <h2 className="text-lg font-black text-slate-800 dark:text-white flex items-center gap-2">
-                            <Receipt size={20} className="text-indigo-500" /> Taxes & Charges
+                <div className="bg-card rounded-2xl border border-border shadow-sm overflow-visible mt-6">
+                    <div className="p-4 sm:p-6 border-b border-border flex flex-col sm:flex-row justify-between sm:items-center gap-3 bg-muted/20 rounded-t-2xl">
+                        <h2 className="text-base sm:text-lg font-bold text-foreground flex items-center gap-2">
+                            <Receipt size={20} className="text-primary" /> Taxes & Charges
                         </h2>
                         <button 
                             onClick={handleAddTax}
-                            className="flex items-center gap-2 px-4 py-2 bg-indigo-50 dark:bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 rounded-xl font-bold text-sm hover:bg-indigo-100 dark:hover:bg-indigo-500/20 transition-colors"
+                            className="flex items-center justify-center gap-2 px-4 py-2 bg-primary/10 text-primary border border-primary/20 rounded-xl font-semibold text-sm hover:bg-primary/15 transition-colors cursor-pointer"
                         >
                             <Plus size={16} /> Add Tax
                         </button>
                     </div>
 
-                    <div className="p-6 overflow-visible">
+                    <div className="p-4 sm:p-6 overflow-x-auto">
                         <div className="min-w-[700px]">
-                            <div className="grid grid-cols-12 gap-4 mb-3 px-4 text-xs font-bold uppercase tracking-widest text-slate-400">
+                            <div className="grid grid-cols-12 gap-4 mb-3 px-4 py-2.5 rounded-xl bg-primary/12 border border-primary/20 text-[11px] font-bold uppercase tracking-wider text-foreground">
                                 <div className="col-span-3">Tax Type</div>
                                 <div className="col-span-3">Calculate On</div>
                                 <div className="col-span-2 text-right">Base Amount</div>
@@ -1818,7 +1814,7 @@ export default function NewPurchaseInvoicePage() {
                                 {(formData.taxes || []).map((tax: any, index: number) => {
                                     const computed = calculateSummary().calculatedTaxes[index];
                                     return (
-                                        <div key={tax.id} className="grid grid-cols-12 gap-4 items-center bg-slate-50 dark:bg-slate-800/50 p-3 rounded-2xl border border-slate-100 dark:border-slate-700/50 transition-all hover:border-indigo-200 dark:hover:border-indigo-500/30">
+                                        <div key={tax.id} className="grid grid-cols-12 gap-4 items-center bg-muted/25 p-3 rounded-xl border border-border/70 transition-all hover:border-primary/30">
                                             <div className="col-span-3">
                                                 <Combobox
                                                     options={[
@@ -1829,7 +1825,7 @@ export default function NewPurchaseInvoicePage() {
                                                     onChange={(val) => updateTax(tax.id, 'taxCodeId', val)}
                                                     placeholder="Select Tax..."
                                                     searchPlaceholder="Search taxes..."
-                                                    className="w-full bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200"
+                                                    className="w-full"
                                                 />
                                             </div>
                                             <div className="col-span-3">
@@ -1842,10 +1838,10 @@ export default function NewPurchaseInvoicePage() {
                                                     onChange={(val) => updateTax(tax.id, 'calculation', val)}
                                                     placeholder="Calculate On..."
                                                     searchPlaceholder="Search options..."
-                                                    className="w-full bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200"
+                                                    className="w-full"
                                                 />
                                             </div>
-                                            <div className="col-span-2 text-right font-medium text-slate-500">
+                                            <div className="col-span-2 text-right font-mono tabular-nums font-medium text-muted-foreground">
                                                 {computed?.baseAmount?.toLocaleString(undefined, { minimumFractionDigits: 2 })}
                                             </div>
                                             <div className="col-span-1">
@@ -1854,16 +1850,16 @@ export default function NewPurchaseInvoicePage() {
                                                     value={tax.rate || ''}
                                                     onChange={e => updateTax(tax.id, 'rate', parseFloat(e.target.value))}
                                                     placeholder="0"
-                                                    className="w-full p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 outline-none focus:ring-2 focus:ring-indigo-500 text-sm font-medium text-right"
+                                                    className="w-full p-2.5 rounded-xl bg-background border border-border text-foreground outline-none focus:ring-2 focus:ring-primary/25 text-sm font-mono tabular-nums text-right"
                                                 />
                                             </div>
-                                            <div className="col-span-2 text-right font-black text-slate-800 dark:text-white">
+                                            <div className="col-span-2 text-right font-bold font-mono tabular-nums text-foreground">
                                                 {computed?.taxAmount?.toLocaleString(undefined, { minimumFractionDigits: 2 })}
                                             </div>
                                             <div className="col-span-1 flex justify-center">
                                                 <button 
                                                     onClick={() => handleRemoveTax(tax.id)}
-                                                    className="p-2 text-slate-300 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-500/10 rounded-xl transition-colors"
+                                                    className="p-2 text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-xl transition-colors cursor-pointer"
                                                 >
                                                     <Trash2 size={18} />
                                                 </button>
@@ -1872,8 +1868,8 @@ export default function NewPurchaseInvoicePage() {
                                     );
                                 })}
                                 {(formData.taxes || []).length === 0 && (
-                                    <div className="text-center p-6 border-2 border-dashed border-slate-200 dark:border-slate-800 rounded-2xl text-slate-400 font-bold text-sm">
-                                        No taxes added. Click "Add Tax" to apply document-level taxes.
+                                    <div className="text-center p-6 border-2 border-dashed border-border rounded-2xl text-muted-foreground font-semibold text-sm">
+                                        No taxes added. Click &quot;Add Tax&quot; to apply document-level taxes.
                                     </div>
                                 )}
                             </div>
@@ -1882,13 +1878,13 @@ export default function NewPurchaseInvoicePage() {
                 </div>
 
                 {/* Discount Section */}
-                <div className="bg-white dark:bg-slate-900 rounded-[2rem] border border-slate-200 dark:border-slate-800 shadow-sm p-6 mb-8 mt-6">
+                <div className="bg-card rounded-2xl border border-border shadow-sm p-5 sm:p-6 mb-8 mt-6">
                     <div className="flex items-center justify-between mb-4">
                         <div>
-                            <h2 className="text-lg font-black text-slate-800 dark:text-white flex items-center gap-2">
+                            <h2 className="text-base sm:text-lg font-bold text-foreground flex items-center gap-2">
                                 Invoice Discount
                             </h2>
-                            <p className="text-xs text-slate-400">Apply a document-level discount to this invoice.</p>
+                            <p className="text-xs text-muted-foreground">Apply a document-level discount to this invoice.</p>
                         </div>
                         <label className="relative inline-flex items-center cursor-pointer">
                             <input 
@@ -1897,21 +1893,21 @@ export default function NewPurchaseInvoicePage() {
                                 checked={formData.hasDiscount}
                                 onChange={e => setFormData({...formData, hasDiscount: e.target.checked})}
                             />
-                            <div className="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer dark:bg-slate-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-slate-600 peer-checked:bg-indigo-600"></div>
+                            <div className="w-11 h-6 bg-muted peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-card after:border-border after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
                         </label>
                     </div>
 
                     {formData.hasDiscount && (
                         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4 animate-in fade-in slide-in-from-top-2">
                             <div className="space-y-2">
-                                <label className="text-xs font-bold text-slate-400 uppercase tracking-widest">Discount Amount</label>
+                                <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Discount Amount</label>
                                 <input
                                     type="number"
                                     value={formData.discountAmount || ''}
                                     onChange={e => setFormData({ ...formData, discountAmount: parseFloat(e.target.value) })}
                                     placeholder="0.00"
                                     min="0"
-                                    className="w-full p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-indigo-500 font-bold"
+                                    className="w-full p-2.5 rounded-xl bg-background border border-border text-foreground outline-none focus:ring-2 focus:ring-primary/25 font-bold font-mono tabular-nums"
                                 />
                             </div>
                         </div>
@@ -1920,46 +1916,46 @@ export default function NewPurchaseInvoicePage() {
             </div>
 
             {/* Sticky Footer */}
-            <div className="fixed bottom-0 left-0 lg:left-64 right-0 p-4 z-40 bg-white/80 dark:bg-slate-950/80 backdrop-blur-xl border-t border-slate-200 dark:border-slate-800 shadow-[0_-10px_40px_rgba(0,0,0,0.05)]">
-                <div className="max-w-[98%] 2xl:max-w-[1700px] mx-auto px-2 sm:px-4 flex flex-col md:flex-row items-center justify-between gap-4">
+            <div className="fixed bottom-0 left-0 lg:left-64 right-0 p-4 z-40 bg-card/95 backdrop-blur-xl border-t border-border shadow-lg">
+                <div className="max-w-[1600px] mx-auto px-2 sm:px-4 flex flex-col md:flex-row items-center justify-between gap-4">
                     <div className="flex items-center gap-6 md:gap-8 overflow-x-auto pb-2 md:pb-0">
                         <div className="flex flex-col">
-                            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Subtotal</span>
-                            <span className="text-lg font-bold text-slate-700 dark:text-slate-300">
+                            <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Subtotal</span>
+                            <span className="text-base sm:text-lg font-bold font-mono tabular-nums text-foreground">
                                 {currency.symbol} {calculateSummary().subtotal.toLocaleString(undefined, { minimumFractionDigits: 2 })}
                             </span>
                         </div>
                         
-                        <div className="w-px h-8 bg-slate-200 dark:bg-slate-700 hidden md:block"></div>
+                        <div className="w-px h-8 bg-border hidden md:block"></div>
                         
                         <div className="flex flex-col">
-                            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Tax Amount</span>
-                            <span className="text-lg font-bold text-slate-700 dark:text-slate-300">
+                            <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Tax Amount</span>
+                            <span className="text-base sm:text-lg font-bold font-mono tabular-nums text-foreground">
                                 + {currency.symbol} {calculateSummary().taxTotal.toLocaleString(undefined, { minimumFractionDigits: 2 })}
                             </span>
                         </div>
 
                         {formData.hasDiscount && (
                             <>
-                                <div className="w-px h-8 bg-slate-200 dark:bg-slate-700 hidden md:block"></div>
+                                <div className="w-px h-8 bg-border hidden md:block"></div>
                                 <div className="flex flex-col">
-                                    <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Discount</span>
-                                    <span className="text-lg font-bold text-rose-500">
+                                    <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Discount</span>
+                                    <span className="text-base sm:text-lg font-bold font-mono tabular-nums text-destructive">
                                         - {currency.symbol} {calculateSummary().discount.toLocaleString(undefined, { minimumFractionDigits: 2 })}
                                     </span>
                                 </div>
                             </>
                         )}
 
-                        <div className="w-px h-8 bg-slate-200 dark:bg-slate-700 hidden md:block"></div>
+                        <div className="w-px h-8 bg-border hidden md:block"></div>
 
                         <div className="flex items-center gap-3">
-                            <div className="w-12 h-12 rounded-2xl bg-indigo-50 dark:bg-indigo-500/10 hidden md:flex items-center justify-center text-indigo-600 dark:text-indigo-400">
-                                <Calculator size={24} />
+                            <div className="w-11 h-11 rounded-xl bg-primary/10 border border-primary/20 hidden md:flex items-center justify-center text-primary">
+                                <Calculator size={22} />
                             </div>
                             <div>
-                                <p className="text-[10px] font-bold text-indigo-500 uppercase tracking-widest">Grand Total</p>
-                                <p className="text-2xl font-black text-slate-900 dark:text-white tracking-tight leading-none mt-0.5">
+                                <p className="text-[10px] font-bold text-primary uppercase tracking-wider">Grand Total</p>
+                                <p className="text-xl sm:text-2xl font-extrabold font-mono tabular-nums text-foreground tracking-tight leading-none mt-0.5">
                                     {currency.symbol} {calculateSummary().grandTotal.toLocaleString(undefined, { minimumFractionDigits: 2 })}
                                 </p>
                             </div>
@@ -1969,7 +1965,7 @@ export default function NewPurchaseInvoicePage() {
                     <div className="flex gap-3 w-full md:w-auto">
                         <button 
                             onClick={() => router.back()}
-                            className="flex-1 md:flex-none px-6 py-4 rounded-2xl font-black text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors uppercase tracking-widest text-sm"
+                            className="flex-1 md:flex-none px-6 py-3 rounded-xl font-semibold text-muted-foreground hover:text-foreground hover:bg-muted transition-colors text-sm cursor-pointer"
                         >
                             Cancel
                         </button>
@@ -1977,7 +1973,7 @@ export default function NewPurchaseInvoicePage() {
                             onClick={handleSubmit}
                             disabled={isSubmitting || formData.items.length === 0}
                             className={cn(
-                                "flex-1 md:flex-none px-8 py-4 rounded-2xl font-black text-white bg-gradient-to-r from-indigo-500 to-violet-600 hover:from-indigo-600 hover:to-violet-700 shadow-xl shadow-indigo-500/20 transition-all uppercase tracking-widest text-sm flex items-center justify-center gap-2",
+                                "flex-1 md:flex-none px-7 py-3 rounded-xl font-semibold text-primary-foreground bg-primary hover:bg-primary/90 shadow-sm transition-all text-sm flex items-center justify-center gap-2 cursor-pointer",
                                 (isSubmitting || formData.items.length === 0) && "opacity-70 cursor-not-allowed"
                             )}
                         >
@@ -1987,6 +1983,7 @@ export default function NewPurchaseInvoicePage() {
                     </div>
                 </div>
             </div>
+
 
             {/* Bulk FIFO Settle & Multi-Accrual Allocation Modal */}
             {isBulkAccrualModalOpen && (

@@ -216,12 +216,12 @@ export default function BackupSettings() {
                         <AlertTriangle size={16} /> Rotation Approval Required
                     </div>
                     {approvals.map(a => (
-                        <div key={a.id} className="flex items-center justify-between bg-slate-900/50 rounded-xl p-4">
+                        <div key={a.id} className="flex items-center justify-between bg-muted/30 rounded-xl p-4">
                             <div>
                                 <p className="text-white font-semibold text-sm">
                                     Promote {a.fileCount} <span className="text-amber-400">{a.fromType}</span> backups → <span className="text-emerald-400">{a.toType}</span>
                                 </p>
-                                <p className="text-slate-400 text-xs mt-0.5">
+                                <p className="text-muted-foreground text-xs mt-0.5">
                                     Total size: {formatBytes(a.totalSizeBytes)} · Requested {new Date(a.requestedAt).toLocaleDateString()}
                                 </p>
                             </div>
@@ -245,15 +245,15 @@ export default function BackupSettings() {
             )}
 
             {/* ── Schedule Card ── */}
-            <div className="bg-slate-900/60 border border-slate-700 rounded-2xl p-6">
+            <div className="bg-card border border-border shadow-sm rounded-2xl p-6">
                 <div className="flex items-center justify-between mb-5">
                     <div className="flex items-center gap-3">
-                        <div className="p-2 bg-indigo-500/20 rounded-xl text-indigo-400">
+                        <div className="p-2 bg-primary/20 rounded-xl text-primary">
                             <Clock size={18} />
                         </div>
                         <div>
                             <h3 className="font-bold text-white">Auto Backup Schedule</h3>
-                            <p className="text-slate-400 text-xs">Configure automatic backup frequency</p>
+                            <p className="text-muted-foreground text-xs">Configure automatic backup frequency</p>
                         </div>
                     </div>
                     <div className="flex items-center gap-2">
@@ -267,7 +267,7 @@ export default function BackupSettings() {
                                     {running ? <Loader2 size={12} className="animate-spin" /> : <Play size={12} />}
                                     Run Now
                                 </button>
-                                <button onClick={handleToggle} className="text-slate-400 hover:text-white transition-colors">
+                                <button onClick={handleToggle} className="text-muted-foreground hover:text-white transition-colors">
                                     {schedule.isActive
                                         ? <ToggleRight size={28} className="text-emerald-400" />
                                         : <ToggleLeft size={28} />}
@@ -276,7 +276,7 @@ export default function BackupSettings() {
                         )}
                         <button
                             onClick={() => setShowForm(!showForm)}
-                            className="flex items-center gap-1.5 px-3 py-1.5 bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-400 text-xs font-bold rounded-lg transition-all"
+                            className="flex items-center gap-1.5 px-3 py-1.5 bg-primary/20 hover:bg-primary/30 text-primary text-xs font-bold rounded-lg transition-all"
                         >
                             {schedule ? <RefreshCw size={12} /> : <Plus size={12} />}
                             {schedule ? 'Edit' : 'Create Schedule'}
@@ -294,7 +294,7 @@ export default function BackupSettings() {
                             { label: 'Keep Weekly', value: `${schedule.retainWeekly} files` },
                         ].map(item => (
                             <div key={item.label} className="bg-slate-800/50 rounded-xl p-3">
-                                <p className="text-slate-400 text-xs">{item.label}</p>
+                                <p className="text-muted-foreground text-xs">{item.label}</p>
                                 <p className="text-white font-bold text-sm mt-0.5">{item.value}</p>
                             </div>
                         ))}
@@ -306,15 +306,15 @@ export default function BackupSettings() {
                     <div className="space-y-4 mt-4">
                         {/* Frequency */}
                         <div>
-                            <label className="block text-xs font-semibold text-slate-400 mb-2">Frequency</label>
+                            <label className="block text-xs font-semibold text-muted-foreground mb-2">Frequency</label>
                             <div className="grid grid-cols-3 gap-2">
                                 {FREQ_OPTIONS.map(opt => (
                                     <button
                                         key={opt.value}
                                         onClick={() => handleFrequencyChange(opt.value)}
                                         className={`p-3 rounded-xl border text-sm font-semibold transition-all text-left ${form.frequency === opt.value
-                                            ? 'border-indigo-500 bg-indigo-500/10 text-indigo-400'
-                                            : 'border-slate-700 text-slate-400 hover:border-slate-600'}`}
+                                            ? 'border-primary bg-primary/10 text-primary'
+                                            : 'border-slate-700 text-muted-foreground hover:border-slate-600'}`}
                                     >
                                         <div className="font-bold text-sm">{opt.label}</div>
                                         <div className="text-xs opacity-70 mt-0.5">{opt.desc}</div>
@@ -326,23 +326,23 @@ export default function BackupSettings() {
                         {/* Custom cron time */}
                         <div className="grid grid-cols-2 gap-4">
                             <div>
-                                <label className="block text-xs font-semibold text-slate-400 mb-1.5">Cron Expression</label>
+                                <label className="block text-xs font-semibold text-muted-foreground mb-1.5">Cron Expression</label>
                                 <input
                                     value={form.cronTime}
                                     onChange={e => setForm(f => ({ ...f, cronTime: e.target.value }))}
-                                    className="w-full bg-slate-800 border border-slate-700 rounded-xl p-2.5 text-white text-sm focus:ring-2 focus:ring-indigo-500 font-mono"
+                                    className="w-full bg-slate-800 border border-slate-700 rounded-xl p-2.5 text-white text-sm focus:ring-2 focus:ring-primary/30 font-mono"
                                     placeholder="0 2 * * *"
                                 />
                             </div>
                             <div>
-                                <label className="block text-xs font-semibold text-slate-400 mb-1.5">
+                                <label className="block text-xs font-semibold text-muted-foreground mb-1.5">
                                     <HardDrive size={11} className="inline mr-1" />
                                     Storage Path (local or USB)
                                 </label>
                                 <input
                                     value={form.storagePath}
                                     onChange={e => setForm(f => ({ ...f, storagePath: e.target.value }))}
-                                    className="w-full bg-slate-800 border border-slate-700 rounded-xl p-2.5 text-white text-sm focus:ring-2 focus:ring-indigo-500 font-mono"
+                                    className="w-full bg-slate-800 border border-slate-700 rounded-xl p-2.5 text-white text-sm focus:ring-2 focus:ring-primary/30 font-mono"
                                     placeholder="./backups or E:\Backups"
                                 />
                             </div>
@@ -357,13 +357,13 @@ export default function BackupSettings() {
                                 { label: 'Keep Quarterly', key: 'retainQuarterly' },
                             ].map(item => (
                                 <div key={item.key}>
-                                    <label className="block text-xs font-semibold text-slate-400 mb-1.5">{item.label}</label>
+                                    <label className="block text-xs font-semibold text-muted-foreground mb-1.5">{item.label}</label>
                                     <input
                                         type="number"
                                         min={1}
                                         value={form[item.key as keyof typeof form] as number}
                                         onChange={e => setForm(f => ({ ...f, [item.key]: parseInt(e.target.value) }))}
-                                        className="w-full bg-slate-800 border border-slate-700 rounded-xl p-2.5 text-white text-sm focus:ring-2 focus:ring-indigo-500"
+                                        className="w-full bg-slate-800 border border-slate-700 rounded-xl p-2.5 text-white text-sm focus:ring-2 focus:ring-primary/30"
                                     />
                                 </div>
                             ))}
@@ -376,7 +376,7 @@ export default function BackupSettings() {
                                 id="masterOnly"
                                 checked={form.masterOnly}
                                 onChange={e => setForm(f => ({ ...f, masterOnly: e.target.checked }))}
-                                className="w-4 h-4 text-indigo-600 bg-slate-800 border-slate-600 rounded"
+                                className="w-4 h-4 accent-primary border-border rounded"
                             />
                             <label htmlFor="masterOnly" className="text-sm text-slate-300">Master data only (no transactions)</label>
                         </div>
@@ -384,7 +384,7 @@ export default function BackupSettings() {
                         <button
                             onClick={handleSave}
                             disabled={saving}
-                            className="w-full bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white font-bold py-2.5 rounded-xl transition-all flex items-center justify-center gap-2"
+                            className="w-full bg-primary hover:bg-primary/90 disabled:opacity-50 text-white font-bold py-2.5 rounded-xl transition-all flex items-center justify-center gap-2"
                         >
                             {saving ? <Loader2 size={16} className="animate-spin" /> : null}
                             {saving ? 'Saving...' : 'Save Schedule'}
@@ -394,18 +394,18 @@ export default function BackupSettings() {
             </div>
 
             {/* ── Backup History ── */}
-            <div className="bg-slate-900/60 border border-slate-700 rounded-2xl p-6">
+            <div className="bg-card border border-border shadow-sm rounded-2xl p-6">
                 <div className="flex items-center justify-between mb-4">
                     <h3 className="font-bold text-white flex items-center gap-2">
-                        <Download size={16} className="text-indigo-400" /> Backup History
+                        <Download size={16} className="text-primary" /> Backup History
                     </h3>
-                    <button onClick={fetchAll} className="text-slate-400 hover:text-white transition-colors">
+                    <button onClick={fetchAll} className="text-muted-foreground hover:text-white transition-colors">
                         <RefreshCw size={14} />
                     </button>
                 </div>
 
                 {logs.length === 0 ? (
-                    <p className="text-slate-500 text-sm text-center py-8">No backups yet. Create a schedule or run manually.</p>
+                    <p className="text-muted-foreground text-sm text-center py-8">No backups yet. Create a schedule or run manually.</p>
                 ) : (
                     <div className="space-y-2 max-h-80 overflow-y-auto pr-1">
                         {logs.map(log => (
@@ -416,7 +416,7 @@ export default function BackupSettings() {
                                         <p className="text-white text-xs font-semibold truncate">
                                             {log.fileName ?? `${log.backupType} Backup`}
                                         </p>
-                                        <p className="text-slate-500 text-xs">
+                                        <p className="text-muted-foreground text-xs">
                                             {new Date(log.createdAt).toLocaleString()} · {formatBytes(log.fileSizeBytes)} · {log.triggeredBy}
                                         </p>
                                     </div>

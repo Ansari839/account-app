@@ -4,9 +4,9 @@ import React, { useState, useEffect } from 'react';
 import MainLayout from '@/components/MainLayout';
 import { authenticatedFetch } from '@/lib/api-client';
 import DataTable, { Column } from '@/components/DataTable';
-import Combobox from '@/components/Combobox';
 import { useRouter } from 'next/navigation';
 import { format } from 'date-fns';
+import { Plus, Eye, Edit2, Trash2, ClipboardList, Coins } from 'lucide-react';
 
 export default function PurchaseOrdersPage() {
     const router = useRouter();
@@ -37,18 +37,34 @@ export default function PurchaseOrdersPage() {
         }
     };
 
+    const totalOrderAmount = orders.reduce((s, o) => s + Number(o.totalAmount || 0), 0);
+
     const columns: Column<any>[] = [
-        { header: 'PO #', accessor: 'poNo' },
-        { header: 'Date', accessor: (row) => format(new Date(row.date), 'dd/MM/yyyy') },
-        { header: 'Supplier', accessor: (row) => row.supplier?.name },
-        { header: 'Amount', accessor: (row) => Number(row.totalAmount).toLocaleString() },
+        {
+            header: 'PO #',
+            accessor: (row) => (
+                <button
+                    type="button"
+                    onClick={() => router.push(`/finance/purchase/orders/${row.id}`)}
+                    className="font-mono font-bold text-primary hover:underline cursor-pointer"
+                >
+                    {row.poNo}
+                </button>
+            )
+        },
+        { header: 'Date', accessor: (row) => <span className="font-mono text-xs text-muted-foreground">{format(new Date(row.date), 'dd/MM/yyyy')}</span> },
+        { header: 'Supplier', accessor: (row) => <span className="font-semibold text-foreground">{row.supplier?.name || '-'}</span> },
+        { header: 'Amount', accessor: (row) => <span className="font-mono font-bold tabular-nums text-foreground">Rs. {Number(row.totalAmount || 0).toLocaleString()}</span>, className: 'text-right' },
         {
             header: 'Status',
             accessor: (row) => (
-                <span className={`px-2 py-1 rounded text-xs font-bold ${row.status === 'CLOSED' ? 'bg-green-100 text-green-700' :
-                    row.status === 'OPEN' ? 'bg-blue-100 text-blue-700' :
-                        'bg-slate-100 text-slate-700'
-                    }`}>
+                <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider border ${
+                    row.status === 'CLOSED'
+                        ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/25'
+                        : row.status === 'OPEN'
+                            ? 'bg-primary/10 text-primary border-primary/25'
+                            : 'bg-muted text-muted-foreground border-border'
+                }`}>
                     {row.status}
                 </span>
             )
@@ -66,21 +82,21 @@ export default function PurchaseOrdersPage() {
                 return (
                     <div className="flex flex-col gap-1.5 w-24">
                         <div className="flex flex-col gap-0.5">
-                            <div className="flex justify-between text-[9px] uppercase font-bold text-slate-400">
+                            <div className="flex justify-between text-[9px] font-mono uppercase font-bold text-muted-foreground">
                                 <span>Rec</span>
                                 <span>{recPerc}%</span>
                             </div>
-                            <div className="h-1 w-full bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                            <div className="h-1.5 w-full bg-muted rounded-full overflow-hidden">
                                 <div className="h-full bg-emerald-500 transition-all" style={{ width: `${recPerc}%` }}></div>
                             </div>
                         </div>
                         <div className="flex flex-col gap-0.5">
-                            <div className="flex justify-between text-[9px] uppercase font-bold text-slate-400">
+                            <div className="flex justify-between text-[9px] font-mono uppercase font-bold text-muted-foreground">
                                 <span>Inv</span>
                                 <span>{invPerc}%</span>
                             </div>
-                            <div className="h-1 w-full bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
-                                <div className="h-full bg-indigo-500 transition-all" style={{ width: `${invPerc}%` }}></div>
+                            <div className="h-1.5 w-full bg-muted rounded-full overflow-hidden">
+                                <div className="h-full bg-primary transition-all" style={{ width: `${invPerc}%` }}></div>
                             </div>
                         </div>
                     </div>
@@ -89,16 +105,17 @@ export default function PurchaseOrdersPage() {
         },
         {
             header: 'Actions',
+            className: 'text-right',
             accessor: (row) => (
-                <div className="flex gap-2">
-                    <button onClick={() => router.push(`/finance/purchase/orders/${row.id}`)} className="text-indigo-600 hover:text-indigo-800 p-1" title="View Detail">
-                        👁
+                <div className="flex justify-end gap-1">
+                    <button type="button" onClick={() => router.push(`/finance/purchase/orders/${row.id}`)} className="p-2 text-muted-foreground hover:text-primary hover:bg-primary/10 rounded-lg transition-colors cursor-pointer" title="View Detail">
+                        <Eye className="size-4" />
                     </button>
-                    <button onClick={() => router.push(`/finance/purchase/orders/${row.id}/edit`)} className="text-amber-600 hover:text-amber-800 p-1" title="Edit">
-                        ✎
+                    <button type="button" onClick={() => router.push(`/finance/purchase/orders/${row.id}/edit`)} className="p-2 text-muted-foreground hover:text-amber-500 hover:bg-amber-500/10 rounded-lg transition-colors cursor-pointer" title="Edit">
+                        <Edit2 className="size-4" />
                     </button>
-                    <button onClick={() => handleDelete(row.id)} className="text-rose-600 hover:text-rose-800 p-1" title="Delete">
-                        ✕
+                    <button type="button" onClick={() => handleDelete(row.id)} className="p-2 text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-lg transition-colors cursor-pointer" title="Delete">
+                        <Trash2 className="size-4" />
                     </button>
                 </div>
             )
@@ -107,28 +124,77 @@ export default function PurchaseOrdersPage() {
 
     return (
         <MainLayout>
-            <div className="flex justify-between items-center mb-6">
-                <div>
-                    <h1 className="text-2xl font-bold">Purchase Orders</h1>
-                    <p className="text-slate-500">Create and manage orders to suppliers.</p>
+            <div className="space-y-6 sm:space-y-7">
+                <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                    <div className="space-y-1 min-w-0">
+                        <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.12em] text-primary">
+                            Procurement Orders
+                        </span>
+                        <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground">
+                            Purchase Orders
+                        </h1>
+                        <p className="text-xs sm:text-sm text-muted-foreground">Create and manage orders to suppliers.</p>
+                    </div>
+                    <button
+                        type="button"
+                        onClick={() => router.push('/finance/purchase/orders/new')}
+                        className="w-full sm:w-auto h-10 px-4 bg-primary text-primary-foreground hover:bg-primary/90 rounded-xl font-semibold text-sm shadow-sm flex items-center justify-center gap-2 transition-all active:scale-[0.98] cursor-pointer shrink-0"
+                    >
+                        <Plus className="size-4" strokeWidth={2.5} />
+                        <span>New Order</span>
+                    </button>
                 </div>
-                <button
-                    onClick={() => router.push('/finance/purchase/orders/new')}
-                    className="bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700 font-bold"
-                >
-                    + New Order
-                </button>
-            </div>
 
-            <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+                <div className="grid grid-cols-1 gap-3 min-[480px]:grid-cols-2 sm:gap-4">
+                    <div className="group p-4 sm:p-5 rounded-xl border border-primary/20 bg-gradient-to-br from-card via-primary/[0.04] to-primary/[0.11] flex items-center justify-between shadow-sm">
+                        <div>
+                            <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-muted-foreground">Total Purchase Orders</p>
+                            <p className="text-2xl font-extrabold font-mono tabular-nums text-foreground mt-0.5">{orders.length}</p>
+                        </div>
+                        <div className="size-10 rounded-xl bg-primary/10 text-primary border border-primary/20 flex items-center justify-center transition-transform duration-300 group-hover:scale-110 group-hover:rotate-6">
+                            <ClipboardList className="size-5" />
+                        </div>
+                    </div>
+                    <div className="group p-4 sm:p-5 rounded-xl border border-primary/20 bg-gradient-to-br from-card via-primary/[0.04] to-primary/[0.11] flex items-center justify-between shadow-sm">
+                        <div className="min-w-0">
+                            <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-muted-foreground">Total Order Value</p>
+                            <p className="text-2xl font-extrabold font-mono tabular-nums text-foreground mt-0.5 truncate">Rs. {totalOrderAmount.toLocaleString()}</p>
+                        </div>
+                        <div className="size-10 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 flex items-center justify-center shrink-0 transition-transform duration-300 group-hover:scale-110 group-hover:rotate-6">
+                            <Coins className="size-5" />
+                        </div>
+                    </div>
+                </div>
+
                 <DataTable
                     data={orders}
                     columns={columns}
                     isLoading={loading}
+                    searchPlaceholder="Search PO #, supplier, status..."
+                    renderMobileCard={(row) => (
+                        <div className="p-4 rounded-xl border border-border bg-card space-y-2.5 shadow-sm">
+                            <div className="flex items-start justify-between gap-2">
+                                <div className="min-w-0">
+                                    <div className="font-mono font-bold text-sm text-primary">{row.poNo}</div>
+                                    <div className="text-xs text-muted-foreground truncate">{row.supplier?.name || '-'}</div>
+                                </div>
+                                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-primary/10 text-primary border border-primary/25 shrink-0">{row.status}</span>
+                            </div>
+                            <div className="flex items-center justify-between pt-2 border-t border-border/60">
+                                <div>
+                                    <div className="text-[11px] font-mono text-muted-foreground">{format(new Date(row.date), 'dd/MM/yyyy')}</div>
+                                    <div className="text-sm font-mono font-extrabold text-foreground">Rs. {Number(row.totalAmount || 0).toLocaleString()}</div>
+                                </div>
+                                <div className="flex gap-1">
+                                    <button type="button" onClick={() => router.push(`/finance/purchase/orders/${row.id}`)} className="p-2 text-muted-foreground hover:text-primary rounded-lg"><Eye className="size-4" /></button>
+                                    <button type="button" onClick={() => router.push(`/finance/purchase/orders/${row.id}/edit`)} className="p-2 text-muted-foreground hover:text-amber-500 rounded-lg"><Edit2 className="size-4" /></button>
+                                    <button type="button" onClick={() => handleDelete(row.id)} className="p-2 text-muted-foreground hover:text-destructive rounded-lg"><Trash2 className="size-4" /></button>
+                                </div>
+                            </div>
+                        </div>
+                    )}
                 />
             </div>
-
-            {/* The modal has been removed and replaced by a dedicated 'New Purchase Order' page */}
         </MainLayout>
     );
 }

@@ -96,8 +96,8 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
         return (
             <MainLayout>
                 <div className="flex flex-col items-center justify-center min-h-[60vh] gap-4">
-                    <Loader2 className="w-10 h-10 text-indigo-500 animate-spin" />
-                    <p className="text-sm font-semibold text-slate-500 tracking-wide">Loading product details...</p>
+                    <Loader2 className="w-10 h-10 text-primary animate-spin" />
+                    <p className="text-sm font-semibold text-muted-foreground tracking-wide">Loading product details...</p>
                 </div>
             </MainLayout>
         );
@@ -107,16 +107,16 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
         return (
             <MainLayout>
                 <div className="flex flex-col items-center justify-center min-h-[60vh] gap-4 text-center">
-                    <div className="p-4 rounded-full bg-rose-500/10 text-rose-500">
+                    <div className="p-4 rounded-full bg-destructive/10 text-destructive">
                         <ShieldAlert size={48} />
                     </div>
-                    <h2 className="text-2xl font-black text-slate-800 dark:text-white">Product Not Found</h2>
-                    <p className="text-sm text-slate-500 max-w-md">
+                    <h2 className="text-2xl font-extrabold text-foreground">Product Not Found</h2>
+                    <p className="text-sm text-muted-foreground max-w-md">
                         The requested product ID does not exist or has been removed.
                     </p>
                     <button 
                         onClick={() => router.push('/inventory/products')} 
-                        className="mt-2 px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm transition-all"
+                        className="mt-2 px-6 py-2.5 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground font-semibold text-sm transition-all cursor-pointer"
                     >
                         Back to Products
                     </button>
@@ -142,45 +142,45 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
 
     return (
         <MainLayout>
-            <div className="w-full max-w-[98%] 2xl:max-w-[1700px] mx-auto px-2 sm:px-4 space-y-6 pb-20 animate-in fade-in duration-300">
+            <div className="w-full max-w-[1600px] mx-auto px-3 sm:px-5 lg:px-8 space-y-6 pb-20 animate-in fade-in duration-300">
                 
                 {/* Top Action Bar */}
-                <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm relative overflow-hidden">
+                <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-gradient-to-br from-card via-primary/[0.03] to-primary/[0.09] p-5 sm:p-6 rounded-2xl border border-primary/20 shadow-sm relative overflow-hidden">
                     <div className="flex items-center gap-4">
                         <button 
                             onClick={() => router.push('/inventory/products')}
-                            className="p-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition-colors shadow-sm"
+                            className="p-2.5 rounded-xl bg-muted hover:bg-muted/80 text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
                             title="Back to Products"
                         >
                             <ArrowLeft size={18} />
                         </button>
                         <div>
                             <div className="flex items-center gap-2 flex-wrap">
-                                <span className="font-mono text-xs font-bold text-indigo-500 bg-indigo-500/10 px-2.5 py-0.5 rounded-lg border border-indigo-500/20">
+                                <span className="font-mono text-xs font-bold text-primary bg-primary/10 px-2.5 py-0.5 rounded-lg border border-primary/20">
                                     {product.code || 'NO-CODE'}
                                 </span>
                                 {product.isService ? (
-                                    <span className="text-xs font-bold text-purple-400 bg-purple-500/10 px-2.5 py-0.5 rounded-lg border border-purple-500/20">
+                                    <span className="text-xs font-bold text-primary bg-primary/10 px-2.5 py-0.5 rounded-lg border border-primary/20">
                                         SERVICE / JOB WORK
                                     </span>
                                 ) : (
-                                    <span className="text-xs font-bold text-emerald-400 bg-emerald-500/10 px-2.5 py-0.5 rounded-lg border border-emerald-500/20">
+                                    <span className="text-xs font-bold text-status-posted bg-status-posted/10 px-2.5 py-0.5 rounded-lg border border-status-posted/25">
                                         PHYSICAL PRODUCT
                                     </span>
                                 )}
                                 {product.stage && (
-                                    <span className="text-xs font-bold text-sky-400 bg-sky-500/10 px-2.5 py-0.5 rounded-lg border border-sky-500/20">
+                                    <span className="text-xs font-bold text-sky-500 bg-sky-500/10 px-2.5 py-0.5 rounded-lg border border-sky-500/20">
                                         STAGE: {product.stage}
                                     </span>
                                 )}
                                 {product.hsCode && (
-                                    <span className="text-xs font-bold text-amber-400 bg-amber-500/10 px-2.5 py-0.5 rounded-lg border border-amber-500/20">
+                                    <span className="text-xs font-bold text-amber-500 bg-amber-500/10 px-2.5 py-0.5 rounded-lg border border-amber-500/20">
                                         HS: {product.hsCode}
                                     </span>
                                 )}
                             </div>
-                            <h1 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white mt-1.5 flex items-center gap-3 tracking-tight">
-                                <Package className="w-7 h-7 text-indigo-500" />
+                            <h1 className="text-2xl sm:text-3xl font-extrabold text-foreground mt-1.5 flex items-center gap-3 tracking-tight">
+                                <Package className="w-7 h-7 text-primary" />
                                 {product.name}
                             </h1>
                         </div>
@@ -189,13 +189,13 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
                     <div className="flex items-center gap-3 w-full md:w-auto">
                         <button
                             onClick={() => router.push(`/inventory/products/${id}/edit`)}
-                            className="flex-1 md:flex-none px-5 py-2.5 rounded-2xl bg-gradient-to-r from-indigo-500 to-indigo-600 hover:from-indigo-600 hover:to-indigo-700 text-white font-bold text-sm transition-all shadow-md shadow-indigo-500/20 flex items-center justify-center gap-2"
+                            className="flex-1 md:flex-none px-5 py-2.5 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground font-semibold text-sm transition-all shadow-sm flex items-center justify-center gap-2 cursor-pointer"
                         >
                             <Pencil size={15} /> Edit Product
                         </button>
                         <button
                             onClick={handleDelete}
-                            className="p-2.5 rounded-2xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-500 border border-rose-500/20 transition-colors shadow-sm"
+                            className="p-2.5 rounded-xl bg-destructive/10 hover:bg-destructive/20 text-destructive border border-destructive/25 transition-colors cursor-pointer"
                             title="Delete Product"
                         >
                             <Trash2 size={18} />
@@ -204,95 +204,95 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
                 </div>
 
                 {/* KPI Cards Grid */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div className="grid grid-cols-1 min-[480px]:grid-cols-2 xl:grid-cols-4 gap-4">
                     {/* Stock Balance Card */}
-                    <div className="bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm relative overflow-hidden">
+                    <div className="group bg-gradient-to-br from-card via-primary/[0.04] to-primary/[0.10] p-5 sm:p-6 rounded-xl border border-primary/20 shadow-sm relative overflow-hidden">
                         <div className="flex items-center justify-between mb-2">
-                            <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Current Stock</span>
-                            <div className="p-2 rounded-xl bg-emerald-500/10 text-emerald-500">
+                            <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Current Stock</span>
+                            <div className="size-10 rounded-xl bg-status-posted/10 text-status-posted flex items-center justify-center transition-transform duration-300 group-hover:scale-110 group-hover:rotate-3">
                                 <Boxes size={18} />
                             </div>
                         </div>
-                        <div className="text-3xl font-black text-slate-900 dark:text-white">
+                        <div className="text-2xl sm:text-3xl font-extrabold font-mono tabular-nums text-foreground">
                             {currentStockBalance.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 3 })}
-                            <span className="text-sm font-semibold text-slate-400 ml-2">
+                            <span className="text-sm font-semibold text-muted-foreground ml-2">
                                 {product.baseUnit?.code || product.Unit?.code || 'Units'}
                             </span>
                         </div>
-                        <p className="text-xs text-slate-500 mt-2 font-medium">
+                        <p className="text-xs text-muted-foreground mt-2 font-medium">
                             {product.isService ? 'Service / Non-inventoried item' : 'Total available across warehouses'}
                         </p>
                     </div>
 
                     {/* Unit & Measure */}
-                    <div className="bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm relative overflow-hidden">
+                    <div className="group bg-gradient-to-br from-card via-primary/[0.04] to-primary/[0.10] p-5 sm:p-6 rounded-xl border border-primary/20 shadow-sm relative overflow-hidden">
                         <div className="flex items-center justify-between mb-2">
-                            <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Base Unit</span>
-                            <div className="p-2 rounded-xl bg-indigo-500/10 text-indigo-500">
+                            <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Base Unit</span>
+                            <div className="size-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center transition-transform duration-300 group-hover:scale-110 group-hover:rotate-3">
                                 <Scale size={18} />
                             </div>
                         </div>
-                        <div className="text-2xl font-black text-slate-900 dark:text-white">
+                        <div className="text-2xl font-extrabold text-foreground">
                             {product.baseUnit?.name || product.Unit?.name || 'Standard'}
                         </div>
-                        <p className="text-xs font-mono font-bold text-indigo-400 mt-2">
+                        <p className="text-xs font-mono font-bold text-primary mt-2">
                             Symbol: {product.baseUnit?.code || product.Unit?.code || 'N/A'}
                         </p>
                     </div>
 
                     {/* Category & Classification */}
-                    <div className="bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm relative overflow-hidden">
+                    <div className="group bg-gradient-to-br from-card via-primary/[0.04] to-primary/[0.10] p-5 sm:p-6 rounded-xl border border-primary/20 shadow-sm relative overflow-hidden">
                         <div className="flex items-center justify-between mb-2">
-                            <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Category</span>
-                            <div className="p-2 rounded-xl bg-sky-500/10 text-sky-500">
+                            <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Category</span>
+                            <div className="size-10 rounded-xl bg-sky-500/10 text-sky-500 flex items-center justify-center transition-transform duration-300 group-hover:scale-110 group-hover:rotate-3">
                                 <Tag size={18} />
                             </div>
                         </div>
-                        <div className="text-2xl font-black text-slate-900 dark:text-white truncate">
+                        <div className="text-2xl font-extrabold text-foreground truncate">
                             {product.category?.name || product.Category?.name || 'Uncategorized'}
                         </div>
-                        <p className="text-xs text-slate-500 mt-2 font-medium">
+                        <p className="text-xs text-muted-foreground mt-2 font-medium">
                             Stage: {product.stage || 'General'}
                         </p>
                     </div>
 
                     {/* HS Code */}
-                    <div className="bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm relative overflow-hidden">
+                    <div className="group bg-gradient-to-br from-card via-primary/[0.04] to-primary/[0.10] p-5 sm:p-6 rounded-xl border border-primary/20 shadow-sm relative overflow-hidden">
                         <div className="flex items-center justify-between mb-2">
-                            <span className="text-xs font-bold uppercase tracking-wider text-slate-400">HS / Tariff Code</span>
-                            <div className="p-2 rounded-xl bg-amber-500/10 text-amber-500">
+                            <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">HS / Tariff Code</span>
+                            <div className="size-10 rounded-xl bg-amber-500/10 text-amber-500 flex items-center justify-center transition-transform duration-300 group-hover:scale-110 group-hover:rotate-3">
                                 <Hash size={18} />
                             </div>
                         </div>
-                        <div className="text-2xl font-mono font-black text-slate-900 dark:text-white">
+                        <div className="text-2xl font-mono font-extrabold text-foreground">
                             {product.hsCode || 'Not Set'}
                         </div>
-                        <p className="text-xs text-slate-500 mt-2 font-medium">
+                        <p className="text-xs text-muted-foreground mt-2 font-medium">
                             {product.hsCode ? 'FBR Tariff Classified' : 'No HS Code assigned'}
                         </p>
                     </div>
                 </div>
 
                 {/* Navigation Tabs */}
-                <div className="flex gap-2 border-b border-slate-200 dark:border-slate-800 pb-2">
+                <div className="flex flex-wrap gap-2 border-b border-border pb-2">
                     <button
                         onClick={() => setActiveTab('overview')}
                         className={cn(
-                            "px-5 py-2.5 rounded-2xl font-bold text-sm transition-all flex items-center gap-2",
+                            "px-4 py-2 rounded-xl font-semibold text-sm transition-all flex items-center gap-2 cursor-pointer",
                             activeTab === 'overview' 
-                                ? "bg-indigo-600 text-white shadow-md shadow-indigo-600/20" 
-                                : "text-slate-500 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800"
+                                ? "bg-primary text-primary-foreground shadow-sm" 
+                                : "text-muted-foreground hover:text-foreground hover:bg-muted"
                         )}
                     >
-                        <FileText size={16} /> Overview & Accounting
+                        <FileText size={16} /> Overview &amp; Accounting
                     </button>
                     <button
                         onClick={() => setActiveTab('ledger')}
                         className={cn(
-                            "px-5 py-2.5 rounded-2xl font-bold text-sm transition-all flex items-center gap-2",
+                            "px-4 py-2 rounded-xl font-semibold text-sm transition-all flex items-center gap-2 cursor-pointer",
                             activeTab === 'ledger' 
-                                ? "bg-indigo-600 text-white shadow-md shadow-indigo-600/20" 
-                                : "text-slate-500 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800"
+                                ? "bg-primary text-primary-foreground shadow-sm" 
+                                : "text-muted-foreground hover:text-foreground hover:bg-muted"
                         )}
                     >
                         <TrendingUp size={16} /> Stock Movements ({ledgerEntries.length})
@@ -301,10 +301,10 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
                         <button
                             onClick={() => setActiveTab('variants')}
                             className={cn(
-                                "px-5 py-2.5 rounded-2xl font-bold text-sm transition-all flex items-center gap-2",
+                                "px-4 py-2 rounded-xl font-semibold text-sm transition-all flex items-center gap-2 cursor-pointer",
                                 activeTab === 'variants' 
-                                    ? "bg-indigo-600 text-white shadow-md shadow-indigo-600/20" 
-                                    : "text-slate-500 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800"
+                                    ? "bg-primary text-primary-foreground shadow-sm" 
+                                    : "text-muted-foreground hover:text-foreground hover:bg-muted"
                             )}
                         >
                             <Layers size={16} /> Variants ({product.variants.length})

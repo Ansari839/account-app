@@ -5,7 +5,7 @@ import MainLayout from '@/components/MainLayout';
 import { authenticatedFetch } from '@/lib/api-client';
 import DataTable, { Column } from '@/components/DataTable';
 import { useRouter } from 'next/navigation';
-import { Pencil, Trash2 } from 'lucide-react';
+import { Pencil, Trash2, Plus } from 'lucide-react';
 
 export default function CategoriesPage() {
     const router = useRouter();
@@ -37,29 +37,29 @@ export default function CategoriesPage() {
     };
 
     const columns: Column<any>[] = [
-        { header: 'Name', accessor: 'name' },
-        { header: 'Parent Category', accessor: (row: any) => row.parent?.name || '-' },
+        { header: 'Name', accessor: (row: any) => <span className="font-semibold text-foreground">{row.name}</span> },
+        { header: 'Parent Category', accessor: (row: any) => <span className="text-muted-foreground">{row.parent?.name || '-'}</span> },
         { 
             header: 'Type', 
             accessor: (row: any) => row.isService 
-                ? <span className="px-2 py-1 text-xs font-bold bg-emerald-100 text-emerald-700 rounded-md">Service</span> 
-                : <span className="px-2 py-1 text-xs font-bold bg-slate-100 text-slate-700 rounded-md">Physical</span> 
+                ? <span className="px-2.5 py-0.5 text-[11px] font-semibold bg-status-posted/10 text-status-posted border border-status-posted/25 rounded-full">Service</span> 
+                : <span className="px-2.5 py-0.5 text-[11px] font-semibold bg-muted text-muted-foreground border border-border rounded-full">Physical</span> 
         },
-        { header: 'Products', accessor: (row: any) => row._count?.products || 0 },
+        { header: 'Products', accessor: (row: any) => <span className="font-mono tabular-nums font-bold text-foreground">{row._count?.products || 0}</span> },
         {
             header: 'Actions',
             accessor: (row: any) => (
                 <div className="flex gap-1.5 items-center">
                     <button 
                         onClick={() => router.push(`/inventory/categories/${row.id}/edit`)} 
-                        className="p-2 text-slate-400 hover:text-amber-400 hover:bg-amber-500/10 dark:hover:bg-amber-500/15 rounded-xl transition-all border border-transparent hover:border-amber-500/20 shadow-sm"
+                        className="p-1.5 text-muted-foreground hover:text-amber-500 hover:bg-amber-500/10 rounded-lg transition-colors cursor-pointer"
                         title="Edit Category"
                     >
                         <Pencil size={16} />
                     </button>
                     <button 
                         onClick={() => handleDelete(row.id)} 
-                        className="p-2 text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 dark:hover:bg-rose-500/15 rounded-xl transition-all border border-transparent hover:border-rose-500/20 shadow-sm"
+                        className="p-1.5 text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-lg transition-colors cursor-pointer"
                         title="Delete Category"
                     >
                         <Trash2 size={16} />
@@ -71,25 +71,44 @@ export default function CategoriesPage() {
 
     return (
         <MainLayout>
-            <div className="flex justify-between items-center mb-6">
-                <div>
-                    <h1 className="text-2xl font-black text-slate-800 dark:text-white uppercase tracking-tight">Categories</h1>
-                    <p className="text-slate-500">Organize your products effectively.</p>
+            <div className="w-full max-w-[1600px] mx-auto space-y-6">
+                <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                    <div>
+                        <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-primary">Catalog Taxonomy</span>
+                        <h1 className="text-2xl sm:text-3xl font-extrabold text-foreground tracking-tight">Categories</h1>
+                        <p className="text-xs sm:text-sm text-muted-foreground mt-0.5">Organize your products effectively.</p>
+                    </div>
+
+                    <button
+                        onClick={() => router.push('/inventory/categories/new')}
+                        className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-primary text-primary-foreground px-5 py-2.5 rounded-xl font-semibold text-sm shadow-sm hover:bg-primary/90 transition-colors cursor-pointer"
+                    >
+                        <Plus size={16} /> New Category
+                    </button>
                 </div>
 
-                <button
-                    onClick={() => router.push('/inventory/categories/new')}
-                    className="bg-pink-600 text-white px-6 py-2 rounded-xl font-bold shadow-lg shadow-pink-200 dark:shadow-pink-900/20 hover:bg-pink-700 transition-colors"
-                >
-                    + New Category
-                </button>
-            </div>
-
-            <div className="bg-white dark:bg-slate-900 rounded-[2rem] border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
                 <DataTable
                     data={categories}
                     columns={columns}
                     isLoading={loading}
+                    renderMobileCard={(row: any) => (
+                        <div className="p-4 rounded-xl border border-border bg-card space-y-2">
+                            <div className="flex items-center justify-between gap-2">
+                                <span className="font-semibold text-foreground text-sm">{row.name}</span>
+                                <span className="px-2 py-0.5 text-[10px] font-semibold rounded-full bg-muted text-muted-foreground border border-border">
+                                    {row.isService ? 'Service' : 'Physical'}
+                                </span>
+                            </div>
+                            <div className="flex items-center justify-between text-xs text-muted-foreground">
+                                <span>Parent: {row.parent?.name || '-'}</span>
+                                <span className="font-mono font-bold">{row._count?.products || 0} products</span>
+                            </div>
+                            <div className="flex justify-end gap-2 pt-1 border-t border-border/60">
+                                <button onClick={() => router.push(`/inventory/categories/${row.id}/edit`)} className="p-1.5 text-muted-foreground hover:text-amber-500 rounded-lg"><Pencil size={15} /></button>
+                                <button onClick={() => handleDelete(row.id)} className="p-1.5 text-muted-foreground hover:text-destructive rounded-lg"><Trash2 size={15} /></button>
+                            </div>
+                        </div>
+                    )}
                 />
             </div>
         </MainLayout>

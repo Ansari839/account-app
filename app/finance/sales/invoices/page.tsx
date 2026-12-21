@@ -4,9 +4,9 @@ import React, { useState, useEffect } from "react";
 import MainLayout from "@/components/MainLayout";
 import { authenticatedFetch } from "@/lib/api-client";
 import DataTable, { Column } from "@/components/DataTable";
-import Combobox from "@/components/Combobox";
 import { useRouter } from "next/navigation";
 import { format } from "date-fns";
+import { Eye, Pencil, Trash2, Plus, Receipt, Globe, DollarSign } from "lucide-react";
 
 export default function SalesInvoicesPage() {
     const router = useRouter();
@@ -47,86 +47,131 @@ export default function SalesInvoicesPage() {
     };
 
     const columns: Column<any>[] = [
-        { header: "Inv #", accessor: "invoiceNo" },
+        { header: "Inv #", accessor: (row) => <span className="font-mono font-bold text-primary">{row.invoiceNo}</span> },
         {
             header: "Date",
-            accessor: (row) => format(new Date(row.date), "dd/MM/yyyy"),
+            accessor: (row) => <span className="font-mono text-muted-foreground">{format(new Date(row.date), "dd/MM/yyyy")}</span>,
         },
-        { header: "Customer", accessor: (row) => row.customer?.name },
+        { header: "Customer", accessor: (row) => <span className="font-semibold text-foreground">{row.customer?.name}</span> },
         {
             header: "Amount",
-            accessor: (row) => Number(row.totalAmount || 0).toFixed(2),
+            accessor: (row) => <span className="font-mono tabular-nums font-bold text-foreground">{Number(row.totalAmount || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>,
         },
         {
             header: "Ref",
-            accessor: (row) =>
-                row.order
-                    ? `SO: ${row.order.orderNo}`
-                    : row.do
-                        ? `DN: ${row.do.doNo}`
-                        : "-",
+            accessor: (row) => (
+                <span className="font-mono text-xs text-muted-foreground">
+                    {row.order ? `SO: ${row.order.orderNo}` : row.do ? `DN: ${row.do.doNo}` : "-"}
+                </span>
+            ),
         },
         {
             header: "Actions",
             accessor: (row) => (
-                <div className="flex gap-2">
+                <div className="flex gap-1.5">
                     <button
                         onClick={() => router.push(`/finance/sales/invoices/${row.id}`)}
-                        className="p-1.5 text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors border border-transparent hover:border-indigo-100"
+                        className="p-1.5 text-muted-foreground hover:text-primary hover:bg-primary/10 rounded-lg transition-colors cursor-pointer"
                         title="View/Print"
                     >
-                        👁
+                        <Eye size={16} />
                     </button>
                     <button
                         onClick={() => router.push(`/finance/sales/invoices/${row.id}/edit`)}
-                        className="p-1.5 text-slate-400 hover:text-amber-600 hover:bg-amber-50 rounded-lg transition-colors border border-transparent hover:border-amber-100"
+                        className="p-1.5 text-muted-foreground hover:text-amber-500 hover:bg-amber-500/10 rounded-lg transition-colors cursor-pointer"
                         title="Edit"
                     >
-                        📝
+                        <Pencil size={16} />
                     </button>
                     <button
                         onClick={() => handleDelete(row.id)}
-                        className="p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors border border-transparent hover:border-red-100"
+                        className="p-1.5 text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-lg transition-colors cursor-pointer"
                         title="Delete"
                     >
-                        🗑
+                        <Trash2 size={16} />
                     </button>
                 </div>
             )
         }
     ];
 
+    const totalRevenue = invoices.reduce((s, inv) => s + Number(inv.totalAmount || 0), 0);
+
     return (
         <MainLayout>
-            {/* HEADER */}
-            <div className="flex justify-between items-center mb-6">
-                <div>
-                    <h2 className="text-2xl font-black text-slate-800 dark:text-white uppercase tracking-tight">
-                        Sales Invoices
-                    </h2>
-                    <p className="text-slate-500">
-                        Manage billings and receivables from customers.
-                    </p>
+            <div className="w-full max-w-[1600px] mx-auto space-y-6">
+                {/* HEADER */}
+                <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                    <div>
+                        <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-primary">Customer Billing</span>
+                        <h1 className="text-2xl sm:text-3xl font-extrabold text-foreground tracking-tight">Sales Invoices</h1>
+                        <p className="text-xs sm:text-sm text-muted-foreground mt-0.5">
+                            Manage billings and receivables from customers.
+                        </p>
+                    </div>
+                    <div className="flex flex-col sm:flex-row gap-2.5 w-full sm:w-auto">
+                        <button
+                            onClick={() => router.push('/finance/sales/invoices/export')}
+                            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-primary/10 hover:bg-primary/15 text-primary border border-primary/25 px-5 py-2.5 rounded-xl font-semibold text-sm transition-all cursor-pointer"
+                        >
+                            <Globe size={16} /> Add Export Invoice
+                        </button>
+                        <button
+                            onClick={() => router.push('/finance/sales/invoices/new')}
+                            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-primary hover:bg-primary/90 text-primary-foreground px-5 py-2.5 rounded-xl font-semibold text-sm shadow-sm transition-all cursor-pointer"
+                        >
+                            <Plus size={16} /> Add Invoice
+                        </button>
+                    </div>
                 </div>
-                <div className="flex gap-3">
-                    <button
-                        onClick={() => router.push('/finance/sales/invoices/export/new')}
-                        className="bg-cyan-600 text-white px-6 py-2 rounded-xl font-bold shadow-lg shadow-cyan-500/20 hover:bg-cyan-700 transition-all flex items-center gap-2"
-                    >
-                        <span className="text-xl">+</span> Add Export Invoice
-                    </button>
-                    <button
-                        onClick={() => router.push('/finance/sales/invoices/new')}
-                        className="bg-indigo-600 text-white px-6 py-2 rounded-xl font-bold shadow-lg shadow-indigo-500/20 hover:bg-indigo-700 transition-all flex items-center gap-2"
-                    >
-                        <span className="text-xl">+</span> Add Invoice
-                    </button>
+
+                <div className="grid grid-cols-1 min-[480px]:grid-cols-2 gap-4">
+                    <div className="group bg-gradient-to-br from-card via-primary/[0.04] to-primary/[0.10] border border-primary/20 rounded-xl p-4 sm:p-5 flex items-center justify-between">
+                        <div>
+                            <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Total Sales Invoices</p>
+                            <p className="text-2xl font-extrabold font-mono tabular-nums text-foreground mt-1">{invoices.length}</p>
+                        </div>
+                        <div className="size-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center transition-transform duration-300 group-hover:scale-110 group-hover:rotate-3">
+                            <Receipt size={20} />
+                        </div>
+                    </div>
+                    <div className="group bg-gradient-to-br from-card via-primary/[0.04] to-primary/[0.10] border border-primary/20 rounded-xl p-4 sm:p-5 flex items-center justify-between">
+                        <div>
+                            <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Total Billed Value</p>
+                            <p className="text-2xl font-extrabold font-mono tabular-nums text-status-posted mt-1">
+                                {totalRevenue.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                            </p>
+                        </div>
+                        <div className="size-10 rounded-xl bg-status-posted/10 text-status-posted flex items-center justify-center transition-transform duration-300 group-hover:scale-110 group-hover:rotate-3">
+                            <DollarSign size={20} />
+                        </div>
+                    </div>
                 </div>
+
+                <DataTable
+                    data={invoices}
+                    columns={columns}
+                    isLoading={loading}
+                    renderMobileCard={(row) => (
+                        <div className="p-4 rounded-xl border border-border bg-card space-y-2.5">
+                            <div className="flex items-center justify-between gap-2">
+                                <span className="font-mono font-bold text-primary text-sm">{row.invoiceNo}</span>
+                                <span className="font-mono text-xs text-muted-foreground">{format(new Date(row.date), "dd/MM/yyyy")}</span>
+                            </div>
+                            <p className="font-semibold text-foreground text-sm truncate">{row.customer?.name}</p>
+                            <div className="flex items-center justify-between text-xs font-mono">
+                                <span className="text-muted-foreground">{row.order ? `SO: ${row.order.orderNo}` : row.do ? `DN: ${row.do.doNo}` : "-"}</span>
+                                <span className="font-bold text-foreground">{Number(row.totalAmount || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
+                            </div>
+                            <div className="flex justify-end gap-2 pt-1 border-t border-border/60">
+                                <button onClick={() => router.push(`/finance/sales/invoices/${row.id}`)} className="p-1.5 text-muted-foreground hover:text-primary rounded-lg"><Eye size={15} /></button>
+                                <button onClick={() => router.push(`/finance/sales/invoices/${row.id}/edit`)} className="p-1.5 text-muted-foreground hover:text-amber-500 rounded-lg"><Pencil size={15} /></button>
+                                <button onClick={() => handleDelete(row.id)} className="p-1.5 text-muted-foreground hover:text-destructive rounded-lg"><Trash2 size={15} /></button>
+                            </div>
+                        </div>
+                    )}
+                />
             </div>
-
-            <DataTable data={invoices} columns={columns} isLoading={loading} />
-
-            {/* Modals removed, use dedicated page /new */}
         </MainLayout>
     );
 }

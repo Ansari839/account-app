@@ -436,18 +436,18 @@ export default function ProductionDashboard() {
     if (permissionsLoaded && !isManufacturing) {
         return (
             <MainLayout>
-                <div className="max-w-xl mx-auto my-24 p-8 text-center space-y-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-xl">
-                    <div className="w-16 h-16 bg-amber-500/10 text-amber-500 rounded-2xl flex items-center justify-center mx-auto">
+                <div className="max-w-xl mx-auto my-24 p-8 text-center space-y-4 bg-card border border-border rounded-2xl shadow-sm">
+                    <div className="w-16 h-16 bg-amber-500/10 text-amber-500 rounded-2xl flex items-center justify-center mx-auto border border-amber-500/20">
                         <Factory size={32} />
                     </div>
-                    <h2 className="text-2xl font-black text-slate-900 dark:text-white">Manufacturing Module Disabled</h2>
-                    <p className="text-sm text-slate-500 dark:text-slate-400 max-w-md mx-auto">
+                    <h2 className="text-2xl font-black text-foreground">Manufacturing Module Disabled</h2>
+                    <p className="text-sm text-muted-foreground max-w-md mx-auto">
                         The Production, BOM, and Material Execution modules are only available for Manufacturing companies. This company is currently configured as a Commercial / Trading business.
                     </p>
                     <div className="pt-4">
                         <button
                             onClick={() => router.push('/admin/settings')}
-                            className="px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl text-sm shadow-lg shadow-indigo-500/20 active:scale-95 transition-all"
+                            className="px-6 py-3 bg-primary hover:bg-primary/90 text-primary-foreground font-bold rounded-xl text-sm shadow-sm active:scale-95 transition-all cursor-pointer"
                         >
                             Open Company Settings
                         </button>
@@ -459,53 +459,51 @@ export default function ProductionDashboard() {
 
     return (
         <MainLayout>
-            <div className="w-full max-w-none space-y-6 animate-in fade-in duration-500 pb-24">
+            <div className="w-full max-w-[1600px] mx-auto space-y-6 animate-in fade-in duration-500 pb-24">
                 
-                {/* Premium Hero Header */}
-                <div className="bg-slate-950 rounded-[2rem] p-8 shadow-2xl relative overflow-hidden border border-slate-800 flex flex-col md:flex-row justify-between md:items-center gap-6">
-                    <div className="absolute top-0 right-0 w-96 h-96 bg-indigo-500/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2 pointer-events-none"></div>
-                    
-                    <div className="relative z-10">
-                        <div className="flex items-center gap-2 text-xs font-bold text-indigo-400 uppercase tracking-widest mb-3">
+                {/* Header Card */}
+                <div className="bg-gradient-to-br from-card via-primary/[0.04] to-primary/[0.10] rounded-2xl p-5 sm:p-8 shadow-sm relative overflow-hidden border border-primary/20 flex flex-col md:flex-row justify-between md:items-center gap-6">
+                    <div>
+                        <div className="flex items-center gap-2 text-xs font-bold text-primary uppercase tracking-wider mb-2">
                             <Layers size={14} />
-                            <span className="text-white">Manufacturing Operations &amp; Inventory</span>
+                            <span>Manufacturing Operations &amp; Inventory</span>
                         </div>
-                        <h1 className="text-4xl font-black text-white tracking-tight">Production Dashboard</h1>
-                        <p className="text-slate-400 font-medium mt-1">
+                        <h1 className="text-2xl sm:text-4xl font-extrabold text-foreground tracking-tight">Production Dashboard</h1>
+                        <p className="text-muted-foreground text-xs sm:text-sm mt-1">
                             Track stage inventory balances and production accrual demands stage-wise.
                         </p>
                     </div>
                     
-                    <div className="relative z-10 flex flex-wrap items-center gap-3">
+                    <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
                         <button 
                             type="button"
                             onClick={() => {
                                 fetchSettledHistory();
                                 setIsSettledHistoryOpen(true);
                             }}
-                            className="bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-3 rounded-xl font-bold transition-all border border-emerald-500 shadow-lg shadow-emerald-600/25 flex items-center gap-2 hover:-translate-y-0.5 cursor-pointer"
+                            className="bg-emerald-500/10 hover:bg-emerald-600/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25 px-4 py-2.5 rounded-xl font-semibold text-xs sm:text-sm transition-all flex items-center gap-2 cursor-pointer"
                         >
                             <History size={16} />
                             <span>Settled Accruals History ({settledHistory.length})</span>
                         </button>
                         <button 
                             onClick={() => router.push('/finance/purchase/invoices/new?sourceType=PRODUCTION')}
-                            className="bg-slate-800 hover:bg-slate-700 text-white px-5 py-3 rounded-xl font-bold transition-all border border-slate-700 hover:border-slate-600 flex items-center gap-2 shadow-sm"
+                            className="bg-card hover:bg-muted text-foreground px-4 py-2.5 rounded-xl font-semibold text-xs sm:text-sm transition-all border border-border flex items-center gap-2 shadow-sm cursor-pointer"
                         >
-                            <FileText size={16} className="text-indigo-400" />
+                            <FileText size={16} className="text-primary" />
                             <span>Bulk Settle Accruals</span>
                         </button>
                         <button 
                             onClick={() => router.push('/finance/production/bom')}
-                            className="bg-slate-800 hover:bg-slate-700 text-white px-5 py-3 rounded-xl font-bold transition-all border border-slate-700 hover:border-slate-600"
+                            className="bg-card hover:bg-muted text-foreground px-4 py-2.5 rounded-xl font-semibold text-xs sm:text-sm transition-all border border-border cursor-pointer"
                         >
                             Manage BOMs
                         </button>
                         <button 
                             onClick={() => router.push('/finance/production/execution/new')}
-                            className="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white px-5 py-3 rounded-xl font-bold transition-all shadow-lg shadow-indigo-500/30 hover:shadow-indigo-500/50 hover:-translate-y-0.5"
+                            className="flex items-center gap-2 bg-primary hover:bg-primary/90 text-primary-foreground px-5 py-2.5 rounded-xl font-semibold text-xs sm:text-sm transition-all shadow-sm cursor-pointer"
                         >
-                            Process Material <ArrowRight size={18} />
+                            Process Material <ArrowRight size={16} />
                         </button>
                     </div>
                 </div>
@@ -513,23 +511,23 @@ export default function ProductionDashboard() {
                 {/* ------------------------------------------------------------- */}
                 {/* TAB SWITCHER: Requirement: "kam 1 or 2 tab wise kr dena shi" */}
                 {/* ------------------------------------------------------------- */}
-                <div className="flex flex-col sm:flex-row gap-4 p-2 bg-slate-100 dark:bg-slate-900/80 rounded-2xl border border-slate-200 dark:border-slate-800">
+                <div className="flex flex-col sm:flex-row gap-2 p-1.5 bg-muted/40 rounded-2xl border border-border">
                     <button
                         onClick={() => setMainMode("STOCK")}
                         className={cn(
-                            "flex-1 flex items-center justify-center gap-3 px-6 py-4 rounded-xl font-black text-sm transition-all duration-300",
+                            "flex-1 flex items-center justify-center gap-3 px-5 py-3.5 rounded-xl font-bold text-sm transition-all duration-200 cursor-pointer",
                             mainMode === "STOCK"
-                                ? "bg-white dark:bg-slate-800 text-indigo-600 dark:text-indigo-400 shadow-md border border-slate-200 dark:border-slate-700"
-                                : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+                                ? "bg-card text-primary shadow-sm border border-primary/25"
+                                : "text-muted-foreground hover:text-foreground"
                         )}
                     >
                         <WarehouseIcon size={18} />
                         <span>1. Physical Stage Stock (Inventory)</span>
                         <span className={cn(
-                            "px-2.5 py-0.5 rounded-full text-xs font-black",
+                            "px-2.5 py-0.5 rounded-full text-xs font-bold",
                             mainMode === "STOCK"
-                                ? "bg-indigo-50 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300"
-                                : "bg-slate-200 dark:bg-slate-800 text-slate-500"
+                                ? "bg-primary/10 text-primary"
+                                : "bg-muted text-muted-foreground"
                         )}>
                             {categories.length} Categories In Stock
                         </span>
@@ -538,19 +536,19 @@ export default function ProductionDashboard() {
                     <button
                         onClick={() => setMainMode("ACCRUALS")}
                         className={cn(
-                            "flex-1 flex items-center justify-center gap-3 px-6 py-4 rounded-xl font-black text-sm transition-all duration-300",
+                            "flex-1 flex items-center justify-center gap-3 px-5 py-3.5 rounded-xl font-bold text-sm transition-all duration-200 cursor-pointer",
                             mainMode === "ACCRUALS"
-                                ? "bg-white dark:bg-slate-800 text-amber-600 dark:text-amber-400 shadow-md border border-slate-200 dark:border-slate-700"
-                                : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+                                ? "bg-card text-amber-500 shadow-sm border border-amber-500/25"
+                                : "text-muted-foreground hover:text-foreground"
                         )}
                     >
                         <Clock size={18} />
                         <span>2. Unsettled Accruals (Production &amp; Stages)</span>
                         <span className={cn(
-                            "px-2.5 py-0.5 rounded-full text-xs font-black",
+                            "px-2.5 py-0.5 rounded-full text-xs font-bold",
                             mainMode === "ACCRUALS"
-                                ? "bg-amber-100 dark:bg-amber-500/20 text-amber-700 dark:text-amber-300"
-                                : "bg-slate-200 dark:bg-slate-800 text-slate-500"
+                                ? "bg-amber-500/15 text-amber-500"
+                                : "bg-muted text-muted-foreground"
                         )}>
                             {accrualsSummary.unsettledBatchesCount || 0} Demands Pending
                         </span>
@@ -558,26 +556,26 @@ export default function ProductionDashboard() {
                 </div>
 
                 {loading ? (
-                    <div className="flex flex-col items-center justify-center py-32 bg-white dark:bg-slate-900 rounded-[2rem] border border-slate-200 dark:border-slate-800">
-                        <Loader2 className="w-12 h-12 text-indigo-500 animate-spin mb-4" />
-                        <p className="text-slate-500 font-bold animate-pulse">Loading Production &amp; Inventory Data...</p>
+                    <div className="flex flex-col items-center justify-center py-28 bg-card rounded-2xl border border-border">
+                        <Loader2 className="w-10 h-10 text-primary animate-spin mb-4" />
+                        <p className="text-muted-foreground font-semibold animate-pulse">Loading Production &amp; Inventory Data...</p>
                     </div>
                 ) : mainMode === "STOCK" ? (
                     /* ========================================================================= */
                     /* TAB 1: PHYSICAL STAGE STOCK (STRICTLY NON-ZERO CATEGORIES)                */
                     /* ========================================================================= */
                     categories.length === 0 ? (
-                        <div className="flex flex-col items-center justify-center py-32 bg-white dark:bg-slate-900 rounded-[2rem] border border-slate-200 dark:border-slate-800">
-                            <div className="w-20 h-20 bg-slate-100 dark:bg-slate-800 rounded-full flex items-center justify-center mb-4">
-                                <PackageSearch className="w-10 h-10 text-slate-400" />
+                        <div className="flex flex-col items-center justify-center py-28 bg-card rounded-2xl border border-border">
+                            <div className="w-16 h-16 bg-muted rounded-full flex items-center justify-center mb-4">
+                                <PackageSearch className="w-8 h-8 text-muted-foreground" />
                             </div>
-                            <h2 className="text-2xl font-black text-slate-900 dark:text-white">No Physical Stock Available</h2>
-                            <p className="text-slate-500 mt-2 text-center max-w-md">There are currently no products with active stock balance in any category. Non-zero stock categories will automatically appear here once stock is received.</p>
+                            <h2 className="text-xl font-bold text-foreground">No Physical Stock Available</h2>
+                            <p className="text-muted-foreground text-sm mt-2 text-center max-w-md">There are currently no products with active stock balance in any category. Non-zero stock categories will automatically appear here once stock is received.</p>
                         </div>
                     ) : (
                         <div className="space-y-6">
                             {/* Dynamic Category Tabs: Only Non-Zero Categories Rendered! */}
-                            <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-2 shadow-sm overflow-x-auto scrollbar-hide">
+                            <div className="bg-card rounded-2xl border border-border p-2 shadow-sm overflow-x-auto scrollbar-hide">
                                 <div className="flex gap-2 min-w-max">
                                     {categories.map(category => {
                                         const count = (category.products?.filter((p: any) => Number(p.stockBalance) > 0.0001)?.length || 0) + 
@@ -587,18 +585,18 @@ export default function ProductionDashboard() {
                                                 key={category.id}
                                                 onClick={() => setActiveTab(category.id)}
                                                 className={cn(
-                                                    "flex items-center gap-3 px-6 py-3 rounded-xl font-bold text-sm transition-all duration-300",
+                                                    "flex items-center gap-2.5 px-5 py-2.5 rounded-xl font-semibold text-sm transition-all duration-200 cursor-pointer",
                                                     activeTab === category.id
-                                                        ? "bg-indigo-50 dark:bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 shadow-sm border border-indigo-200 dark:border-indigo-800"
-                                                        : "text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800/50"
+                                                        ? "bg-primary/10 text-primary shadow-sm border border-primary/25"
+                                                        : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
                                                 )}
                                             >
                                                 <span>{category.name}</span>
                                                 <span className={cn(
-                                                    "px-2 py-0.5 rounded-full text-xs font-black",
+                                                    "px-2 py-0.5 rounded-full text-xs font-bold font-mono",
                                                     activeTab === category.id 
-                                                        ? "bg-indigo-100 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300" 
-                                                        : "bg-slate-100 dark:bg-slate-800 text-slate-500"
+                                                        ? "bg-primary/15 text-primary" 
+                                                        : "bg-muted text-muted-foreground"
                                                 )}>
                                                     {count}
                                                 </span>
@@ -613,14 +611,14 @@ export default function ProductionDashboard() {
                                 <div className="space-y-6">
                                     {/* Physical Stock Table */}
                                     {!activeCategory.isService && (
-                                        <div className="bg-white dark:bg-slate-900 rounded-[2rem] border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden animate-in fade-in slide-in-from-bottom-4 duration-500">
-                                            <div className="p-6 border-b border-slate-200 dark:border-slate-800 flex flex-col md:flex-row justify-between md:items-center gap-4">
+                                        <div className="bg-card rounded-2xl border border-border shadow-sm overflow-hidden animate-in fade-in slide-in-from-bottom-4 duration-500">
+                                            <div className="p-5 sm:p-6 border-b border-border flex flex-col md:flex-row justify-between md:items-center gap-4 bg-muted/20">
                                                 <div>
-                                                    <h3 className="text-xl font-black text-slate-900 dark:text-white flex items-center gap-2">
-                                                        <Layers className="w-5 h-5 text-indigo-500" />
+                                                    <h3 className="text-lg sm:text-xl font-bold text-foreground flex items-center gap-2">
+                                                        <Layers className="w-5 h-5 text-primary" />
                                                         {activeCategory.name} - Physical Inventory
                                                     </h3>
-                                                    <p className="text-sm font-medium text-slate-500 mt-1">
+                                                    <p className="text-xs sm:text-sm text-muted-foreground mt-0.5">
                                                         Active physical warehouse stock available for consumption and production.
                                                     </p>
                                                 </div>
@@ -628,20 +626,20 @@ export default function ProductionDashboard() {
                                                 {/* Filters */}
                                                 <div className="flex flex-wrap items-center gap-3">
                                                     <div className="relative">
-                                                        <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                                                        <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
                                                         <input 
                                                             type="text"
                                                             placeholder="Search item, code, composition..."
                                                             value={stockSearch}
                                                             onChange={(e) => setStockSearch(e.target.value)}
-                                                            className="pl-9 pr-4 py-2 text-xs font-medium rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                                                            className="pl-9 pr-4 py-2 text-xs font-medium rounded-xl border border-border bg-background text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/25"
                                                         />
                                                     </div>
 
                                                     <select
                                                         value={originFilter}
                                                         onChange={(e: any) => setOriginFilter(e.target.value)}
-                                                        className="px-3 py-2 text-xs font-bold rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 text-slate-700 dark:text-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                                                        className="px-3 py-2 text-xs font-semibold rounded-xl border border-border bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary/25"
                                                     >
                                                         <option value="ALL">All Origins</option>
                                                         <option value="LOCAL">Local Only</option>
@@ -652,62 +650,62 @@ export default function ProductionDashboard() {
                                             </div>
 
                                             <div className="overflow-x-auto">
-                                                <table className="w-full text-left text-sm text-slate-500 dark:text-slate-400">
-                                                    <thead className="text-xs text-slate-700 uppercase bg-slate-50 dark:bg-slate-800/50 dark:text-slate-300">
+                                                <table className="w-full text-left text-sm">
+                                                    <thead className="border-b border-primary/20 bg-primary/12 text-[11px] font-bold uppercase tracking-wider text-foreground">
                                                         <tr>
-                                                            <th scope="col" className="px-6 py-4">Item Code</th>
-                                                            <th scope="col" className="px-6 py-4">Product Name</th>
-                                                            <th scope="col" className="px-6 py-4">HS Code</th>
-                                                            <th scope="col" className="px-6 py-4">Origin &amp; Scheme</th>
-                                                            <th scope="col" className="px-6 py-4">Composition</th>
-                                                            <th scope="col" className="px-6 py-4 text-right">Available Stock</th>
+                                                            <th scope="col" className="px-6 py-3.5">Item Code</th>
+                                                            <th scope="col" className="px-6 py-3.5">Product Name</th>
+                                                            <th scope="col" className="px-6 py-3.5">HS Code</th>
+                                                            <th scope="col" className="px-6 py-3.5">Origin &amp; Scheme</th>
+                                                            <th scope="col" className="px-6 py-3.5">Composition</th>
+                                                            <th scope="col" className="px-6 py-3.5 text-right">Available Stock</th>
                                                         </tr>
                                                     </thead>
-                                                    <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
+                                                    <tbody className="divide-y divide-border/60">
                                                         {filteredProducts.length > 0 ? filteredProducts.map((product: any) => (
-                                                            <tr key={product.id} className="bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
-                                                                <td className="px-6 py-4 font-medium text-slate-600 dark:text-slate-400">
+                                                            <tr key={product.id} className="hover:bg-primary/[0.04] transition-colors">
+                                                                <td className="px-6 py-4 font-mono text-xs font-semibold text-muted-foreground">
                                                                     {product.code || '-'}
                                                                 </td>
-                                                                <td className="px-6 py-4 font-bold text-slate-900 dark:text-white">
+                                                                <td className="px-6 py-4 font-semibold text-foreground">
                                                                     {product.name}
                                                                 </td>
-                                                                <td className="px-6 py-4 font-mono text-xs font-bold text-slate-400">
+                                                                <td className="px-6 py-4 font-mono text-xs font-bold text-muted-foreground">
                                                                     {product.hsCode || '-'}
                                                                 </td>
                                                                 <td className="px-6 py-4">
                                                                     <div className="flex items-center gap-1.5 flex-wrap">
                                                                         {product.origin === 'IMPORT' ? (
                                                                             <>
-                                                                                <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-black uppercase tracking-wider bg-sky-50 text-sky-700 dark:bg-sky-500/10 dark:text-sky-300 border border-sky-200 dark:border-sky-800">
+                                                                                <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-sky-500/10 text-sky-500 border border-sky-500/25">
                                                                                     IMPORT
                                                                                 </span>
                                                                                 {product.isEFS ? (
-                                                                                    <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-black uppercase tracking-wider bg-amber-50 text-amber-700 dark:bg-amber-500/10 dark:text-amber-300 border border-amber-200 dark:border-amber-800">
+                                                                                    <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-amber-500/10 text-amber-500 border border-amber-500/25">
                                                                                         EFS
                                                                                     </span>
                                                                                 ) : (
-                                                                                    <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-black uppercase tracking-wider bg-indigo-50 text-indigo-700 dark:bg-indigo-500/10 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800">
+                                                                                    <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-primary/10 text-primary border border-primary/25">
                                                                                         NON-EFS
                                                                                     </span>
                                                                                 )}
                                                                             </>
                                                                         ) : (
-                                                                            <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-black uppercase tracking-wider bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+                                                                            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25">
                                                                                 LOCAL
                                                                             </span>
                                                                         )}
                                                                     </div>
                                                                 </td>
-                                                                <td className="px-6 py-4 text-sm font-medium text-amber-600 dark:text-amber-400">
+                                                                <td className="px-6 py-4 text-sm font-medium text-amber-500">
                                                                     {product.composition || '-'}
                                                                 </td>
                                                                 <td className="px-6 py-4 text-right">
                                                                     <div className="flex items-center justify-end gap-1.5">
-                                                                        <span className="inline-flex items-center justify-center px-3 py-1 text-sm font-black text-indigo-700 bg-indigo-50 dark:text-indigo-400 dark:bg-indigo-500/10 rounded-lg">
+                                                                        <span className="inline-flex items-center justify-center px-3 py-1 text-sm font-bold font-mono tabular-nums text-primary bg-primary/10 rounded-lg">
                                                                             {product.stockBalance.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 4 })}
                                                                         </span>
-                                                                        <span className="text-xs font-bold text-slate-400 uppercase">
+                                                                        <span className="text-xs font-bold text-muted-foreground uppercase">
                                                                             {product.unit}
                                                                         </span>
                                                                     </div>
@@ -728,17 +726,17 @@ export default function ProductionDashboard() {
 
                                     {/* Unconsumed Services Table */}
                                     {activeCategory.isService && (
-                                        <div className="bg-white dark:bg-slate-900 rounded-[2rem] border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden animate-in fade-in slide-in-from-bottom-4 duration-500">
-                                            <div className="p-6 border-b border-slate-200 dark:border-slate-800">
-                                                <h3 className="text-xl font-black text-slate-900 dark:text-white flex items-center gap-2">
-                                                    <Layers className="w-5 h-5 text-emerald-500" />
+                                        <div className="bg-card rounded-2xl border border-primary/20 shadow-sm overflow-hidden animate-in fade-in slide-in-from-bottom-4 duration-500">
+                                            <div className="p-6 border-b border-border bg-muted/20">
+                                                <h3 className="text-xl font-black text-foreground flex items-center gap-2">
+                                                    <Layers className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
                                                     {activeCategory.name} - Unconsumed Services
                                                 </h3>
-                                                <p className="text-sm font-medium text-slate-500 mt-1">Service invoices pending consumption into production.</p>
+                                                <p className="text-sm font-medium text-muted-foreground mt-1">Service invoices pending consumption into production.</p>
                                             </div>
                                             <div className="overflow-x-auto">
-                                                <table className="w-full text-left text-sm text-slate-500 dark:text-slate-400">
-                                                    <thead className="text-xs text-slate-700 uppercase bg-slate-50 dark:bg-slate-800/50 dark:text-slate-300">
+                                                <table className="w-full text-left text-sm text-muted-foreground">
+                                                    <thead className="border-b border-primary/20 bg-primary/12 text-[11px] font-bold uppercase tracking-wider text-foreground">
                                                         <tr>
                                                             <th scope="col" className="px-4 py-4">Date</th>
                                                             <th scope="col" className="px-4 py-4">Inv #</th>
@@ -750,16 +748,16 @@ export default function ProductionDashboard() {
                                                             <th scope="col" className="px-4 py-4 text-right">Incl Amount</th>
                                                         </tr>
                                                     </thead>
-                                                    <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
+                                                    <tbody className="divide-y divide-border/60">
                                                         {filteredServices.length > 0 ? filteredServices.map((svc: any) => (
-                                                            <tr key={svc.id} className="bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
-                                                                <td className="px-4 py-4 whitespace-nowrap text-slate-600 dark:text-slate-400">
+                                                            <tr key={svc.id} className="hover:bg-primary/[0.04] transition-colors">
+                                                                <td className="px-4 py-4 whitespace-nowrap text-muted-foreground font-mono text-xs">
                                                                     {new Date(svc.date).toLocaleDateString()}
                                                                 </td>
-                                                                <td className="px-4 py-4 font-bold text-slate-900 dark:text-white">
+                                                                <td className="px-4 py-4 font-bold font-mono text-foreground">
                                                                     {svc.invoiceNo}
                                                                 </td>
-                                                                <td className="px-4 py-4 text-slate-700 dark:text-slate-300">
+                                                                <td className="px-4 py-4 text-foreground">
                                                                     {svc.supplierName}
                                                                 </td>
                                                                 <td className="px-4 py-4 font-medium text-emerald-600 dark:text-emerald-400">
@@ -767,27 +765,27 @@ export default function ProductionDashboard() {
                                                                 </td>
                                                                 <td className="px-4 py-4 text-right">
                                                                     <div className="flex items-center justify-end gap-1.5">
-                                                                        <span className="inline-flex items-center justify-center px-2 py-1 text-sm font-black text-emerald-700 bg-emerald-50 dark:text-emerald-400 dark:bg-emerald-500/10 rounded-md">
+                                                                        <span className="inline-flex items-center justify-center px-2 py-1 text-sm font-black font-mono text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 rounded-md">
                                                                             {svc.unconsumedQty.toLocaleString(undefined, { maximumFractionDigits: 2 })}
                                                                         </span>
-                                                                        <span className="text-xs font-bold text-slate-400 uppercase">
+                                                                        <span className="text-xs font-bold text-muted-foreground uppercase">
                                                                             {svc.unit}
                                                                         </span>
                                                                     </div>
                                                                 </td>
-                                                                <td className="px-4 py-4 text-right text-slate-600 dark:text-slate-400">
+                                                                <td className="px-4 py-4 text-right font-mono text-muted-foreground">
                                                                     {svc.exAmount.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                                                                 </td>
-                                                                <td className="px-4 py-4 text-right text-slate-500 dark:text-slate-500">
+                                                                <td className="px-4 py-4 text-right font-mono text-muted-foreground">
                                                                     {svc.taxAmount.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                                                                 </td>
-                                                                <td className="px-4 py-4 text-right font-bold text-slate-900 dark:text-white">
+                                                                <td className="px-4 py-4 text-right font-bold font-mono text-foreground">
                                                                     {svc.inclAmount.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                                                                 </td>
                                                             </tr>
                                                         )) : (
                                                             <tr>
-                                                                <td colSpan={8} className="px-6 py-8 text-center text-slate-500">
+                                                                <td colSpan={8} className="px-6 py-8 text-center text-muted-foreground">
                                                                     No unconsumed services available in this category.
                                                                 </td>
                                                             </tr>
@@ -808,18 +806,18 @@ export default function ProductionDashboard() {
                     <div className="space-y-6 animate-in fade-in duration-500">
                         {/* Summary Metrics Cards */}
                         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                            <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm relative overflow-hidden">
+                            <div className="group bg-gradient-to-br from-card via-card to-primary/[0.06] hover:border-primary/40 hover:shadow-md transition-all p-5 rounded-2xl border border-primary/20 shadow-sm relative overflow-hidden">
                                 <div className="flex items-center justify-between">
-                                    <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">Unsettled Batches</span>
-                                    <span className="p-2 bg-amber-500/10 text-amber-500 rounded-xl">
+                                    <span className="text-xs font-bold text-muted-foreground uppercase tracking-wider">Unsettled Batches</span>
+                                    <span className="p-2 bg-amber-500/10 text-amber-500 rounded-xl transition-transform duration-300 group-hover:scale-110 group-hover:rotate-3">
                                         <Clock size={18} />
                                     </span>
                                 </div>
                                 <div className="mt-3 flex items-baseline gap-2">
-                                    <span className="text-2xl font-black text-slate-900 dark:text-white">
+                                    <span className="text-2xl font-black font-mono text-foreground">
                                         {accrualsSummary.unsettledBatchesCount || 0}
                                     </span>
-                                    <span className="text-xs font-bold text-slate-400">
+                                    <span className="text-xs font-bold text-muted-foreground">
                                         of {accrualsSummary.totalBatches || 0} Total Batches
                                     </span>
                                 </div>
@@ -828,79 +826,79 @@ export default function ProductionDashboard() {
                                 </div>
                             </div>
 
-                            <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm relative overflow-hidden">
+                            <div className="group bg-gradient-to-br from-card via-card to-primary/[0.06] hover:border-primary/40 hover:shadow-md transition-all p-5 rounded-2xl border border-primary/20 shadow-sm relative overflow-hidden">
                                 <div className="flex items-center justify-between">
-                                    <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">Remaining Liability</span>
-                                    <span className="p-2 bg-rose-500/10 text-rose-500 rounded-xl">
+                                    <span className="text-xs font-bold text-muted-foreground uppercase tracking-wider">Remaining Liability</span>
+                                    <span className="p-2 bg-destructive/10 text-destructive rounded-xl transition-transform duration-300 group-hover:scale-110 group-hover:rotate-3">
                                         <Coins size={18} />
                                     </span>
                                 </div>
                                 <div className="mt-3">
-                                    <span className="text-2xl font-black text-rose-600 dark:text-rose-400">
+                                    <span className="text-2xl font-black font-mono text-destructive">
                                         Rs. {(accrualsSummary.totalRemainingLiability || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                                     </span>
                                 </div>
-                                <div className="mt-1 text-xs font-medium text-slate-500">
+                                <div className="mt-1 text-xs font-medium text-muted-foreground">
                                     Pending settlement against stock or purchase invoices
                                 </div>
                             </div>
 
-                            <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm relative overflow-hidden">
+                            <div className="group bg-gradient-to-br from-card via-card to-primary/[0.06] hover:border-primary/40 hover:shadow-md transition-all p-5 rounded-2xl border border-primary/20 shadow-sm relative overflow-hidden">
                                 <div className="flex items-center justify-between">
-                                    <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">Stage 1: Raw Yarn Demands</span>
-                                    <span className="p-2 bg-indigo-500/10 text-indigo-500 rounded-xl">
+                                    <span className="text-xs font-bold text-muted-foreground uppercase tracking-wider">Stage 1: Raw Yarn Demands</span>
+                                    <span className="p-2 bg-primary/10 text-primary rounded-xl transition-transform duration-300 group-hover:scale-110 group-hover:rotate-3">
                                         <Layers size={18} />
                                     </span>
                                 </div>
                                 <div className="mt-3 flex items-baseline gap-2">
-                                    <span className="text-2xl font-black text-indigo-600 dark:text-indigo-400">
+                                    <span className="text-2xl font-black font-mono text-primary">
                                         {accrualsSummary.yarnPendingCount || 0}
                                     </span>
-                                    <span className="text-xs font-bold text-slate-400">Batches Pending</span>
+                                    <span className="text-xs font-bold text-muted-foreground">Batches Pending</span>
                                 </div>
-                                <div className="mt-1 text-xs font-medium text-slate-500">
+                                <div className="mt-1 text-xs font-medium text-muted-foreground">
                                     Raw yarn unbilled demands awaiting stock deduction or bill
                                 </div>
                             </div>
 
-                            <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm relative overflow-hidden">
+                            <div className="group bg-gradient-to-br from-card via-card to-primary/[0.06] hover:border-primary/40 hover:shadow-md transition-all p-5 rounded-2xl border border-primary/20 shadow-sm relative overflow-hidden">
                                 <div className="flex items-center justify-between">
-                                    <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">Stage 3: Dyeing &amp; Finish</span>
-                                    <span className="p-2 bg-emerald-500/10 text-emerald-500 rounded-xl">
+                                    <span className="text-xs font-bold text-muted-foreground uppercase tracking-wider">Stage 3: Dyeing &amp; Finish</span>
+                                    <span className="p-2 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 rounded-xl transition-transform duration-300 group-hover:scale-110 group-hover:rotate-3">
                                         <Scissors size={18} />
                                     </span>
                                 </div>
                                 <div className="mt-3 flex items-baseline gap-2">
-                                    <span className="text-2xl font-black text-emerald-600 dark:text-emerald-400">
+                                    <span className="text-2xl font-black font-mono text-emerald-600 dark:text-emerald-400">
                                         {accrualsSummary.dyeingPendingCount || 0}
                                     </span>
-                                    <span className="text-xs font-bold text-slate-400">Batches Pending</span>
+                                    <span className="text-xs font-bold text-muted-foreground">Batches Pending</span>
                                 </div>
-                                <div className="mt-1 text-xs font-medium text-slate-500">
+                                <div className="mt-1 text-xs font-medium text-muted-foreground">
                                     Wet processing services awaiting invoice clearance
                                 </div>
                             </div>
                         </div>
 
                         {/* Search and Filters Toolbar */}
-                        <div className="bg-white dark:bg-slate-900 p-4 sm:p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-3.5">
+                        <div className="bg-card p-4 sm:p-5 rounded-2xl border border-primary/20 shadow-sm space-y-3.5">
                             <div className="flex flex-col lg:flex-row justify-between items-stretch lg:items-center gap-3">
                                 <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 flex-1">
                                     {/* Search Input */}
                                     <div className="relative flex-1 max-w-md">
-                                        <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
+                                        <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none" />
                                         <input 
                                             type="text"
                                             placeholder="Search Batch #, File #, HS Code, Product, PAC No, Vendor..."
                                             value={accrualSearch}
                                             onChange={(e) => setAccrualSearch(e.target.value)}
-                                            className="w-full pl-10 pr-9 py-2.5 text-xs font-medium rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 text-slate-800 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500 transition-all"
+                                            className="w-full pl-10 pr-9 py-2.5 text-xs font-medium rounded-xl border border-border bg-background text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-all"
                                         />
                                         {accrualSearch && (
                                             <button
                                                 type="button"
                                                 onClick={() => setAccrualSearch("")}
-                                                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+                                                className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
                                                 title="Clear search"
                                             >
                                                 <X size={14} />
@@ -928,15 +926,15 @@ export default function ProductionDashboard() {
                                             value={accrualStartDate}
                                             onChange={(e) => setAccrualStartDate(e.target.value)}
                                             title="From Date"
-                                            className="px-2.5 py-2 text-xs font-mono font-bold rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 text-slate-800 dark:text-slate-100 outline-none focus:ring-2 focus:ring-indigo-500/50"
+                                            className="px-2.5 py-2 text-xs font-mono font-bold rounded-xl border border-border bg-background text-foreground outline-none focus:ring-2 focus:ring-primary/30"
                                         />
-                                        <span className="text-slate-400 text-xs font-bold">-</span>
+                                        <span className="text-muted-foreground text-xs font-bold">-</span>
                                         <input
                                             type="date"
                                             value={accrualEndDate}
                                             onChange={(e) => setAccrualEndDate(e.target.value)}
                                             title="To Date"
-                                            className="px-2.5 py-2 text-xs font-mono font-bold rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 text-slate-800 dark:text-slate-100 outline-none focus:ring-2 focus:ring-indigo-500/50"
+                                            className="px-2.5 py-2 text-xs font-mono font-bold rounded-xl border border-border bg-background text-foreground outline-none focus:ring-2 focus:ring-primary/30"
                                         />
                                     </div>
                                 </div>
@@ -946,10 +944,10 @@ export default function ProductionDashboard() {
                                     <button
                                         onClick={() => setStageFilter("ALL")}
                                         className={cn(
-                                            "inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold transition-all border",
+                                            "inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold transition-all border cursor-pointer",
                                             stageFilter === "ALL"
-                                                ? "bg-slate-900 dark:bg-white text-white dark:text-slate-900 border-slate-900 dark:border-white shadow-sm"
-                                                : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-200 dark:hover:bg-slate-700"
+                                                ? "bg-primary text-primary-foreground border-primary shadow-sm"
+                                                : "bg-muted/50 text-muted-foreground border-border hover:text-foreground hover:bg-muted"
                                         )}
                                     >
                                         <Layers size={13} />
@@ -958,10 +956,10 @@ export default function ProductionDashboard() {
                                     <button
                                         onClick={() => setStageFilter("PENDING")}
                                         className={cn(
-                                            "inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold transition-all border",
+                                            "inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold transition-all border cursor-pointer",
                                             stageFilter === "PENDING"
                                                 ? "bg-amber-600 text-white border-amber-600 shadow-sm"
-                                                : "bg-amber-50 dark:bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-500/25 hover:bg-amber-100 dark:hover:bg-amber-500/20"
+                                                : "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/25 hover:bg-amber-500/20"
                                         )}
                                     >
                                         <Clock size={13} />
@@ -970,10 +968,10 @@ export default function ProductionDashboard() {
                                     <button
                                         onClick={() => setStageFilter("YARN")}
                                         className={cn(
-                                            "inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold transition-all border",
+                                            "inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold transition-all border cursor-pointer",
                                             stageFilter === "YARN"
-                                                ? "bg-indigo-600 text-white border-indigo-600 shadow-sm"
-                                                : "bg-indigo-50 dark:bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border-indigo-200 dark:border-indigo-500/25 hover:bg-indigo-100 dark:hover:bg-indigo-500/20"
+                                                ? "bg-primary text-primary-foreground border-primary shadow-sm"
+                                                : "bg-primary/10 text-primary border-primary/25 hover:bg-primary/20"
                                         )}
                                     >
                                         <Boxes size={13} />
@@ -982,10 +980,10 @@ export default function ProductionDashboard() {
                                     <button
                                         onClick={() => setStageFilter("DYEING")}
                                         className={cn(
-                                            "inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold transition-all border",
+                                            "inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold transition-all border cursor-pointer",
                                             stageFilter === "DYEING"
                                                 ? "bg-violet-600 text-white border-violet-600 shadow-sm"
-                                                : "bg-violet-50 dark:bg-violet-500/10 text-violet-700 dark:text-violet-300 border-violet-200 dark:border-violet-500/25 hover:bg-violet-100 dark:hover:bg-violet-500/20"
+                                                : "bg-violet-500/10 text-violet-600 dark:text-violet-400 border-violet-500/25 hover:bg-violet-500/20"
                                         )}
                                     >
                                         <Palette size={13} />
@@ -994,10 +992,10 @@ export default function ProductionDashboard() {
                                     <button
                                         onClick={() => setStageFilter("SETTLED")}
                                         className={cn(
-                                            "inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold transition-all border",
+                                            "inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold transition-all border cursor-pointer",
                                             stageFilter === "SETTLED"
                                                 ? "bg-emerald-600 text-white border-emerald-600 shadow-sm"
-                                                : "bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-500/25 hover:bg-emerald-100 dark:hover:bg-emerald-500/20"
+                                                : "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/25 hover:bg-emerald-500/20"
                                         )}
                                     >
                                         <CheckCircle2 size={13} />
@@ -1007,10 +1005,10 @@ export default function ProductionDashboard() {
                             </div>
 
                             {/* Live Filtered Search Results Totals Bar */}
-                            <div className="pt-3 border-t border-slate-100 dark:border-slate-800/80">
+                            <div className="pt-3 border-t border-border/60">
                                 <div className="flex items-center justify-between gap-2 mb-2.5">
-                                    <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                                        <Filter size={12} className="text-indigo-500" />
+                                    <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                                        <Filter size={12} className="text-primary" />
                                         <span>
                                             Search Results Totals ({filteredTotals.count} of {unsettledBatches.length} Batches)
                                         </span>
@@ -1025,20 +1023,20 @@ export default function ProductionDashboard() {
                                                 setAccrualStartDate("");
                                                 setAccrualEndDate("");
                                             }}
-                                            className="inline-flex items-center gap-1 text-xs font-bold text-indigo-600 dark:text-indigo-400 hover:underline"
+                                            className="inline-flex items-center gap-1 text-xs font-bold text-primary hover:underline cursor-pointer"
                                         >
                                             <X size={13} /> Clear Filters
                                         </button>
                                     )}
                                 </div>
                                 <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-                                    <div className="px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/70 dark:border-slate-700/60">
-                                        <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                                            <Scale size={12} className="text-indigo-500" />
+                                    <div className="px-3.5 py-2.5 rounded-xl bg-primary/[0.06] border border-primary/20">
+                                        <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-primary">
+                                            <Scale size={12} className="text-primary" />
                                             Total Output Weight
                                         </div>
-                                        <div className="mt-1 text-sm sm:text-base font-black font-mono text-slate-900 dark:text-white">
-                                            {filteredTotals.totalOutputNetKg.toLocaleString(undefined, { maximumFractionDigits: 2 })} <span className="text-xs font-semibold text-slate-400">KG</span>
+                                        <div className="mt-1 text-sm sm:text-base font-black font-mono text-foreground">
+                                            {filteredTotals.totalOutputNetKg.toLocaleString(undefined, { maximumFractionDigits: 2 })} <span className="text-xs font-semibold text-muted-foreground">KG</span>
                                         </div>
                                         {filteredTotals.totalOutputPcs > 0 && (
                                             <div className="text-[11px] font-mono text-emerald-600 dark:text-emerald-400 font-semibold">
@@ -1047,32 +1045,32 @@ export default function ProductionDashboard() {
                                         )}
                                     </div>
 
-                                    <div className="px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/70 dark:border-slate-700/60">
-                                        <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                                            <Boxes size={12} className="text-emerald-500" />
+                                    <div className="px-3.5 py-2.5 rounded-xl bg-emerald-500/[0.07] border border-emerald-500/20">
+                                        <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
+                                            <Boxes size={12} className="text-emerald-600 dark:text-emerald-400" />
                                             Total Yarn Demand
                                         </div>
                                         <div className="mt-1 text-sm sm:text-base font-black font-mono text-emerald-600 dark:text-emerald-400">
-                                            {filteredTotals.totalYarnKg.toLocaleString(undefined, { maximumFractionDigits: 2 })} <span className="text-xs font-semibold text-slate-400">KG</span>
+                                            {filteredTotals.totalYarnKg.toLocaleString(undefined, { maximumFractionDigits: 2 })} <span className="text-xs font-semibold text-muted-foreground">KG</span>
                                         </div>
                                     </div>
 
-                                    <div className="px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/70 dark:border-slate-700/60">
-                                        <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                                    <div className="px-3.5 py-2.5 rounded-xl bg-violet-500/[0.07] border border-violet-500/20">
+                                        <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-violet-700 dark:text-violet-400">
                                             <Palette size={12} className="text-violet-500" />
                                             Total Dyeing / Finish
                                         </div>
                                         <div className="mt-1 text-sm sm:text-base font-black font-mono text-violet-600 dark:text-violet-400">
-                                            {filteredTotals.totalDyeingKg.toLocaleString(undefined, { maximumFractionDigits: 2 })} <span className="text-xs font-semibold text-slate-400">KG</span>
+                                            {filteredTotals.totalDyeingKg.toLocaleString(undefined, { maximumFractionDigits: 2 })} <span className="text-xs font-semibold text-muted-foreground">KG</span>
                                         </div>
                                     </div>
 
-                                    <div className="px-3.5 py-2.5 rounded-xl bg-rose-500/5 dark:bg-rose-500/10 border border-rose-500/20">
-                                        <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-rose-600 dark:text-rose-400">
+                                    <div className="px-3.5 py-2.5 rounded-xl bg-destructive/10 border border-destructive/25">
+                                        <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-destructive">
                                             <Wallet size={12} />
                                             Total Remaining Liability
                                         </div>
-                                        <div className="mt-1 text-sm sm:text-base font-black font-mono text-rose-600 dark:text-rose-400">
+                                        <div className="mt-1 text-sm sm:text-base font-black font-mono text-destructive">
                                             Rs. {filteredTotals.totalRemainingLiability.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                                         </div>
                                     </div>
@@ -1083,14 +1081,14 @@ export default function ProductionDashboard() {
                         {/* ========================================================================= */}
                         {/* SPACIOUS ERP BATCH ACCRUAL LIST & CARD VIEW TOGGLE                        */}
                         {/* ========================================================================= */}
-                        <div className="bg-white dark:bg-slate-900 rounded-[2rem] border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
-                            <div className="p-5 md:px-6 md:py-5 border-b border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-slate-50/50 dark:bg-slate-800/30">
+                        <div className="bg-card rounded-2xl border border-primary/20 shadow-sm overflow-hidden">
+                            <div className="p-5 md:px-6 md:py-5 border-b border-border flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-muted/20">
                                 <div>
-                                    <h3 className="text-lg font-black text-slate-900 dark:text-white flex items-center gap-2">
-                                        <Layers className="w-5 h-5 text-indigo-500" />
+                                    <h3 className="text-lg font-black text-foreground flex items-center gap-2">
+                                        <Layers className="w-5 h-5 text-primary" />
                                         <span>Production Execution Batches &amp; Accrual Demands</span>
                                     </h3>
-                                    <p className="text-xs text-slate-500 mt-0.5">
+                                    <p className="text-xs text-muted-foreground mt-0.5">
                                         Click on any batch row or card to drill down into stage lot allocations and accrual ledger vouchers.
                                     </p>
                                 </div>
@@ -1101,23 +1099,23 @@ export default function ProductionDashboard() {
                                             fetchSettledHistory();
                                             setIsSettledHistoryOpen(true);
                                         }}
-                                        className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-black bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60 hover:bg-emerald-600 hover:text-white transition-all shadow-xs cursor-pointer"
+                                        className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-black bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25 hover:bg-emerald-600 hover:text-white transition-all shadow-xs cursor-pointer"
                                     >
                                         <History size={14} />
                                         <span>Settled History &amp; CRUD ({settledHistory.length})</span>
                                     </button>
-                                    <span className="text-xs font-bold text-slate-400">
+                                    <span className="text-xs font-bold text-muted-foreground">
                                         Showing {filteredBatches.length} of {unsettledBatches.length} Batch(es)
                                     </span>
-                                    <div className="flex items-center p-1 bg-slate-100 dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 shadow-xs">
+                                    <div className="flex items-center p-1 bg-muted/50 rounded-xl border border-border shadow-xs">
                                         <button
                                             type="button"
                                             onClick={() => setViewMode("TABLE")}
                                             className={cn(
-                                                "flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all",
+                                                "flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer",
                                                 viewMode === "TABLE"
-                                                    ? "bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-xs"
-                                                    : "text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+                                                    ? "bg-primary text-primary-foreground shadow-xs"
+                                                    : "text-muted-foreground hover:text-foreground"
                                             )}
                                         >
                                             <List size={14} />
@@ -1127,10 +1125,10 @@ export default function ProductionDashboard() {
                                             type="button"
                                             onClick={() => setViewMode("CARDS")}
                                             className={cn(
-                                                "flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all",
+                                                "flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer",
                                                 viewMode === "CARDS"
-                                                    ? "bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-xs"
-                                                    : "text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+                                                    ? "bg-primary text-primary-foreground shadow-xs"
+                                                    : "text-muted-foreground hover:text-foreground"
                                             )}
                                         >
                                             <LayoutGrid size={14} />
@@ -1141,21 +1139,21 @@ export default function ProductionDashboard() {
                             </div>
 
                             {filteredBatches.length === 0 ? (
-                                <div className="px-6 py-16 text-center text-slate-500">
-                                    <CheckCircle2 className="w-10 h-10 text-emerald-500 mx-auto mb-2 opacity-80" />
-                                    <span className="font-bold text-sm block text-slate-700 dark:text-slate-300">No Batches Matching Filter</span>
-                                    <span className="text-xs text-slate-400">All matching production demands are settled or no records found.</span>
+                                <div className="px-6 py-16 text-center text-muted-foreground">
+                                    <CheckCircle2 className="w-10 h-10 text-emerald-600 dark:text-emerald-400 mx-auto mb-2 opacity-80" />
+                                    <span className="font-bold text-sm block text-foreground">No Batches Matching Filter</span>
+                                    <span className="text-xs text-muted-foreground">All matching production demands are settled or no records found.</span>
                                 </div>
                             ) : viewMode === "TABLE" ? (
                                 /* Airy, Spacious ERP Table View (No Congestion) */
                                 <div className="overflow-x-auto">
                                     <table className="w-full text-left text-xs">
-                                        <thead className="bg-slate-50 dark:bg-slate-800/60 text-slate-700 dark:text-slate-300 uppercase tracking-wider font-bold border-b border-slate-200 dark:border-slate-800 text-[11px]">
+                                        <thead className="border-b border-primary/20 bg-primary/12 text-[11px] font-bold uppercase tracking-wider text-foreground">
                                             <tr>
                                                 <th className="px-4 py-3.5 whitespace-nowrap">File / Batch #</th>
                                                 <th className="px-4 py-3.5 min-w-[210px]">Output Product &amp; HS</th>
                                                 <th className="px-4 py-3.5 whitespace-nowrap">
-                                                    <span className="inline-flex items-center gap-1.5"><Boxes size={13} className="text-emerald-500" /> Stage 1: Yarn</span>
+                                                    <span className="inline-flex items-center gap-1.5"><Boxes size={13} className="text-emerald-600 dark:text-emerald-400" /> Stage 1: Yarn</span>
                                                 </th>
                                                 <th className="px-4 py-3.5 whitespace-nowrap">
                                                     <span className="inline-flex items-center gap-1.5"><Layers size={13} className="text-sky-500" /> Weaving</span>
@@ -1168,7 +1166,7 @@ export default function ProductionDashboard() {
                                                 <th className="px-4 py-3.5 text-right whitespace-nowrap">Action</th>
                                             </tr>
                                         </thead>
-                                        <tbody className="divide-y divide-slate-100 dark:divide-slate-800/80">
+                                        <tbody className="divide-y divide-border/60">
                                             {filteredBatches.map((batch: any) => {
                                                 const yarnStage = batch.stages?.yarn;
                                                 const weavingStage = batch.stages?.weaving;
@@ -1184,7 +1182,7 @@ export default function ProductionDashboard() {
                                                     <tr 
                                                         key={batch.batchId}
                                                         onClick={() => setSelectedBatchForDrillDown(batch)}
-                                                        className="hover:bg-indigo-50/40 dark:hover:bg-slate-800/50 cursor-pointer transition-colors group"
+                                                        className="hover:bg-primary/[0.04] cursor-pointer transition-colors group"
                                                     >
                                                         {/* Batch # */}
                                                         <td className="px-4 py-3.5 whitespace-nowrap">
@@ -1195,11 +1193,11 @@ export default function ProductionDashboard() {
                                                                         {batch.lotNumber}
                                                                     </span>
                                                                 )}
-                                                                <span className="font-mono font-black text-xs text-indigo-600 dark:text-indigo-400 group-hover:text-indigo-500 transition-colors">
+                                                                <span className="font-mono font-black text-xs text-primary transition-colors">
                                                                     {batch.batchNo}
                                                                 </span>
                                                             </div>
-                                                            <div className="text-[11px] text-slate-400 flex items-center gap-1.5 mt-1 font-medium">
+                                                            <div className="text-[11px] text-muted-foreground flex items-center gap-1.5 mt-1 font-medium">
                                                                 <span>{new Date(batch.date).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}</span>
                                                                 <span>•</span>
                                                                 <span>{batch.warehouseName}</span>
@@ -1208,17 +1206,17 @@ export default function ProductionDashboard() {
 
                                                         {/* Output Product */}
                                                         <td className="px-4 py-3.5 min-w-[210px]">
-                                                            <div className="font-black text-slate-900 dark:text-white text-[13px] leading-snug">
+                                                            <div className="font-black text-foreground text-[13px] leading-snug">
                                                                 {batch.outputProductName}
                                                             </div>
-                                                            <div className="text-xs font-semibold text-slate-500 mt-1 flex items-center gap-1.5 flex-wrap">
+                                                            <div className="text-xs font-semibold text-muted-foreground mt-1 flex items-center gap-1.5 flex-wrap">
                                                                 {batch.outputHsCode && (
-                                                                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono text-[10px] font-bold text-slate-600 dark:text-slate-300">
-                                                                        <Hash size={9} className="text-slate-400" />
+                                                                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-muted border border-border font-mono text-[10px] font-bold text-foreground">
+                                                                        <Hash size={9} className="text-muted-foreground" />
                                                                         {batch.outputHsCode}
                                                                     </span>
                                                                 )}
-                                                                <span className="font-mono font-bold text-slate-700 dark:text-slate-300 whitespace-nowrap">
+                                                                <span className="font-mono font-bold text-foreground whitespace-nowrap">
                                                                     {batch.outputQuantity.toLocaleString()} {batch.outputUnit}
                                                                 </span>
                                                                 {batch.outputNetWeightKg && batch.outputUnit !== "KG" && (
@@ -1407,7 +1405,7 @@ export default function ProductionDashboard() {
                                                                     e.stopPropagation();
                                                                     setSelectedBatchForDrillDown(batch);
                                                                 }}
-                                                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-indigo-600 hover:text-white transition-all shadow-xs group-hover:bg-indigo-600 group-hover:text-white"
+                                                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-muted text-foreground hover:bg-primary hover:text-primary-foreground transition-all shadow-xs group-hover:bg-primary group-hover:text-primary-foreground cursor-pointer"
                                                             >
                                                                 <Eye size={13} />
                                                                 <span>Drill Down</span>
@@ -1417,7 +1415,7 @@ export default function ProductionDashboard() {
                                                 );
                                             })}
                                         </tbody>
-                                        <tfoot className="bg-slate-100/90 dark:bg-slate-800/80 border-t-2 border-slate-200 dark:border-slate-700 font-bold text-slate-800 dark:text-slate-100">
+                                        <tfoot className="bg-muted/50 border-t-2 border-border font-bold text-foreground">
                                             <tr>
                                                 <td className="px-4 py-3.5 whitespace-nowrap text-xs uppercase tracking-wider">
                                                     Total ({filteredTotals.count} Batch{filteredTotals.count === 1 ? "" : "es"})
@@ -1430,19 +1428,19 @@ export default function ProductionDashboard() {
                                                         </div>
                                                     )}
                                                 </td>
-                                                <td className="px-4 py-3.5 whitespace-nowrap font-mono text-emerald-700 dark:text-emerald-400">
+                                                <td className="px-4 py-3.5 whitespace-nowrap font-mono text-emerald-600 dark:text-emerald-400">
                                                     {filteredTotals.totalYarnKg.toLocaleString(undefined, { maximumFractionDigits: 2 })} KG
                                                 </td>
-                                                <td className="px-4 py-3.5 whitespace-nowrap font-mono text-slate-500 dark:text-slate-400">
+                                                <td className="px-4 py-3.5 whitespace-nowrap font-mono text-muted-foreground">
                                                     {filteredTotals.totalWeavingQty > 0 ? `${filteredTotals.totalWeavingQty.toLocaleString(undefined, { maximumFractionDigits: 2 })}` : "—"}
                                                 </td>
-                                                <td className="px-4 py-3.5 whitespace-nowrap font-mono text-violet-700 dark:text-violet-400">
+                                                <td className="px-4 py-3.5 whitespace-nowrap font-mono text-violet-600 dark:text-violet-400">
                                                     {filteredTotals.totalDyeingKg.toLocaleString(undefined, { maximumFractionDigits: 2 })} KG
                                                 </td>
-                                                <td className="px-4 py-3.5 text-right whitespace-nowrap font-mono font-black text-rose-600 dark:text-rose-400">
+                                                <td className="px-4 py-3.5 text-right whitespace-nowrap font-mono font-black text-destructive">
                                                     Rs. {filteredTotals.totalRemainingLiability.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                                                 </td>
-                                                <td colSpan={2} className="px-4 py-3.5 text-right text-[11px] text-slate-400 font-medium">
+                                                <td colSpan={2} className="px-4 py-3.5 text-right text-[11px] text-muted-foreground font-medium">
                                                     Filtered Totals
                                                 </td>
                                             </tr>
@@ -1465,10 +1463,10 @@ export default function ProductionDashboard() {
                                             <div
                                                 key={batch.batchId}
                                                 onClick={() => setSelectedBatchForDrillDown(batch)}
-                                                className="p-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-indigo-400 dark:hover:border-indigo-600 transition-all cursor-pointer shadow-xs space-y-4"
+                                                className="p-6 rounded-2xl border border-border bg-card hover:border-primary/40 transition-all cursor-pointer shadow-xs space-y-4"
                                             >
                                                 {/* Card Header Bar */}
-                                                <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 pb-3 border-b border-slate-100 dark:border-slate-800">
+                                                <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 pb-3 border-b border-border/60">
                                                     <div className="flex items-center gap-2.5 flex-wrap">
                                                         {batch.lotNumber && (
                                                             <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-cyan-500/15 border border-cyan-500/30 text-cyan-700 dark:text-cyan-300 font-bold text-xs">
@@ -1476,38 +1474,38 @@ export default function ProductionDashboard() {
                                                                 {batch.lotNumber}
                                                             </span>
                                                         )}
-                                                        <span className="font-mono text-xs sm:text-sm font-black px-3 py-1 rounded-xl bg-indigo-50 dark:bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800">
+                                                        <span className="font-mono text-xs sm:text-sm font-black px-3 py-1 rounded-xl bg-primary/10 text-primary border border-primary/25">
                                                             {batch.batchNo}
                                                         </span>
                                                         {batch.outputHsCode && (
-                                                            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono text-xs font-bold text-slate-700 dark:text-slate-200">
-                                                                <Hash size={11} className="text-slate-400" />
+                                                            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-muted border border-border font-mono text-xs font-bold text-foreground">
+                                                                <Hash size={11} className="text-muted-foreground" />
                                                                 {batch.outputHsCode}
                                                             </span>
                                                         )}
-                                                        <span className="text-xs text-slate-400 font-medium">
+                                                        <span className="text-xs text-muted-foreground font-medium">
                                                             {new Date(batch.date).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })} • {batch.warehouseName}
                                                         </span>
                                                         {isFullySettled ? (
-                                                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-black bg-emerald-100 text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-300">
+                                                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-black bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25">
                                                                 <CheckCircle2 size={12} /> All Cleared
                                                             </span>
                                                         ) : isPartiallySettled ? (
-                                                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-black bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300">
+                                                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-black bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/25">
                                                                 <AlertTriangle size={12} /> Partially Settled
                                                             </span>
                                                         ) : (
-                                                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-black bg-rose-100 text-rose-800 dark:bg-rose-500/20 dark:text-rose-300">
+                                                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-black bg-destructive/10 text-destructive border border-destructive/25">
                                                                 <Clock size={12} /> Demands Open
                                                             </span>
                                                         )}
                                                     </div>
                                                     <div className="flex items-center gap-4">
                                                         <div className="text-right">
-                                                            <span className="text-[10px] uppercase font-bold text-slate-400 block">Remaining Liability</span>
+                                                            <span className="text-[10px] uppercase font-bold text-muted-foreground block">Remaining Liability</span>
                                                             <span className={cn(
                                                                 "text-sm font-mono font-black",
-                                                                batch.remainingLiability > 0 ? "text-rose-600 dark:text-rose-400" : "text-emerald-600 dark:text-emerald-400"
+                                                                batch.remainingLiability > 0 ? "text-destructive" : "text-emerald-600 dark:text-emerald-400"
                                                             )}>
                                                                 Rs. {batch.remainingLiability.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                                                             </span>
@@ -1518,7 +1516,7 @@ export default function ProductionDashboard() {
                                                                 e.stopPropagation();
                                                                 setSelectedBatchForDrillDown(batch);
                                                             }}
-                                                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 hover:bg-indigo-600 hover:text-white transition-all"
+                                                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-primary/10 text-primary border border-primary/25 hover:bg-primary hover:text-primary-foreground transition-all cursor-pointer"
                                                         >
                                                             <Eye size={13} />
                                                             <span>Drill Down</span>
@@ -1529,12 +1527,12 @@ export default function ProductionDashboard() {
                                                 {/* Output & Stages 4-Column Grid */}
                                                 <div className="grid grid-cols-1 md:grid-cols-4 gap-3.5 items-stretch">
                                                     {/* Output Product */}
-                                                    <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-100 dark:border-slate-800 flex flex-col justify-between">
-                                                        <span className="inline-flex items-center gap-1.5 text-[10px] uppercase font-bold text-slate-400">
-                                                            <Package size={12} className="text-indigo-500" />
+                                                    <div className="p-4 rounded-xl bg-muted/25 border border-border/70 flex flex-col justify-between">
+                                                        <span className="inline-flex items-center gap-1.5 text-[10px] uppercase font-bold text-muted-foreground">
+                                                            <Package size={12} className="text-primary" />
                                                             Output Product
                                                         </span>
-                                                        <div className="font-black text-slate-900 dark:text-white text-sm mt-1">{batch.outputProductName}</div>
+                                                        <div className="font-black text-foreground text-sm mt-1">{batch.outputProductName}</div>
                                                         <div className="text-xs font-bold text-slate-600 dark:text-slate-400 mt-1.5 font-mono">
                                                             {batch.outputQuantity.toLocaleString()} {batch.outputUnit} Produced
                                                             {batch.outputNetWeightKg && batch.outputUnit !== "KG" && (
@@ -1628,37 +1626,37 @@ export default function ProductionDashboard() {
             {/* DRILL-DOWN MODAL: Full-Width Expansive Dialog (No Screen Waste)           */}
             {/* ========================================================================= */}
             {selectedBatchForDrillDown && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 md:p-6 bg-slate-950/75 backdrop-blur-md animate-in fade-in duration-200">
+                <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 md:p-6 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
                     <div 
-                        className="bg-white dark:bg-slate-900 w-full max-w-[97vw] 2xl:max-w-[95rem] rounded-[2rem] border border-slate-200 dark:border-slate-800 shadow-2xl flex flex-col max-h-[96vh] h-[92vh] overflow-hidden animate-in zoom-in-95 duration-200"
+                        className="bg-card w-full max-w-[97vw] 2xl:max-w-[95rem] rounded-2xl border border-border shadow-2xl flex flex-col max-h-[96vh] h-[92vh] overflow-hidden animate-in zoom-in-95 duration-200"
                         onClick={(e) => e.stopPropagation()}
                     >
                         {/* Modal Header */}
-                        <div className="p-6 md:px-8 md:py-6 border-b border-slate-200 dark:border-slate-800 flex justify-between items-start bg-slate-50/80 dark:bg-slate-800/40">
+                        <div className="p-6 md:px-8 md:py-6 border-b border-border flex justify-between items-start bg-muted/20">
                             <div>
                                 <div className="flex items-center gap-3 flex-wrap">
-                                    <span className="font-mono text-sm font-black px-3.5 py-1 rounded-xl bg-indigo-50 dark:bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 shadow-xs">
+                                    <span className="font-mono text-sm font-black px-3.5 py-1 rounded-xl bg-primary/10 text-primary border border-primary/25 shadow-xs">
                                         {selectedBatchForDrillDown.batchNo}
                                     </span>
-                                    <span className="text-xs font-bold text-slate-500 flex items-center gap-1.5">
-                                        <Clock size={14} className="text-slate-400" />
+                                    <span className="text-xs font-bold text-muted-foreground flex items-center gap-1.5">
+                                        <Clock size={14} className="text-muted-foreground" />
                                         {new Date(selectedBatchForDrillDown.date).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' })}
                                     </span>
-                                    <span className="text-xs font-bold px-3 py-1 rounded-full bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300">
+                                    <span className="text-xs font-bold px-3 py-1 rounded-full bg-muted text-foreground border border-border">
                                         Warehouse: {selectedBatchForDrillDown.warehouseName}
                                     </span>
                                     {selectedBatchForDrillDown.overallStatus === "FULLY_SETTLED" ? (
-                                        <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-black bg-emerald-100 text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-300">
+                                        <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-black bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25">
                                             <CheckCircle2 size={14} />
                                             All Stages Settled
                                         </span>
                                     ) : selectedBatchForDrillDown.overallStatus === "PARTIALLY_SETTLED" ? (
-                                        <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-black bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300">
+                                        <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-black bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/25">
                                             <AlertTriangle size={14} />
                                             Partially Settled (Some Stages Remaining)
                                         </span>
                                     ) : (
-                                        <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-black bg-rose-100 text-rose-800 dark:bg-rose-500/20 dark:text-rose-300">
+                                        <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-black bg-destructive/10 text-destructive border border-destructive/25">
                                             <Clock size={14} />
                                             Demands Open
                                         </span>
@@ -1666,16 +1664,16 @@ export default function ProductionDashboard() {
                                 </div>
 
                                 <div className="flex items-center gap-3 pt-2.5 flex-wrap">
-                                    <h2 className="text-2xl md:text-3xl font-black text-slate-900 dark:text-white">
+                                    <h2 className="text-2xl md:text-3xl font-black text-foreground">
                                         {selectedBatchForDrillDown.outputProductName}
                                     </h2>
-                                    <span className="text-base font-bold text-slate-500">
+                                    <span className="text-base font-bold text-muted-foreground">
                                         • {selectedBatchForDrillDown.outputQuantity.toLocaleString()} {selectedBatchForDrillDown.outputUnit} Produced
                                         {selectedBatchForDrillDown.outputNetWeightKg && selectedBatchForDrillDown.outputUnit !== "KG" && ` (${selectedBatchForDrillDown.outputNetWeightKg.toLocaleString()} KG Net)`}
                                     </span>
                                 </div>
                                 {selectedBatchForDrillDown.specNotes && (
-                                    <div className="text-xs font-mono text-slate-500 dark:text-slate-400 mt-1 bg-slate-100 dark:bg-slate-800 px-2.5 py-0.5 rounded-md inline-block">
+                                    <div className="text-xs font-mono text-muted-foreground mt-1 bg-muted px-2.5 py-0.5 rounded-md inline-block border border-border/60">
                                         {selectedBatchForDrillDown.specNotes}
                                     </div>
                                 )}
@@ -1683,7 +1681,7 @@ export default function ProductionDashboard() {
 
                             <button
                                 onClick={() => setSelectedBatchForDrillDown(null)}
-                                className="p-2.5 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+                                className="p-2.5 text-muted-foreground hover:text-foreground rounded-full hover:bg-muted transition-colors cursor-pointer"
                                 title="Close (Esc)"
                             >
                                 <X size={24} />
@@ -1693,43 +1691,43 @@ export default function ProductionDashboard() {
                         {/* Modal Body: Generously Spacious Scrollable Area */}
                         <div className="p-6 md:p-8 overflow-y-auto space-y-8 flex-1">
                             {/* Summary Metrics Bar: Wide 4 Columns */}
-                            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 p-5 rounded-2xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-800">
+                            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 p-5 rounded-2xl bg-muted/25 border border-border">
                                 <div className="space-y-1">
-                                    <span className="text-slate-400 uppercase font-black tracking-wider text-[10px]">Total Demanded Qty</span>
-                                    <div className="text-xl font-black text-slate-800 dark:text-slate-100">
+                                    <span className="text-muted-foreground uppercase font-black tracking-wider text-[10px]">Total Demanded Qty</span>
+                                    <div className="text-xl font-black font-mono text-foreground">
                                         {selectedBatchForDrillDown.totalDemanded.toLocaleString()} Units
                                     </div>
-                                    <div className="text-xs text-slate-400 font-medium">Across all production stages</div>
+                                    <div className="text-xs text-muted-foreground font-medium">Across all production stages</div>
                                 </div>
                                 <div className="space-y-1">
-                                    <span className="text-slate-400 uppercase font-black tracking-wider text-[10px]">Total Settled Qty</span>
-                                    <div className="text-xl font-black text-emerald-600 dark:text-emerald-400">
+                                    <span className="text-muted-foreground uppercase font-black tracking-wider text-[10px]">Total Settled Qty</span>
+                                    <div className="text-xl font-black font-mono text-emerald-600 dark:text-emerald-400">
                                         {selectedBatchForDrillDown.totalSettledQty.toLocaleString()} Units
                                     </div>
-                                    <div className="text-xs text-emerald-600/80 font-medium">
+                                    <div className="text-xs text-emerald-600/80 dark:text-emerald-400/80 font-medium">
                                         {selectedBatchForDrillDown.totalDemanded > 0 ? ((selectedBatchForDrillDown.totalSettledQty / selectedBatchForDrillDown.totalDemanded) * 100).toFixed(1) : 0}% cleared
                                     </div>
                                 </div>
                                 <div className="space-y-1">
-                                    <span className="text-slate-400 uppercase font-black tracking-wider text-[10px]">Total Booked Cost</span>
-                                    <div className="text-xl font-black text-slate-800 dark:text-slate-100">
+                                    <span className="text-muted-foreground uppercase font-black tracking-wider text-[10px]">Total Booked Cost</span>
+                                    <div className="text-xl font-black font-mono text-foreground">
                                         Rs. {selectedBatchForDrillDown.totalAccrualValue.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                                     </div>
-                                    <div className="text-xs text-slate-400 font-medium">Initial booked liabilities</div>
+                                    <div className="text-xs text-muted-foreground font-medium">Initial booked liabilities</div>
                                 </div>
                                 <div className="space-y-1">
-                                    <span className="text-slate-400 uppercase font-black tracking-wider text-[10px]">Remaining Unsettled Liability</span>
-                                    <div className="text-xl font-black text-rose-600 dark:text-rose-400">
+                                    <span className="text-muted-foreground uppercase font-black tracking-wider text-[10px]">Remaining Unsettled Liability</span>
+                                    <div className="text-xl font-black font-mono text-destructive">
                                         Rs. {selectedBatchForDrillDown.remainingLiability.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                                     </div>
-                                    <div className="text-xs text-rose-600/80 font-medium">Awaiting stock/invoice offset</div>
+                                    <div className="text-xs text-destructive/80 font-medium">Awaiting stock/invoice offset</div>
                                 </div>
                             </div>
 
                             {/* Stage-wise Detailed Cards: Wide 3 Columns */}
                             <div className="space-y-3">
-                                <h3 className="text-base font-black text-slate-900 dark:text-white flex items-center gap-2">
-                                    <Layers size={18} className="text-indigo-500" />
+                                <h3 className="text-base font-black text-foreground flex items-center gap-2">
+                                    <Layers size={18} className="text-primary" />
                                     <span>Stage Allocation &amp; Settlement Breakdown</span>
                                 </h3>
 
@@ -1980,14 +1978,14 @@ export default function ProductionDashboard() {
 
                             {/* Complete Accrual Lines Table: Full Width with whitespace-nowrap */}
                             <div className="space-y-3">
-                                <h3 className="text-base font-black text-slate-900 dark:text-white flex items-center gap-2">
-                                    <FileText size={18} className="text-indigo-500" />
+                                <h3 className="text-base font-black text-foreground flex items-center gap-2">
+                                    <FileText size={18} className="text-primary" />
                                     <span>Detailed Accrual Ledger Lines</span>
                                 </h3>
 
-                                <div className="overflow-x-auto rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs">
+                                <div className="overflow-x-auto rounded-2xl border border-primary/20 shadow-xs">
                                     <table className="w-full text-left text-xs">
-                                        <thead className="bg-slate-50 dark:bg-slate-800/80 text-slate-700 dark:text-slate-300 uppercase tracking-wider font-bold">
+                                        <thead className="border-b border-primary/20 bg-primary/12 text-[11px] font-bold uppercase tracking-wider text-foreground">
                                             <tr>
                                                 <th className="px-5 py-3.5 whitespace-nowrap">Accrual #</th>
                                                 <th className="px-5 py-3.5 whitespace-nowrap">Stage</th>
@@ -2001,52 +1999,52 @@ export default function ProductionDashboard() {
                                                 <th className="px-5 py-3.5 whitespace-nowrap text-center">Status</th>
                                             </tr>
                                         </thead>
-                                        <tbody className="divide-y divide-slate-100 dark:divide-slate-800 bg-white dark:bg-slate-900">
+                                        <tbody className="divide-y divide-border/60 bg-card">
                                             {[
                                                 ...(selectedBatchForDrillDown.stages?.yarn?.accruals || []),
                                                 ...(selectedBatchForDrillDown.stages?.weaving?.accruals || []),
                                                 ...(selectedBatchForDrillDown.stages?.dyeingFinish?.accruals || []),
                                                 ...(selectedBatchForDrillDown.stages?.other || [])
                                             ].map((acc: any) => (
-                                                <tr key={acc.id} className="hover:bg-slate-50/80 dark:hover:bg-slate-800/40">
-                                                    <td className="px-5 py-3.5 font-mono font-bold text-indigo-600 dark:text-indigo-400 whitespace-nowrap">
+                                                <tr key={acc.id} className="hover:bg-primary/[0.04]">
+                                                    <td className="px-5 py-3.5 font-mono font-bold text-primary whitespace-nowrap">
                                                         {acc.accrualNo}
                                                     </td>
-                                                    <td className="px-5 py-3.5 font-bold uppercase text-slate-500 whitespace-nowrap">
+                                                    <td className="px-5 py-3.5 font-bold uppercase text-muted-foreground whitespace-nowrap">
                                                         {acc.serviceType || acc.stage}
                                                     </td>
-                                                    <td className="px-5 py-3.5 font-black text-slate-900 dark:text-white whitespace-nowrap">
+                                                    <td className="px-5 py-3.5 font-black text-foreground whitespace-nowrap">
                                                         {acc.productName}
                                                     </td>
-                                                    <td className="px-5 py-3.5 text-slate-600 dark:text-slate-300 whitespace-nowrap">
+                                                    <td className="px-5 py-3.5 text-muted-foreground whitespace-nowrap">
                                                         {acc.supplierName}
                                                     </td>
-                                                    <td className="px-5 py-3.5 text-right font-medium text-slate-700 dark:text-slate-300 whitespace-nowrap">
+                                                    <td className="px-5 py-3.5 text-right font-mono font-medium text-foreground whitespace-nowrap">
                                                         {acc.qty.toLocaleString()} {acc.unit}
                                                     </td>
-                                                    <td className="px-5 py-3.5 text-right font-bold text-emerald-600 dark:text-emerald-400 whitespace-nowrap">
+                                                    <td className="px-5 py-3.5 text-right font-mono font-bold text-emerald-600 dark:text-emerald-400 whitespace-nowrap">
                                                         {acc.billedQty.toLocaleString()} {acc.unit}
                                                     </td>
-                                                    <td className="px-5 py-3.5 text-right font-bold text-rose-600 dark:text-rose-400 whitespace-nowrap">
+                                                    <td className="px-5 py-3.5 text-right font-mono font-bold text-destructive whitespace-nowrap">
                                                         {acc.remainingQty.toLocaleString()} {acc.unit}
                                                     </td>
-                                                    <td className="px-5 py-3.5 text-right text-slate-500 whitespace-nowrap">
+                                                    <td className="px-5 py-3.5 text-right font-mono text-muted-foreground whitespace-nowrap">
                                                         Rs. {acc.rate.toFixed(2)}
                                                     </td>
-                                                    <td className="px-5 py-3.5 text-right font-black text-slate-900 dark:text-white whitespace-nowrap">
+                                                    <td className="px-5 py-3.5 text-right font-mono font-black text-foreground whitespace-nowrap">
                                                         Rs. {acc.remainingAmount.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                                                     </td>
                                                     <td className="px-5 py-3.5 text-center whitespace-nowrap">
                                                         {acc.isSettled ? (
-                                                            <span className="px-3 py-1 rounded-full text-[11px] font-black bg-emerald-100 text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-300">
+                                                            <span className="px-3 py-1 rounded-full text-[11px] font-black bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25">
                                                                 BILLED
                                                             </span>
                                                         ) : acc.billedQty > 0 ? (
-                                                            <span className="px-3 py-1 rounded-full text-[11px] font-black bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300">
+                                                            <span className="px-3 py-1 rounded-full text-[11px] font-black bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/25">
                                                                 PARTIAL
                                                             </span>
                                                         ) : (
-                                                            <span className="px-3 py-1 rounded-full text-[11px] font-black bg-rose-100 text-rose-800 dark:bg-rose-500/20 dark:text-rose-300">
+                                                            <span className="px-3 py-1 rounded-full text-[11px] font-black bg-destructive/10 text-destructive border border-destructive/25">
                                                                 PENDING
                                                             </span>
                                                         )}
@@ -2060,10 +2058,10 @@ export default function ProductionDashboard() {
                         </div>
 
                         {/* Modal Footer */}
-                        <div className="p-6 md:px-8 md:py-5 border-t border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-800/40 flex flex-wrap justify-between items-center gap-4">
+                        <div className="p-6 md:px-8 md:py-5 border-t border-border bg-muted/20 flex flex-wrap justify-between items-center gap-4">
                             <button
                                 onClick={() => setSelectedBatchForDrillDown(null)}
-                                className="px-6 py-2.5 rounded-xl text-xs font-bold border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-100 transition-colors"
+                                className="px-6 py-2.5 rounded-xl text-xs font-bold border border-border bg-card text-foreground hover:bg-muted transition-colors cursor-pointer"
                             >
                                 Close Drill Down
                             </button>
@@ -2072,7 +2070,7 @@ export default function ProductionDashboard() {
                                 {selectedBatchForDrillDown.batchId !== 'standalone-accruals' && (
                                     <button
                                         onClick={() => router.push(`/finance/production/execution/${selectedBatchForDrillDown.batchId}`)}
-                                        className="flex items-center gap-2 px-6 py-2.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-white transition-all border border-slate-700 shadow-sm"
+                                        className="flex items-center gap-2 px-6 py-2.5 rounded-xl text-xs font-bold bg-muted hover:bg-muted/80 text-foreground transition-all border border-border shadow-sm cursor-pointer"
                                     >
                                         <span>Inspect Batch Execution</span>
                                         <ArrowUpRight size={15} />
@@ -2081,7 +2079,7 @@ export default function ProductionDashboard() {
 
                                 <button
                                     onClick={() => router.push(`/finance/purchase/invoices/new?sourceType=PRODUCTION&batchId=${selectedBatchForDrillDown.batchId}`)}
-                                    className="flex items-center gap-2 px-6 py-2.5 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white shadow-lg shadow-indigo-500/30 transition-all"
+                                    className="flex items-center gap-2 px-6 py-2.5 rounded-xl text-xs font-bold bg-primary hover:bg-primary/90 text-primary-foreground shadow-sm transition-all cursor-pointer"
                                 >
                                     <span>Settle via Invoice / Stock</span>
                                     <ArrowRight size={15} />
@@ -2096,23 +2094,23 @@ export default function ProductionDashboard() {
             {/* SETTLED ACCRUALS & CLEARING RECORDS MODAL (CRUD: View / Edit / Revert)    */}
             {/* ========================================================================= */}
             {isSettledHistoryOpen && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 md:p-6 bg-slate-950/75 backdrop-blur-md animate-in fade-in duration-200">
+                <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 md:p-6 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
                     <div 
-                        className="bg-white dark:bg-slate-900 w-full max-w-[97vw] 2xl:max-w-[95rem] rounded-[2rem] border border-slate-200 dark:border-slate-800 shadow-2xl flex flex-col max-h-[96vh] h-[92vh] overflow-hidden animate-in zoom-in-95 duration-200"
+                        className="bg-card w-full max-w-[97vw] 2xl:max-w-[95rem] rounded-2xl border border-border shadow-2xl flex flex-col max-h-[96vh] h-[92vh] overflow-hidden animate-in zoom-in-95 duration-200"
                         onClick={(e) => e.stopPropagation()}
                     >
                         {/* Header */}
-                        <div className="p-6 md:px-8 md:py-6 border-b border-slate-200 dark:border-slate-800 flex justify-between items-start bg-slate-50/80 dark:bg-slate-800/40">
+                        <div className="p-6 md:px-8 md:py-6 border-b border-border flex justify-between items-start bg-muted/20">
                             <div>
                                 <div className="flex items-center gap-3">
-                                    <div className="p-2.5 rounded-2xl bg-emerald-500/10 text-emerald-500 border border-emerald-500/20">
+                                    <div className="p-2.5 rounded-2xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
                                         <History size={24} />
                                     </div>
                                     <div>
-                                        <h2 className="text-xl md:text-2xl font-black text-slate-900 dark:text-white">
+                                        <h2 className="text-xl md:text-2xl font-black text-foreground">
                                             Settled Accruals &amp; Stock Clearing History
                                         </h2>
-                                        <p className="text-xs text-slate-500 mt-0.5">
+                                        <p className="text-xs text-muted-foreground mt-0.5">
                                             Complete audit trail of all production demands settled against warehouse inventory or vendor purchase bills.
                                         </p>
                                     </div>
@@ -2120,24 +2118,24 @@ export default function ProductionDashboard() {
                             </div>
                             <button
                                 onClick={() => setIsSettledHistoryOpen(false)}
-                                className="p-2 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+                                className="p-2 text-muted-foreground hover:text-foreground rounded-full hover:bg-muted transition-colors cursor-pointer"
                             >
                                 <X size={22} />
                             </button>
                         </div>
 
                         {/* Search, HS Code Filter & Summary Bar */}
-                        <div className="p-4 sm:p-5 border-b border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/20 space-y-3">
+                        <div className="p-4 sm:p-5 border-b border-border bg-muted/15 space-y-3">
                             <div className="flex flex-col lg:flex-row justify-between items-stretch lg:items-center gap-3">
                                 <div className="flex flex-wrap items-center gap-2.5 flex-1">
                                     <div className="relative flex-1 min-w-[220px] max-w-md">
-                                        <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+                                        <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground" />
                                         <input
                                             type="text"
                                             value={settledSearch}
                                             onChange={(e) => setSettledSearch(e.target.value)}
                                             placeholder="Filter by Accrual #, Product, HS Code, Warehouse, Lot, JV #..."
-                                            className="w-full pl-9 pr-4 py-2 text-xs font-medium rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 outline-none focus:ring-2 focus:ring-emerald-500"
+                                            className="w-full pl-9 pr-4 py-2 text-xs font-medium rounded-xl border border-border bg-background text-foreground outline-none focus:ring-2 focus:ring-primary/30"
                                         />
                                     </div>
                                     <div className="w-64 sm:w-72">
@@ -2153,7 +2151,7 @@ export default function ProductionDashboard() {
                                     <select
                                         value={settledModeFilter}
                                         onChange={(e) => setSettledModeFilter(e.target.value as any)}
-                                        className="px-3 py-2 text-xs font-bold rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 outline-none focus:ring-2 focus:ring-emerald-500"
+                                        className="px-3 py-2 text-xs font-bold rounded-xl border border-border bg-background text-foreground outline-none focus:ring-2 focus:ring-primary/30"
                                     >
                                         <option value="ALL">All Modes</option>
                                         <option value="STOCK">Stock Deductions</option>
@@ -2167,7 +2165,7 @@ export default function ProductionDashboard() {
                                                 setSettledHsFilter("ALL");
                                                 setSettledModeFilter("ALL");
                                             }}
-                                            className="px-3 py-2 rounded-xl text-xs font-bold bg-rose-50 dark:bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-500/20 flex items-center gap-1"
+                                            className="px-3 py-2 rounded-xl text-xs font-bold bg-destructive/10 text-destructive border border-destructive/20 flex items-center gap-1 cursor-pointer"
                                         >
                                             <RotateCcw size={12} /> Reset
                                         </button>
@@ -2175,20 +2173,20 @@ export default function ProductionDashboard() {
                                 </div>
 
                                 <div className="flex items-center gap-2 flex-wrap">
-                                    <span className="text-xs font-bold px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300">
+                                    <span className="text-xs font-bold px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25">
                                         Stock: {settledHistory.filter(s => s.settlementType === 'STOCK').length}
                                     </span>
-                                    <span className="text-xs font-bold px-3 py-1 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-950/40 dark:text-amber-300">
+                                    <span className="text-xs font-bold px-3 py-1 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/25">
                                         Invoices: {settledHistory.filter(s => s.settlementType === 'INVOICE').length}
                                     </span>
                                 </div>
                             </div>
 
                             {/* Totals & Bulk Select / Delete Bar */}
-                            <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-200/70 dark:border-slate-800 text-xs">
+                            <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-border/60 text-xs">
                                 <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                                    <span className="font-bold text-slate-500 dark:text-slate-400">
-                                        Filter Total: <strong className="text-slate-900 dark:text-white font-mono">{settledTotals.filterCount}</strong> Record(s)
+                                    <span className="font-bold text-muted-foreground">
+                                        Filter Total: <strong className="text-foreground font-mono">{settledTotals.filterCount}</strong> Record(s)
                                         {" • "}
                                         <strong className="text-amber-600 dark:text-amber-400 font-mono">{settledTotals.filterQty.toLocaleString(undefined, { maximumFractionDigits: 2 })} KG</strong>
                                         {" • "}
@@ -2196,8 +2194,8 @@ export default function ProductionDashboard() {
                                     </span>
                                     {settledTotals.selectedCount > 0 && (
                                         <>
-                                            <span className="text-slate-300 dark:text-slate-700">|</span>
-                                            <span className="font-bold text-indigo-600 dark:text-indigo-400">
+                                            <span className="text-border">|</span>
+                                            <span className="font-bold text-primary">
                                                 Selected: <strong className="font-mono">{settledTotals.selectedCount}</strong>
                                                 {" • "}
                                                 <strong className="font-mono">{settledTotals.selectedQty.toLocaleString(undefined, { maximumFractionDigits: 2 })} KG</strong>
@@ -2218,7 +2216,7 @@ export default function ProductionDashboard() {
                                                 setSelectedSettlementIds(new Set(filteredSettledHistory.map((s: any) => s.id)));
                                             }
                                         }}
-                                        className="px-3 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-500/30 font-bold hover:bg-indigo-600 hover:text-white transition-colors cursor-pointer"
+                                        className="px-3 py-1 rounded-lg bg-primary/10 text-primary border border-primary/25 font-bold hover:bg-primary hover:text-primary-foreground transition-colors cursor-pointer"
                                     >
                                         {settledTotals.allFilteredSelected ? "Unselect All" : `Select All (${settledTotals.filterCount})`}
                                     </button>
@@ -2227,7 +2225,7 @@ export default function ProductionDashboard() {
                                             type="button"
                                             disabled={isBulkReverting}
                                             onClick={handleBulkRevertSettlements}
-                                            className="px-3.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-black flex items-center gap-1.5 shadow-sm transition-colors disabled:opacity-50 cursor-pointer"
+                                            className="px-3.5 py-1 rounded-lg bg-destructive hover:bg-destructive/90 text-destructive-foreground font-black flex items-center gap-1.5 shadow-sm transition-colors disabled:opacity-50 cursor-pointer"
                                         >
                                             <Trash2 size={13} /> {isBulkReverting ? "Deleting..." : `Delete Selected (${settledTotals.selectedCount})`}
                                         </button>
@@ -2239,15 +2237,15 @@ export default function ProductionDashboard() {
                         {/* Table */}
                         <div className="flex-1 overflow-y-auto">
                             {filteredSettledHistory.length === 0 ? (
-                                <div className="text-center py-24 text-slate-400 space-y-2">
-                                    <History size={40} className="mx-auto text-slate-300 dark:text-slate-600 animate-pulse" />
-                                    <p className="font-bold text-sm text-slate-700 dark:text-slate-300">No Settled Accrual Records Found</p>
-                                    <p className="text-xs text-slate-400">Accruals settled from physical warehouse stock or bills will appear here.</p>
+                                <div className="text-center py-24 text-muted-foreground space-y-2">
+                                    <History size={40} className="mx-auto text-muted-foreground/40 animate-pulse" />
+                                    <p className="font-bold text-sm text-foreground">No Settled Accrual Records Found</p>
+                                    <p className="text-xs text-muted-foreground">Accruals settled from physical warehouse stock or bills will appear here.</p>
                                 </div>
                             ) : (
                                 <div className="overflow-x-auto">
                                     <table className="w-full text-left text-xs min-w-[1150px]">
-                                        <thead className="bg-slate-50 dark:bg-slate-800/60 uppercase tracking-wider text-[11px] font-bold text-slate-700 dark:text-slate-300 border-b border-slate-200 dark:border-slate-800">
+                                        <thead className="border-b border-primary/20 bg-primary/12 text-[11px] font-bold uppercase tracking-wider text-foreground">
                                             <tr>
                                                 <th className="px-4 py-4 w-10 text-center">
                                                     <input
@@ -2260,7 +2258,7 @@ export default function ProductionDashboard() {
                                                                 setSelectedSettlementIds(new Set(filteredSettledHistory.map((s: any) => s.id)));
                                                             }
                                                         }}
-                                                        className="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500 cursor-pointer"
+                                                        className="w-4 h-4 rounded accent-primary cursor-pointer"
                                                     />
                                                 </th>
                                                 <th className="px-4 py-4">Accrual #</th>
@@ -2275,14 +2273,14 @@ export default function ProductionDashboard() {
                                                 <th className="px-4 py-4 text-center">Actions</th>
                                             </tr>
                                         </thead>
-                                        <tbody className="divide-y divide-slate-100 dark:divide-slate-800/80">
+                                        <tbody className="divide-y divide-border/60">
                                             {groupedSettledHistory.map((group) => {
                                                 const renderSingleRow = (s: any, isChild = false) => (
                                                     <tr
                                                         key={s.id}
                                                         className={cn(
-                                                            "hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition-colors",
-                                                            isChild && "bg-slate-50/50 dark:bg-slate-800/20"
+                                                            "hover:bg-primary/[0.04] transition-colors",
+                                                            isChild && "bg-muted/20"
                                                         )}
                                                     >
                                                         <td className="px-4 py-3.5 text-center">
@@ -2297,42 +2295,42 @@ export default function ProductionDashboard() {
                                                                         return next;
                                                                     });
                                                                 }}
-                                                                className="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500 cursor-pointer"
+                                                                className="w-4 h-4 rounded accent-primary cursor-pointer"
                                                             />
                                                         </td>
-                                                        <td className="px-4 py-3.5 font-mono font-black text-indigo-600 dark:text-indigo-400 whitespace-nowrap">
-                                                            {isChild && <span className="text-slate-400 mr-1.5">↳</span>}
+                                                        <td className="px-4 py-3.5 font-mono font-black text-primary whitespace-nowrap">
+                                                            {isChild && <span className="text-muted-foreground mr-1.5">↳</span>}
                                                             {s.accrualNo}
                                                         </td>
-                                                        <td className="px-4 py-3.5 font-mono text-slate-500 whitespace-nowrap">
+                                                        <td className="px-4 py-3.5 font-mono text-muted-foreground whitespace-nowrap">
                                                             {s.settlementDate || "-"}
                                                         </td>
                                                         <td className="px-4 py-3.5 text-center whitespace-nowrap">
                                                             {s.settlementType === 'STOCK' ? (
-                                                                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+                                                                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25">
                                                                     <Package size={11} /> Stock Out
                                                                 </span>
                                                             ) : (
-                                                                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 dark:bg-amber-950/40 dark:text-amber-300 border border-amber-200 dark:border-amber-800">
+                                                                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/25">
                                                                     <Receipt size={11} /> Invoice
                                                                 </span>
                                                             )}
                                                         </td>
                                                         <td className="px-4 py-3.5">
-                                                            <div className="font-bold text-slate-900 dark:text-white text-xs">{s.productName}</div>
-                                                            <div className="text-[11px] text-slate-400 font-mono mt-0.5 flex flex-wrap items-center gap-1.5">
+                                                            <div className="font-bold text-foreground text-xs">{s.productName}</div>
+                                                            <div className="text-[11px] text-muted-foreground font-mono mt-0.5 flex flex-wrap items-center gap-1.5">
                                                                 <span>{s.productCode || '-'}</span>
                                                                 {s.hsCode && (
-                                                                    <span className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold">
+                                                                    <span className="px-1.5 py-0.5 rounded bg-muted text-foreground font-bold border border-border/60">
                                                                         HS: {s.hsCode}
                                                                     </span>
                                                                 )}
                                                             </div>
                                                             {s.outputProductName && s.outputProductName !== '-' && (
-                                                                <div className="text-[11px] text-indigo-600 dark:text-indigo-400 font-semibold mt-0.5 flex flex-wrap items-center gap-1">
+                                                                <div className="text-[11px] text-primary font-semibold mt-0.5 flex flex-wrap items-center gap-1">
                                                                     <span>🎯 {s.outputProductName}</span>
                                                                     {s.outputProductHsCode && (
-                                                                        <span className="px-1.5 py-0.5 rounded bg-indigo-50 dark:bg-indigo-950/50 font-mono text-[10px]">
+                                                                        <span className="px-1.5 py-0.5 rounded bg-primary/10 font-mono text-[10px]">
                                                                             HS: {s.outputProductHsCode}
                                                                         </span>
                                                                     )}
@@ -2340,15 +2338,15 @@ export default function ProductionDashboard() {
                                                             )}
                                                         </td>
                                                         <td className="px-4 py-3.5">
-                                                            <div className="font-semibold text-slate-700 dark:text-slate-300">{s.warehouseName}</div>
+                                                            <div className="font-semibold text-foreground">{s.warehouseName}</div>
                                                             {s.lotNo && s.lotNo !== '-' && (
-                                                                <div className="text-[11px] text-slate-400 font-mono mt-0.5">Lot: {s.lotNo}</div>
+                                                                <div className="text-[11px] text-muted-foreground font-mono mt-0.5">Lot: {s.lotNo}</div>
                                                             )}
                                                         </td>
-                                                        <td className="px-4 py-3.5 text-right font-mono font-bold text-slate-900 dark:text-white whitespace-nowrap">
+                                                        <td className="px-4 py-3.5 text-right font-mono font-bold text-foreground whitespace-nowrap">
                                                             {Number(s.qty).toLocaleString()} KG
                                                         </td>
-                                                        <td className="px-4 py-3.5 text-right font-mono text-slate-600 dark:text-slate-300 whitespace-nowrap">
+                                                        <td className="px-4 py-3.5 text-right font-mono text-muted-foreground whitespace-nowrap">
                                                             Rs. {Number(s.rate).toFixed(2)}
                                                         </td>
                                                         <td className="px-4 py-3.5 text-right font-mono font-black text-emerald-600 dark:text-emerald-400 whitespace-nowrap">
@@ -2356,11 +2354,11 @@ export default function ProductionDashboard() {
                                                         </td>
                                                         <td className="px-4 py-3.5 text-center whitespace-nowrap">
                                                             {s.journalEntry ? (
-                                                                <span className="font-mono text-xs font-bold bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 px-2.5 py-1 rounded-lg border border-indigo-200 dark:border-indigo-800">
+                                                                <span className="font-mono text-xs font-bold bg-primary/10 text-primary px-2.5 py-1 rounded-lg border border-primary/25">
                                                                     {s.journalEntry.number}
                                                                 </span>
                                                             ) : (
-                                                                <span className="text-slate-400 text-xs">-</span>
+                                                                <span className="text-muted-foreground text-xs">-</span>
                                                             )}
                                                         </td>
                                                         <td className="px-4 py-3.5 text-center whitespace-nowrap">
@@ -2368,7 +2366,7 @@ export default function ProductionDashboard() {
                                                                 <button
                                                                     type="button"
                                                                     onClick={() => setViewingSettlement(s)}
-                                                                    className="p-1.5 rounded-lg bg-indigo-50 text-indigo-700 hover:bg-indigo-100 dark:bg-indigo-950/50 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 transition-colors cursor-pointer"
+                                                                    className="p-1.5 rounded-lg bg-primary/10 text-primary hover:bg-primary hover:text-primary-foreground border border-primary/25 transition-colors cursor-pointer"
                                                                     title="View Details & GL Lines"
                                                                 >
                                                                     <Eye size={14} />
@@ -2423,7 +2421,7 @@ export default function ProductionDashboard() {
                                                                     return next;
                                                                 });
                                                             }}
-                                                            className="bg-indigo-50/40 dark:bg-indigo-950/20 hover:bg-indigo-50 dark:hover:bg-indigo-950/35 cursor-pointer transition-colors font-semibold"
+                                                            className="bg-primary/[0.04] hover:bg-primary/[0.08] cursor-pointer transition-colors font-semibold"
                                                         >
                                                             <td className="px-4 py-4 text-center" onClick={(e) => e.stopPropagation()}>
                                                                 <input
@@ -2439,54 +2437,54 @@ export default function ProductionDashboard() {
                                                                             return next;
                                                                         });
                                                                     }}
-                                                                    className="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500 cursor-pointer"
+                                                                    className="w-4 h-4 rounded accent-primary cursor-pointer"
                                                                 />
                                                             </td>
                                                             <td className="px-4 py-4 whitespace-nowrap">
-                                                                <span className="inline-flex items-center gap-1.5 font-black text-indigo-700 dark:text-indigo-300">
+                                                                <span className="inline-flex items-center gap-1.5 font-black text-primary">
                                                                     {isExpanded ? <ChevronDown size={15} /> : <ChevronRight size={15} />}
                                                                     <span>BULK ({group.items.length} Batches)</span>
                                                                 </span>
                                                             </td>
-                                                            <td className="px-4 py-4 font-mono text-slate-500 whitespace-nowrap">
+                                                            <td className="px-4 py-4 font-mono text-muted-foreground whitespace-nowrap">
                                                                 {lead.settlementDate || "-"}
                                                             </td>
                                                             <td className="px-4 py-4 text-center whitespace-nowrap">
                                                                 {lead.settlementType === 'STOCK' ? (
-                                                                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+                                                                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25">
                                                                         <Package size={11} /> Bulk Stock
                                                                     </span>
                                                                 ) : (
-                                                                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 dark:bg-amber-950/40 dark:text-amber-300 border border-amber-200 dark:border-amber-800">
+                                                                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/25">
                                                                         <Receipt size={11} /> Bulk Invoice
                                                                     </span>
                                                                 )}
                                                             </td>
                                                             <td className="px-4 py-4">
-                                                                <div className="font-bold text-slate-900 dark:text-white text-xs">
+                                                                <div className="font-bold text-foreground text-xs">
                                                                     {uniqueProds.length > 1 ? `${uniqueProds.length} Products (${uniqueProds.slice(0, 2).join(", ")}${uniqueProds.length > 2 ? "..." : ""})` : lead.productName}
                                                                 </div>
-                                                                <div className="text-[11px] text-slate-400 font-mono mt-0.5 flex flex-wrap items-center gap-1.5">
+                                                                <div className="text-[11px] text-muted-foreground font-mono mt-0.5 flex flex-wrap items-center gap-1.5">
                                                                     {uniqueHs.map((hs) => (
-                                                                        <span key={hs} className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold">
+                                                                        <span key={hs} className="px-1.5 py-0.5 rounded bg-muted text-foreground font-bold border border-border/60">
                                                                             HS: {hs}
                                                                         </span>
                                                                     ))}
-                                                                    <span className="text-indigo-500 font-sans font-bold">
+                                                                    <span className="text-primary font-sans font-bold">
                                                                         • Click to {isExpanded ? "hide" : "view"} {group.items.length} items
                                                                     </span>
                                                                 </div>
                                                             </td>
                                                             <td className="px-4 py-4">
-                                                                <div className="font-semibold text-slate-700 dark:text-slate-300">{lead.warehouseName}</div>
+                                                                <div className="font-semibold text-foreground">{lead.warehouseName}</div>
                                                                 {lead.lotNo && lead.lotNo !== '-' && (
-                                                                    <div className="text-[11px] text-slate-400 font-mono mt-0.5">Lot: {lead.lotNo}</div>
+                                                                    <div className="text-[11px] text-muted-foreground font-mono mt-0.5">Lot: {lead.lotNo}</div>
                                                                 )}
                                                             </td>
-                                                            <td className="px-4 py-4 text-right font-mono font-black text-slate-900 dark:text-white whitespace-nowrap">
+                                                            <td className="px-4 py-4 text-right font-mono font-black text-foreground whitespace-nowrap">
                                                                 {group.totalQty.toLocaleString(undefined, { maximumFractionDigits: 2 })} KG
                                                             </td>
-                                                            <td className="px-4 py-4 text-right font-mono text-slate-500 whitespace-nowrap">
+                                                            <td className="px-4 py-4 text-right font-mono text-muted-foreground whitespace-nowrap">
                                                                 Avg Rs. {avgGroupRate.toFixed(2)}
                                                             </td>
                                                             <td className="px-4 py-4 text-right font-mono font-black text-emerald-600 dark:text-emerald-400 whitespace-nowrap">
@@ -2494,11 +2492,11 @@ export default function ProductionDashboard() {
                                                             </td>
                                                             <td className="px-4 py-4 text-center whitespace-nowrap">
                                                                 {lead.journalEntry ? (
-                                                                    <span className="font-mono text-xs font-bold bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 px-2.5 py-1 rounded-lg border border-indigo-200 dark:border-indigo-800">
+                                                                    <span className="font-mono text-xs font-bold bg-primary/10 text-primary px-2.5 py-1 rounded-lg border border-primary/25">
                                                                         {lead.journalEntry.number}
                                                                     </span>
                                                                 ) : (
-                                                                    <span className="text-slate-400 text-xs">-</span>
+                                                                    <span className="text-muted-foreground text-xs">-</span>
                                                                 )}
                                                             </td>
                                                             <td className="px-4 py-4 text-center whitespace-nowrap" onClick={(e) => e.stopPropagation()}>
@@ -2512,7 +2510,7 @@ export default function ProductionDashboard() {
                                                                             return next;
                                                                         });
                                                                     }}
-                                                                    className="px-2.5 py-1 rounded-lg bg-indigo-100 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 text-[11px] font-bold hover:bg-indigo-200 transition-colors cursor-pointer"
+                                                                    className="px-2.5 py-1 rounded-lg bg-primary/10 text-primary text-[11px] font-bold hover:bg-primary hover:text-primary-foreground transition-colors cursor-pointer"
                                                                 >
                                                                     {isExpanded ? "Collapse" : "Expand"}
                                                                 </button>
@@ -2529,14 +2527,14 @@ export default function ProductionDashboard() {
                         </div>
 
                         {/* Footer */}
-                        <div className="p-5 border-t border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-800/40 flex justify-between items-center">
-                            <span className="text-xs text-slate-500 font-medium">
+                        <div className="p-5 border-t border-border bg-muted/20 flex justify-between items-center">
+                            <span className="text-xs text-muted-foreground font-medium">
                                 Changes made here automatically adjust Physical Stock Ledger and General Ledger balances.
                             </span>
                             <button
                                 type="button"
                                 onClick={() => setIsSettledHistoryOpen(false)}
-                                className="px-6 py-2.5 rounded-xl text-xs font-bold border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-100 transition-colors cursor-pointer"
+                                className="px-6 py-2.5 rounded-xl text-xs font-bold border border-border bg-card text-foreground hover:bg-muted transition-colors cursor-pointer"
                             >
                                 Close
                             </button>
@@ -2547,38 +2545,38 @@ export default function ProductionDashboard() {
 
             {/* Viewing Settlement Details Modal */}
             {viewingSettlement && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md">
+                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
                     <div 
-                        className="bg-white dark:bg-slate-900 w-full max-w-2xl rounded-[2rem] border border-slate-200 dark:border-slate-800 shadow-2xl flex flex-col max-h-[90vh] overflow-hidden"
+                        className="bg-card w-full max-w-2xl rounded-2xl border border-border shadow-2xl flex flex-col max-h-[90vh] overflow-hidden"
                         onClick={(e) => e.stopPropagation()}
                     >
-                        <div className="p-6 border-b border-slate-200 dark:border-slate-800 flex justify-between items-start bg-slate-50/80 dark:bg-slate-800/40">
+                        <div className="p-6 border-b border-border flex justify-between items-start bg-muted/20">
                             <div>
-                                <h3 className="text-lg font-black text-slate-900 dark:text-white">
+                                <h3 className="text-lg font-black text-foreground">
                                     Settlement Voucher Details
                                 </h3>
-                                <p className="text-xs text-slate-400 mt-0.5">
+                                <p className="text-xs text-muted-foreground mt-0.5">
                                     Accrual #{viewingSettlement.accrualNo} • {viewingSettlement.settlementType === 'STOCK' ? 'Warehouse Stock Deduction' : 'Vendor Bill'}
                                 </p>
                             </div>
                             <button
                                 onClick={() => setViewingSettlement(null)}
-                                className="p-2 text-slate-400 hover:text-slate-600 dark:hover:text-white rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                                className="p-2 text-muted-foreground hover:text-foreground rounded-xl hover:bg-muted cursor-pointer"
                             >
                                 <X size={20} />
                             </button>
                         </div>
 
                         <div className="p-6 space-y-4 overflow-y-auto flex-1">
-                            <div className="bg-slate-50 dark:bg-slate-800/60 p-4 rounded-2xl border border-slate-200 dark:border-slate-700/50 space-y-2 text-xs">
-                                <div className="flex justify-between"><span className="text-slate-400 font-bold uppercase">Product:</span><span className="font-black text-slate-900 dark:text-white">{viewingSettlement.productName}</span></div>
-                                <div className="flex justify-between"><span className="text-slate-400 font-bold uppercase">Warehouse:</span><span className="font-bold text-slate-800 dark:text-slate-200">{viewingSettlement.warehouseName}</span></div>
-                                <div className="flex justify-between"><span className="text-slate-400 font-bold uppercase">Settled Qty:</span><span className="font-black text-emerald-600 dark:text-emerald-400">{Number(viewingSettlement.qty).toLocaleString()} KG</span></div>
-                                <div className="flex justify-between"><span className="text-slate-400 font-bold uppercase">Cost Rate:</span><span className="font-mono font-bold text-slate-900 dark:text-white">Rs. {Number(viewingSettlement.rate).toFixed(2)}</span></div>
-                                <div className="flex justify-between pt-1 border-t border-slate-200 dark:border-slate-700"><span className="text-slate-500 font-black uppercase">Total Value:</span><span className="font-black text-indigo-600 dark:text-indigo-400 text-sm">Rs. {Number(viewingSettlement.amount).toLocaleString(undefined, { minimumFractionDigits: 2 })}</span></div>
-                                <div className="flex justify-between"><span className="text-slate-400 font-bold uppercase">Settlement Date:</span><span className="font-mono text-slate-600 dark:text-slate-300">{viewingSettlement.settlementDate}</span></div>
+                            <div className="bg-muted/25 p-4 rounded-2xl border border-border space-y-2 text-xs">
+                                <div className="flex justify-between"><span className="text-muted-foreground font-bold uppercase">Product:</span><span className="font-black text-foreground">{viewingSettlement.productName}</span></div>
+                                <div className="flex justify-between"><span className="text-muted-foreground font-bold uppercase">Warehouse:</span><span className="font-bold text-foreground">{viewingSettlement.warehouseName}</span></div>
+                                <div className="flex justify-between"><span className="text-muted-foreground font-bold uppercase">Settled Qty:</span><span className="font-black font-mono text-emerald-600 dark:text-emerald-400">{Number(viewingSettlement.qty).toLocaleString()} KG</span></div>
+                                <div className="flex justify-between"><span className="text-muted-foreground font-bold uppercase">Cost Rate:</span><span className="font-mono font-bold text-foreground">Rs. {Number(viewingSettlement.rate).toFixed(2)}</span></div>
+                                <div className="flex justify-between pt-1 border-t border-border"><span className="text-muted-foreground font-black uppercase">Total Value:</span><span className="font-black font-mono text-primary text-sm">Rs. {Number(viewingSettlement.amount).toLocaleString(undefined, { minimumFractionDigits: 2 })}</span></div>
+                                <div className="flex justify-between"><span className="text-muted-foreground font-bold uppercase">Settlement Date:</span><span className="font-mono text-foreground">{viewingSettlement.settlementDate}</span></div>
                                 {viewingSettlement.remarks && (
-                                    <div className="pt-2 border-t border-slate-200 dark:border-slate-700 text-slate-500">
+                                    <div className="pt-2 border-t border-border text-muted-foreground">
                                         <span className="font-bold">Remarks:</span> {viewingSettlement.remarks}
                                     </div>
                                 )}
@@ -2587,31 +2585,31 @@ export default function ProductionDashboard() {
                             {viewingSettlement.journalEntry ? (
                                 <div className="space-y-2">
                                     <div className="flex items-center justify-between text-xs">
-                                        <span className="font-black uppercase tracking-wider text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
-                                            <FileText size={14} className="text-indigo-500" />
+                                        <span className="font-black uppercase tracking-wider text-foreground flex items-center gap-1.5">
+                                            <FileText size={14} className="text-primary" />
                                             General Ledger Voucher ({viewingSettlement.journalEntry.number})
                                         </span>
                                     </div>
-                                    <div className="border border-slate-200 dark:border-slate-700 rounded-xl overflow-hidden shadow-xs">
+                                    <div className="border border-border rounded-xl overflow-hidden shadow-xs">
                                         <table className="w-full text-xs text-left">
-                                            <thead className="bg-slate-100 dark:bg-slate-800 text-slate-500 uppercase font-black text-[10px]">
+                                            <thead className="border-b border-primary/20 bg-primary/12 text-foreground uppercase font-bold text-[10px]">
                                                 <tr>
                                                     <th className="p-2.5">Account</th>
                                                     <th className="p-2.5 text-right">Debit (PKR)</th>
                                                     <th className="p-2.5 text-right">Credit (PKR)</th>
                                                 </tr>
                                             </thead>
-                                            <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                                            <tbody className="divide-y divide-border/60">
                                                 {viewingSettlement.journalEntry.lines.map((l: any, idx: number) => (
-                                                    <tr key={idx} className="hover:bg-slate-50 dark:hover:bg-slate-800/40">
-                                                        <td className="p-2.5 font-medium text-slate-800 dark:text-slate-200">
+                                                    <tr key={idx} className="hover:bg-primary/[0.04]">
+                                                        <td className="p-2.5 font-medium text-foreground">
                                                             <div className="font-bold">{l.accountName}</div>
-                                                            <div className="text-[10px] text-slate-400 font-mono">{l.accountCode}</div>
+                                                            <div className="text-[10px] text-muted-foreground font-mono">{l.accountCode}</div>
                                                         </td>
-                                                        <td className="p-2.5 text-right font-mono font-bold text-slate-900 dark:text-white">
+                                                        <td className="p-2.5 text-right font-mono font-bold text-foreground">
                                                             {l.debit > 0 ? l.debit.toLocaleString(undefined, { minimumFractionDigits: 2 }) : "-"}
                                                         </td>
-                                                        <td className="p-2.5 text-right font-mono font-bold text-slate-900 dark:text-white">
+                                                        <td className="p-2.5 text-right font-mono font-bold text-foreground">
                                                             {l.credit > 0 ? l.credit.toLocaleString(undefined, { minimumFractionDigits: 2 }) : "-"}
                                                         </td>
                                                     </tr>
@@ -2623,10 +2621,10 @@ export default function ProductionDashboard() {
                             ) : null}
                         </div>
 
-                        <div className="p-4 border-t border-slate-200 dark:border-slate-800 flex justify-end bg-slate-50 dark:bg-slate-800/40">
+                        <div className="p-4 border-t border-border flex justify-end bg-muted/20">
                             <button
                                 onClick={() => setViewingSettlement(null)}
-                                className="px-5 py-2 rounded-xl text-xs font-bold bg-slate-900 dark:bg-white text-white dark:text-slate-900 cursor-pointer"
+                                className="px-5 py-2 rounded-xl text-xs font-bold bg-primary text-primary-foreground cursor-pointer"
                             >
                                 Close
                             </button>
@@ -2637,23 +2635,23 @@ export default function ProductionDashboard() {
 
             {/* Editing Settlement Modal */}
             {editingSettlement && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md">
+                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
                     <div 
-                        className="bg-white dark:bg-slate-900 w-full max-w-lg rounded-[2rem] border border-slate-200 dark:border-slate-800 shadow-2xl flex flex-col overflow-hidden"
+                        className="bg-card w-full max-w-lg rounded-2xl border border-border shadow-2xl flex flex-col overflow-hidden"
                         onClick={(e) => e.stopPropagation()}
                     >
-                        <div className="p-6 border-b border-slate-200 dark:border-slate-800 flex justify-between items-start bg-slate-50/80 dark:bg-slate-800/40">
+                        <div className="p-6 border-b border-border flex justify-between items-start bg-muted/20">
                             <div>
-                                <h3 className="text-lg font-black text-slate-900 dark:text-white">
+                                <h3 className="text-lg font-black text-foreground">
                                     Edit Settlement Record
                                 </h3>
-                                <p className="text-xs text-slate-400 mt-0.5">
+                                <p className="text-xs text-muted-foreground mt-0.5">
                                     Accrual #{editingSettlement.accrualNo} • {editingSettlement.productName}
                                 </p>
                             </div>
                             <button
                                 onClick={() => setEditingSettlement(null)}
-                                className="p-2 text-slate-400 hover:text-slate-600 dark:hover:text-white rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                                className="p-2 text-muted-foreground hover:text-foreground rounded-xl hover:bg-muted cursor-pointer"
                             >
                                 <X size={20} />
                             </button>
@@ -2661,31 +2659,31 @@ export default function ProductionDashboard() {
 
                         <div className="p-6 space-y-4">
                             <div>
-                                <label className="text-xs font-bold text-slate-500 uppercase">Settled Quantity (KG)</label>
+                                <label className="text-xs font-bold text-muted-foreground uppercase">Settled Quantity (KG)</label>
                                 <input
                                     type="number"
                                     value={editingSettlement.qty}
                                     onChange={(e) => setEditingSettlement({ ...editingSettlement, qty: Number(e.target.value) })}
-                                    className="w-full mt-1.5 p-3 text-sm font-mono font-bold rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 outline-none focus:ring-2 focus:ring-amber-500"
+                                    className="w-full mt-1.5 p-3 text-sm font-mono font-bold rounded-xl border border-border bg-background text-foreground outline-none focus:ring-2 focus:ring-primary/30"
                                 />
                             </div>
 
                             <div>
-                                <label className="text-xs font-bold text-slate-500 uppercase">Settlement Cost Rate (PKR)</label>
+                                <label className="text-xs font-bold text-muted-foreground uppercase">Settlement Cost Rate (PKR)</label>
                                 <input
                                     type="number"
                                     value={editingSettlement.rate}
                                     onChange={(e) => setEditingSettlement({ ...editingSettlement, rate: Number(e.target.value) })}
-                                    className="w-full mt-1.5 p-3 text-sm font-mono font-bold rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 outline-none focus:ring-2 focus:ring-amber-500"
+                                    className="w-full mt-1.5 p-3 text-sm font-mono font-bold rounded-xl border border-border bg-background text-foreground outline-none focus:ring-2 focus:ring-primary/30"
                                 />
                             </div>
 
                             <div>
-                                <label className="text-xs font-bold text-slate-500 uppercase">Deduction Warehouse</label>
+                                <label className="text-xs font-bold text-muted-foreground uppercase">Deduction Warehouse</label>
                                 <select
                                     value={editingSettlement.warehouseId}
                                     onChange={(e) => setEditingSettlement({ ...editingSettlement, warehouseId: e.target.value })}
-                                    className="w-full mt-1.5 p-3 text-xs font-bold rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 outline-none focus:ring-2 focus:ring-amber-500"
+                                    className="w-full mt-1.5 p-3 text-xs font-bold rounded-xl border border-border bg-background text-foreground outline-none focus:ring-2 focus:ring-primary/30"
                                 >
                                     {warehouses.map((w: any) => (
                                         <option key={w.id} value={w.id}>{w.name}</option>
@@ -2694,32 +2692,32 @@ export default function ProductionDashboard() {
                             </div>
 
                             <div>
-                                <label className="text-xs font-bold text-slate-500 uppercase">Remarks</label>
+                                <label className="text-xs font-bold text-muted-foreground uppercase">Remarks</label>
                                 <input
                                     type="text"
                                     value={editingSettlement.remarks}
                                     onChange={(e) => setEditingSettlement({ ...editingSettlement, remarks: e.target.value })}
-                                    className="w-full mt-1.5 p-3 text-xs font-medium rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 outline-none focus:ring-2 focus:ring-amber-500"
+                                    className="w-full mt-1.5 p-3 text-xs font-medium rounded-xl border border-border bg-background text-foreground outline-none focus:ring-2 focus:ring-primary/30"
                                 />
                             </div>
 
-                            <div className="p-3 bg-amber-50 dark:bg-amber-950/30 rounded-xl border border-amber-200 dark:border-amber-800/50 text-[11px] text-amber-800 dark:text-amber-300">
+                            <div className="p-3 bg-amber-500/10 rounded-xl border border-amber-500/25 text-[11px] text-amber-700 dark:text-amber-300">
                                 <strong>Note:</strong> Modifying quantity or rate will adjust the physical inventory deduction (<code className="font-mono">StockLedger</code>), update the General Ledger entry, and recalculate unbilled accrual balances.
                             </div>
                         </div>
 
-                        <div className="p-4 border-t border-slate-200 dark:border-slate-800 flex justify-end gap-3 bg-slate-50 dark:bg-slate-800/40">
+                        <div className="p-4 border-t border-border flex justify-end gap-3 bg-muted/20">
                             <button
                                 type="button"
                                 onClick={() => setEditingSettlement(null)}
-                                className="px-5 py-2 rounded-xl text-xs font-bold border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 cursor-pointer"
+                                className="px-5 py-2 rounded-xl text-xs font-bold border border-border text-foreground hover:bg-muted cursor-pointer"
                             >
                                 Cancel
                             </button>
                             <button
                                 type="button"
                                 onClick={handleSaveEditSettlement}
-                                className="px-5 py-2 rounded-xl text-xs font-bold bg-amber-600 hover:bg-amber-700 text-white shadow-md shadow-amber-600/20 cursor-pointer"
+                                className="px-5 py-2 rounded-xl text-xs font-bold bg-amber-600 hover:bg-amber-700 text-white shadow-sm cursor-pointer"
                             >
                                 Save Changes
                             </button>
