@@ -288,7 +288,7 @@ export default function SelectCompanyPage() {
                 </div>
 
                 <div className="text-center text-[10px] font-mono text-muted-foreground/60 uppercase tracking-[0.2em]">
-                    &copy; Antigravity Accounting 2026
+                    &copy; AccuSync ERP 2026
                 </div>
             </div>
         </div>

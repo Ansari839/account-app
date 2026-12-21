@@ -88,7 +88,7 @@ export default function LoginPage() {
                     </div>
                     <div>
                         <span className="text-xl font-extrabold tracking-tight text-foreground">
-                            Antigravity <span className="text-primary">ERP</span>
+                            AccuSync <span className="text-primary">ERP</span>
                         </span>
                         <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
                             Enterprise Accounting
@@ -142,7 +142,7 @@ export default function LoginPage() {
                             A
                         </div>
                         <span className="text-base font-extrabold tracking-tight text-foreground">
-                            Antigravity <span className="text-primary">ERP</span>
+                            AccuSync <span className="text-primary">ERP</span>
                         </span>
                     </div>
                     <button
@@ -256,7 +256,7 @@ export default function LoginPage() {
                             <ShieldCheck className="size-3.5 text-emerald-500 shrink-0" />
                             End-to-End Encrypted
                         </span>
-                        <span className="font-mono">&copy; 2026 Antigravity</span>
+                        <span className="font-mono">&copy; 2026 AccuSync ERP</span>
                     </div>
                 </div>
             </div>

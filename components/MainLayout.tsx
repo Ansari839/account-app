@@ -38,7 +38,7 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
                 </main>
 
                 <footer className="bg-card border-t border-border/80 py-3 px-4 sm:px-6 text-center text-[11px] uppercase tracking-widest text-muted-foreground font-semibold print:hidden">
-                    &copy; 2026 Antigravity Accounting. Built for Excellence.
+                    &copy; 2026 AccuSync ERP. Built for Excellence.
                 </footer>
             </div>
         </div>

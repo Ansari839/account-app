@@ -200,10 +200,10 @@ export default function Sidebar({ mobileOpen = false, onCloseMobile }: { mobileO
                         </div>
                         <div className="min-w-0">
                             <span className="font-extrabold text-lg tracking-tight text-sidebar-foreground block truncate">
-                                Antigravity
+                                AccuSync
                             </span>
                             <span className="text-[10px] font-bold uppercase tracking-[0.12em] text-sidebar-foreground/55 block">
-                                SyncPro ERP
+                                Finance ERP
                             </span>
                         </div>
                     </div>

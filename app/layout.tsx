@@ -8,7 +8,7 @@ import { CompanyProvider } from "@/context/CompanyContext";
 const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "Antigravity ERP - Advanced Accounting",
+  title: "AccuSync ERP - Advanced Accounting",
   description: "State-of-the-art financial management system",
 };
 

@@ -1016,6 +1016,102 @@ export class ReportService {
             where: { companyId, isBase: true }
         });
 
+        // Operational Metrics: Production Accruals, Stage Stock, Cash & Bank, Draft Import Bills
+        const [pendingAccruals, stageStockGroups, totalProductionBatches, draftInvoicesCount, cashBankAgg] = await Promise.all([
+            prisma.productionAccrual.findMany({
+                where: { companyId, status: { in: ['PENDING', 'PARTIAL'] } },
+                select: {
+                    id: true,
+                    accrualNo: true,
+                    productionId: true,
+                    stage: true,
+                    serviceType: true,
+                    qty: true,
+                    billedQty: true,
+                    rate: true,
+                    amount: true,
+                    date: true,
+                    Product: { select: { name: true, hsCode: true } },
+                    Unit: { select: { symbol: true } },
+                    ProductionRecord: { select: { id: true, batchNo: true } }
+                },
+                orderBy: { date: 'desc' }
+            }),
+            prisma.stockLedger.groupBy({
+                by: ['stage', 'isEFS'],
+                where: { companyId, date: { lte: endDate } },
+                _sum: { qtyIn: true, qtyOut: true }
+            }),
+            prisma.productionRecord.count({ where: { companyId } }),
+            prisma.purchaseInvoice.count({ where: { companyId, status: 'DRAFT' } }),
+            prisma.journalLine.aggregate({
+                where: {
+                    Account: {
+                        companyId,
+                        type: AccountType.ASSET,
+                        OR: [
+                            { name: { contains: 'Cash', mode: 'insensitive' } },
+                            { name: { contains: 'Bank', mode: 'insensitive' } }
+                        ]
+                    },
+                    JournalEntry: { date: { lte: endDate }, status: true }
+                },
+                _sum: { debit: true, credit: true }
+            })
+        ]);
+
+        const unsettledBatchSet = new Set<string>();
+        let remainingAccrualLiability = 0;
+        let pendingYarnQty = 0;
+        let pendingDyeingQty = 0;
+        const recentPendingAccruals = pendingAccruals.slice(0, 5).map((acc) => {
+            const totalQty = Number(acc.qty || 0);
+            const billed = Number(acc.billedQty || 0);
+            const remQty = Math.max(0, totalQty - billed);
+            const rate = Number(acc.rate || 0);
+            const remAmt = totalQty > 0 ? (remQty * (Number(acc.amount || 0) / totalQty)) : remQty * rate;
+            return {
+                id: acc.id,
+                accrualNo: acc.accrualNo,
+                batchId: acc.productionId,
+                batchNo: acc.ProductionRecord?.batchNo || acc.accrualNo,
+                productName: acc.Product?.name || 'Item',
+                hsCode: acc.Product?.hsCode || null,
+                stage: acc.serviceType || acc.stage || 'FINISH',
+                remainingQty: remQty,
+                remainingAmount: remAmt,
+                unit: acc.Unit?.symbol || 'KG'
+            };
+        });
+
+        for (const acc of pendingAccruals) {
+            unsettledBatchSet.add(acc.productionId || acc.id);
+            const totalQty = Number(acc.qty || 0);
+            const billed = Number(acc.billedQty || 0);
+            const remQty = Math.max(0, totalQty - billed);
+            const rate = Number(acc.rate || 0);
+            const remAmt = totalQty > 0 ? (remQty * (Number(acc.amount || 0) / totalQty)) : remQty * rate;
+            remainingAccrualLiability += remAmt;
+            const st = String(acc.serviceType || acc.stage || '').toUpperCase();
+            if (st === 'RAW' || st === 'YARN') pendingYarnQty += remQty;
+            else pendingDyeingQty += remQty;
+        }
+
+        let totalStockQty = 0;
+        let efsStockQty = 0;
+        let nonEfsStockQty = 0;
+        const stockByStage: Record<string, number> = { RAW: 0, GREY: 0, FINISH: 0 };
+        for (const g of stageStockGroups) {
+            const net = (g._sum.qtyIn?.toNumber() || 0) - (g._sum.qtyOut?.toNumber() || 0);
+            totalStockQty += net;
+            if (g.isEFS) efsStockQty += net;
+            else nonEfsStockQty += net;
+            const stKey = g.stage || 'RAW';
+            stockByStage[stKey] = (stockByStage[stKey] || 0) + net;
+        }
+
+        const cashAndBankBalance = (cashBankAgg._sum.debit?.toNumber() || 0) - (cashBankAgg._sum.credit?.toNumber() || 0);
+
         return {
             monthlySales: totalSales,
             totalPurchases: totalPurchasesAmt,
@@ -1025,7 +1121,26 @@ export class ReportService {
             netProfit: totalSales - totalPurchasesAmt,
             currency: currency?.symbol || 'Rs',
             chartData,
-            activeFY: activeFY?.name || 'Current Year'
+            activeFY: activeFY?.name || 'Current Year',
+            cashAndBankBalance,
+            draftInvoicesCount,
+            productionOps: {
+                totalBatches: totalProductionBatches,
+                unsettledBatchesCount: unsettledBatchSet.size,
+                pendingAccrualsCount: pendingAccruals.length,
+                remainingLiability: remainingAccrualLiability,
+                pendingYarnQty,
+                pendingDyeingQty,
+                recentPendingAccruals
+            },
+            stockSnapshot: {
+                totalQty: totalStockQty,
+                efsQty: efsStockQty,
+                nonEfsQty: nonEfsStockQty,
+                rawQty: stockByStage.RAW || 0,
+                greyQty: stockByStage.GREY || 0,
+                finishQty: stockByStage.FINISH || 0
+            }
         };
     }
 

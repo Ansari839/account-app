@@ -3055,8 +3055,8 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
                             {/* Cost Breakdown Cards (Full Width Grid) */}
                             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
                                 {/* Card 1: Yarn / Grey Cost */}
-                                <div className="p-5 rounded-2xl bg-slate-50/80 dark:bg-slate-800/50 border border-border/80 space-y-1">
-                                    <span className="text-xs font-bold text-muted-foreground uppercase tracking-wider block">
+                                <div className="p-5 rounded-2xl bg-primary/[0.06] border border-primary/20 space-y-1">
+                                    <span className="text-xs font-bold text-primary uppercase tracking-wider block">
                                         1. Raw Material / Yarn
                                     </span>
                                     <span className="text-2xl font-black font-mono text-foreground block">
@@ -3067,17 +3067,17 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
 
                                 {/* Card 2: Fabric Making */}
                                 {executionMode !== "GREY_TO_FINISH" ? (
-                                    <div className="p-5 rounded-2xl bg-slate-50/80 dark:bg-slate-800/50 border border-border/80 space-y-1">
-                                        <span className="text-xs font-bold text-muted-foreground uppercase tracking-wider block">
+                                    <div className="p-5 rounded-2xl bg-sky-500/[0.06] border border-sky-500/20 space-y-1">
+                                        <span className="text-xs font-bold text-sky-700 dark:text-sky-400 uppercase tracking-wider block">
                                             2. {fabricProcessType} Making
                                         </span>
-                                        <span className="text-2xl font-black font-mono text-blue-600 dark:text-blue-400 block">
+                                        <span className="text-2xl font-black font-mono text-sky-600 dark:text-sky-400 block">
                                             Rs. {fabricMakingCostTotal.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                                         </span>
                                         <span className="text-xs text-muted-foreground">{weavingMode === "IN_HOUSE" ? "In-House Rate Overhead" : "Vendor / Accrual"}</span>
                                     </div>
                                 ) : (
-                                    <div className="p-5 rounded-2xl bg-slate-50/80 dark:bg-slate-800/50 border border-border/80 space-y-1">
+                                    <div className="p-5 rounded-2xl bg-muted/35 border border-border space-y-1">
                                         <span className="text-xs font-bold text-muted-foreground uppercase tracking-wider block">
                                             2. Fabric Making
                                         </span>
@@ -3089,18 +3089,18 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
                                 )}
 
                                 {/* Card 3: Wet Processing Services */}
-                                <div className="p-5 rounded-2xl bg-slate-50/80 dark:bg-slate-800/50 border border-border/80 space-y-1">
-                                    <span className="text-xs font-bold text-muted-foreground uppercase tracking-wider block">
+                                <div className="p-5 rounded-2xl bg-amber-500/[0.06] border border-amber-500/20 space-y-1">
+                                    <span className="text-xs font-bold text-amber-700 dark:text-amber-400 uppercase tracking-wider block">
                                         3. Processing Services
                                     </span>
                                     <span className="text-2xl font-black font-mono text-amber-600 dark:text-amber-400 block">
                                         Rs. {processingCostTotal.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                                     </span>
-                                    <span className="text-xs text-muted-foreground">Dyeing, printing & finishing</span>
+                                    <span className="text-xs text-muted-foreground">Dyeing, printing &amp; finishing</span>
                                 </div>
 
                                 {/* Card 4: TOTAL BATCH COST */}
-                                <div className="p-5 rounded-2xl bg-gradient-to-br from-emerald-500/10 via-emerald-500/5 to-transparent dark:from-emerald-950/40 dark:to-slate-900 border border-emerald-500/30 space-y-1 shadow-sm">
+                                <div className="p-5 rounded-2xl bg-emerald-500/[0.09] border border-emerald-500/30 space-y-1 shadow-sm">
                                     <span className="text-xs font-black text-emerald-700 dark:text-emerald-400 uppercase tracking-wider block">
                                         Total Batch Cost
                                     </span>
@@ -3144,7 +3144,7 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
                                 <button
                                     type="button"
                                     onClick={() => router.push(editId ? `/finance/production/execution/${editId}` : "/finance/production/execution")}
-                                    className="w-full sm:w-auto px-8 py-4 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-foreground font-bold text-base rounded-2xl transition-all"
+                                    className="w-full sm:w-auto px-8 py-4 bg-muted/60 hover:bg-muted border border-border text-foreground font-bold text-base rounded-2xl transition-all cursor-pointer"
                                 >
                                     Cancel
                                 </button>
