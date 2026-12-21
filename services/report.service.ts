@@ -1032,8 +1032,8 @@ export class ReportService {
                     amount: true,
                     date: true,
                     Product: { select: { name: true, hsCode: true } },
-                    Unit: { select: { symbol: true } },
-                    ProductionRecord: { select: { id: true, batchNo: true } }
+                    Unit: { select: { code: true } },
+                    ProductionRecord: { select: { id: true } }
                 },
                 orderBy: { date: 'desc' }
             }),
@@ -1074,13 +1074,13 @@ export class ReportService {
                 id: acc.id,
                 accrualNo: acc.accrualNo,
                 batchId: acc.productionId,
-                batchNo: acc.ProductionRecord?.batchNo || acc.accrualNo,
+                batchNo: acc.ProductionRecord?.id ? `BATCH-${acc.ProductionRecord.id.slice(0, 6).toUpperCase()}` : acc.accrualNo,
                 productName: acc.Product?.name || 'Item',
                 hsCode: acc.Product?.hsCode || null,
                 stage: acc.serviceType || acc.stage || 'FINISH',
                 remainingQty: remQty,
                 remainingAmount: remAmt,
-                unit: acc.Unit?.symbol || 'KG'
+                unit: acc.Unit?.code || 'KG'
             };
         });
 
