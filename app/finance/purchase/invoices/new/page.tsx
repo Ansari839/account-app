@@ -366,7 +366,13 @@ export default function NewPurchaseInvoicePage() {
             });
 
             setSuppliers(combined);
-            if (whRes.ok) setWarehouses((await whRes.json()).data || []);
+            if (whRes.ok) {
+                const whList = (await whRes.json()).data || [];
+                setWarehouses(whList);
+                if (whList.length > 0) {
+                    setFormData((p: any) => p.warehouseId ? p : { ...p, warehouseId: whList[0].id });
+                }
+            }
             if (prodRes.ok) setProducts((await prodRes.json()).data || []);
             if (unitRes.ok) {
                 const uJson = await unitRes.json();
@@ -1474,6 +1480,8 @@ export default function NewPurchaseInvoicePage() {
         try {
             const payload = {
                 ...formData,
+                warehouseId: formData.warehouseId || warehouses[0]?.id || undefined,
+                dueDate: undefined,
                 invoiceNo: formData.invoiceNo?.trim() || undefined,
                 items: validItems,
                 poId: formData.sourceType === "PO" ? formData.sourceId : undefined,
@@ -1758,44 +1766,17 @@ export default function NewPurchaseInvoicePage() {
                                 />
                             </div>
 
-                            {/* Target Warehouse */}
+                            {/* Bill Date */}
                             <div className="space-y-2">
                                 <label className="flex items-center gap-2 text-xs font-semibold text-foreground uppercase tracking-wider">
-                                    <Warehouse size={14} className="text-primary" /> Target Warehouse
+                                    <Calendar size={14} className="text-primary" /> Bill Date
                                 </label>
-                                <Combobox
-                                    options={warehouseOptions}
-                                    value={formData.warehouseId}
-                                    onChange={(val) => setFormData((p: any) => ({ ...p, warehouseId: val }))}
-                                    placeholder="Choose Warehouse..."
-                                    className="w-full"
+                                <input
+                                    type="date"
+                                    value={formData.date}
+                                    onChange={(e) => setFormData((p: any) => ({ ...p, date: e.target.value }))}
+                                    className="w-full h-10 px-3 rounded-xl bg-background border border-border text-foreground font-mono outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary text-sm"
                                 />
-                            </div>
-
-                            {/* Dates: Invoice Date & Due Date */}
-                            <div className="grid grid-cols-2 gap-3">
-                                <div className="space-y-2">
-                                    <label className="flex items-center gap-2 text-xs font-semibold text-foreground uppercase tracking-wider">
-                                        <Calendar size={14} className="text-primary" /> Bill Date
-                                    </label>
-                                    <input
-                                        type="date"
-                                        value={formData.date}
-                                        onChange={(e) => setFormData((p: any) => ({ ...p, date: e.target.value }))}
-                                        className="w-full h-10 px-3 rounded-xl bg-background border border-border text-foreground font-mono outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary text-sm"
-                                    />
-                                </div>
-                                <div className="space-y-2">
-                                    <label className="flex items-center gap-2 text-xs font-semibold text-foreground uppercase tracking-wider">
-                                        <Calendar size={14} className="text-primary" /> Due Date
-                                    </label>
-                                    <input
-                                        type="date"
-                                        value={formData.dueDate}
-                                        onChange={(e) => setFormData((p: any) => ({ ...p, dueDate: e.target.value }))}
-                                        className="w-full h-10 px-3 rounded-xl bg-background border border-border text-foreground font-mono outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary text-sm"
-                                    />
-                                </div>
                             </div>
                         </div>
                     </div>
@@ -4166,6 +4147,7 @@ export default function NewPurchaseInvoicePage() {
                             <button
                                 type="button"
                                 onClick={() => {
+                                    const currentSourceType = formData.sourceType;
                                     setPostedInvoice(null);
                                     setBulkAllocations({});
                                     setFormData((prev: any) => ({
@@ -4173,7 +4155,10 @@ export default function NewPurchaseInvoicePage() {
                                         sourceId: "",
                                         invoiceNo: "",
                                         supplierId: "",
+                                        warehouseId: warehouses[0]?.id || "",
+                                        date: new Date().toISOString().split('T')[0],
                                         dueDate: "",
+                                        notes: "",
                                         hasDiscount: false,
                                         discountAmount: 0,
                                         discountType: "FIXED",
@@ -4182,8 +4167,11 @@ export default function NewPurchaseInvoicePage() {
                                             : [],
                                         taxes: [],
                                     }));
+                                    if (currentSourceType !== "DIRECT") {
+                                        fetchSources(currentSourceType);
+                                    }
                                 }}
-                                className="px-4 py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-500/10 dark:hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 font-bold text-xs uppercase tracking-wider border border-emerald-200 dark:border-emerald-500/30 transition-colors"
+                                className="px-4 py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-500/10 dark:hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 font-bold text-xs uppercase tracking-wider border border-emerald-200 dark:border-emerald-500/30 transition-colors cursor-pointer"
                             >
                                 Stay Here
                             </button>

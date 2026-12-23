@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useState, useRef, useEffect, useCallback } from 'react';
+import React, { useState, useRef, useEffect, useCallback, useLayoutEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { ChevronDown, Search, X, Check } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -44,10 +45,17 @@ export default function Combobox({
     const [isOpen, setIsOpen] = useState(false);
     const [searchTerm, setSearchTerm] = useState("");
     const [highlightedIndex, setHighlightedIndex] = useState(-1);
+    const [mounted, setMounted] = useState(false);
+    const [dropdownStyle, setDropdownStyle] = useState<React.CSSProperties>({});
     const wrapperRef = useRef<HTMLDivElement>(null);
     const triggerRef = useRef<HTMLButtonElement>(null);
+    const dropdownRef = useRef<HTMLDivElement>(null);
     const inputRef = useRef<HTMLInputElement>(null);
     const listRef = useRef<HTMLDivElement>(null);
+
+    useEffect(() => {
+        setMounted(true);
+    }, []);
 
     // Auto-detect dark mode only for explicit non-dark:-prefixed dark classes
     const isDark = forceDark || 
@@ -79,7 +87,10 @@ export default function Combobox({
     // Close on click outside
     useEffect(() => {
         function handleClickOutside(event: MouseEvent) {
-            if (wrapperRef.current && !wrapperRef.current.contains(event.target as Node)) {
+            const target = event.target as Node;
+            const insideWrapper = wrapperRef.current?.contains(target);
+            const insideDropdown = dropdownRef.current?.contains(target);
+            if (!insideWrapper && !insideDropdown) {
                 setIsOpen(false);
                 setSearchTerm("");
             }
@@ -87,6 +98,40 @@ export default function Combobox({
         document.addEventListener("mousedown", handleClickOutside);
         return () => document.removeEventListener("mousedown", handleClickOutside);
     }, []);
+
+    // Compute fixed viewport coordinates for portal dropdown so overflow-x-auto containers never clip it
+    const updateDropdownPosition = useCallback(() => {
+        if (!triggerRef.current) return;
+        const rect = triggerRef.current.getBoundingClientRect();
+        const gap = 6;
+        const maxDesiredHeight = 288; // max-h-72
+        const spaceBelow = window.innerHeight - rect.bottom - gap;
+        const spaceAbove = rect.top - gap;
+        const openUpward = position === 'top' || (spaceBelow < 220 && spaceAbove > spaceBelow);
+        const availableHeight = Math.max(140, Math.min(maxDesiredHeight, openUpward ? spaceAbove - 8 : spaceBelow - 8));
+
+        setDropdownStyle({
+            position: 'fixed',
+            left: Math.max(8, Math.min(rect.left, window.innerWidth - Math.max(rect.width, 220) - 8)),
+            width: rect.width,
+            minWidth: Math.min(rect.width, window.innerWidth - 16),
+            maxHeight: availableHeight,
+            ...(openUpward
+                ? { bottom: window.innerHeight - rect.top + gap }
+                : { top: rect.bottom + gap }),
+        });
+    }, [position]);
+
+    useLayoutEffect(() => {
+        if (!isOpen) return;
+        updateDropdownPosition();
+        window.addEventListener('resize', updateDropdownPosition);
+        window.addEventListener('scroll', updateDropdownPosition, true);
+        return () => {
+            window.removeEventListener('resize', updateDropdownPosition);
+            window.removeEventListener('scroll', updateDropdownPosition, true);
+        };
+    }, [isOpen, updateDropdownPosition]);
 
     // Focus input on open
     useEffect(() => {
@@ -210,15 +255,16 @@ export default function Combobox({
                 </div>
             </button>
 
-            {isOpen && (
+            {isOpen && mounted && createPortal(
                 <div 
+                    ref={dropdownRef}
                     className={cn(
-                        "absolute z-[9999] w-full border rounded-xl shadow-2xl max-h-72 flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-150",
+                        "fixed z-[99999] border rounded-xl shadow-2xl max-h-72 flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-150",
                         isDark 
                             ? "bg-slate-900 border-slate-700 text-white shadow-black/70" 
                             : "bg-popover border-border text-popover-foreground shadow-xl"
                     )}
-                    style={position === 'top' ? { bottom: '100%', marginBottom: '6px' } : { top: '100%', marginTop: '6px' }}
+                    style={dropdownStyle}
                 >
                     {/* Search Input Bar */}
                     <div className={cn(
@@ -305,7 +351,8 @@ export default function Combobox({
                             </div>
                         )}
                     </div>
-                </div>
+                </div>,
+                document.body
             )}
         </div>
     );
