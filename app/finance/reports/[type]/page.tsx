@@ -906,37 +906,55 @@ export default function ReportViewer() {
                         <table className="w-full border-collapse border border-slate-300 text-[9px] text-slate-900 bg-white">
                             <thead>
                                 <tr className="bg-slate-100 border-b border-slate-300 text-slate-700">
-                                    <th className="px-1.5 py-1.5 text-left font-bold uppercase w-[1%] whitespace-nowrap border-r border-slate-200">SKU / HS</th>
+                                    <th className="px-1.5 py-1.5 text-left font-bold uppercase w-[1%] whitespace-nowrap border-r border-slate-200">Code / HS</th>
                                     <th className="px-1.5 py-1.5 text-left font-bold uppercase border-r border-slate-200">Product</th>
-                                    <th className="px-1.5 py-1.5 text-left font-bold uppercase w-[1%] whitespace-nowrap border-r border-slate-200">Warehouse</th>
-                                    <th className="px-1.5 py-1.5 text-left font-bold uppercase w-[1%] whitespace-nowrap border-r border-slate-200">Origin / Lot</th>
+                                    {isSummary && (
+                                        <th className="px-1.5 py-1.5 text-left font-bold uppercase w-[1%] whitespace-nowrap border-r border-slate-200">Warehouse</th>
+                                    )}
+                                    <th className="px-1.5 py-1.5 text-left font-bold uppercase w-[1%] whitespace-nowrap border-r border-slate-200">Origin / Stage</th>
                                     <th className="px-1.5 py-1.5 text-right font-bold uppercase w-[1%] whitespace-nowrap border-r border-slate-200">Qty</th>
                                     <th className="px-1.5 py-1.5 text-right font-bold uppercase w-[1%] whitespace-nowrap border-r border-slate-200">Avg Rate</th>
                                     <th className="px-1.5 py-1.5 text-right font-bold uppercase w-[1%] whitespace-nowrap">Amount</th>
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-slate-200">
-                                {filteredRows.map((row: any, idx: number) => (
-                                    <tr key={idx} className="break-inside-avoid bg-white">
-                                        <td className="px-1.5 py-1 font-mono whitespace-nowrap border-r border-slate-200">
-                                            <div>{row.sku || '-'}</div>
-                                            {row.hsCode && <div className="text-[8px] text-slate-500">HS: {row.hsCode}</div>}
-                                        </td>
-                                        <td className="px-1.5 py-1 font-semibold border-r border-slate-200">
-                                            {row.name}
-                                            {row.categoryName && <span className="ml-1 text-[8px] text-slate-500">({row.categoryName})</span>}
-                                        </td>
-                                        <td className="px-1.5 py-1 whitespace-nowrap border-r border-slate-200">{row.warehouse || '-'}</td>
-                                        <td className="px-1.5 py-1 whitespace-nowrap border-r border-slate-200">{row.originType || row.lotNo || '-'}</td>
-                                        <td className="px-1.5 py-1 text-right font-mono font-bold whitespace-nowrap border-r border-slate-200">
-                                            {Number(row.stock || 0).toLocaleString(undefined, { maximumFractionDigits: 2 })} {row.unit || ''}
-                                        </td>
-                                        <td className="px-1.5 py-1 text-right font-mono whitespace-nowrap border-r border-slate-200">{fmtAmt(row.avgRate)}</td>
-                                        <td className="px-1.5 py-1 text-right font-mono font-bold whitespace-nowrap">{fmtAmt(row.totalAmount)}</td>
-                                    </tr>
-                                ))}
+                                {filteredRows.map((row: any, idx: number) => {
+                                    const codeLabel = row.productCode || row.sku || '-';
+                                    const nameLabel = row.productName || row.name || '-';
+                                    const catLabel = row.category && row.category !== '-' ? row.category : row.categoryName;
+                                    const originLabel = row.origin === 'LOCAL'
+                                        ? 'LOCAL'
+                                        : row.origin === 'IMPORT'
+                                            ? (row.isEFS ? 'IMPORT (EFS)' : 'IMPORT (NON-EFS)')
+                                            : (row.originType || row.lotNo || '-');
+                                    const stageLabel = row.isService ? 'SERVICE' : (row.stage || '');
+                                    return (
+                                        <tr key={idx} className="break-inside-avoid bg-white">
+                                            <td className="px-1.5 py-1 font-mono whitespace-nowrap border-r border-slate-200">
+                                                <div className="font-semibold text-slate-900">{codeLabel}</div>
+                                                {row.hsCode && row.hsCode !== '-' && <div className="text-[8px] text-slate-500">HS: {row.hsCode}</div>}
+                                            </td>
+                                            <td className="px-1.5 py-1 font-semibold border-r border-slate-200 text-slate-900">
+                                                <div>{nameLabel}</div>
+                                                {catLabel && <div className="text-[8px] font-normal text-slate-500">{catLabel}</div>}
+                                            </td>
+                                            {isSummary && (
+                                                <td className="px-1.5 py-1 whitespace-nowrap border-r border-slate-200">{row.warehouse || '-'}</td>
+                                            )}
+                                            <td className="px-1.5 py-1 whitespace-nowrap border-r border-slate-200">
+                                                <div>{originLabel}</div>
+                                                {stageLabel && <div className="text-[8px] text-slate-500">{stageLabel}</div>}
+                                            </td>
+                                            <td className="px-1.5 py-1 text-right font-mono font-bold whitespace-nowrap border-r border-slate-200">
+                                                {Number(row.stock || 0).toLocaleString(undefined, { maximumFractionDigits: 2 })} {row.unit || ''}
+                                            </td>
+                                            <td className="px-1.5 py-1 text-right font-mono whitespace-nowrap border-r border-slate-200">{fmtAmt(row.avgRate)}</td>
+                                            <td className="px-1.5 py-1 text-right font-mono font-bold whitespace-nowrap">{fmtAmt(row.totalAmount)}</td>
+                                        </tr>
+                                    );
+                                })}
                                 <tr className="bg-slate-100 border-t-2 border-slate-400 font-bold text-slate-900 break-inside-avoid">
-                                    <td colSpan={4} className="px-1.5 py-1.5 text-right uppercase text-[9px] border-r border-slate-200">Totals</td>
+                                    <td colSpan={isSummary ? 4 : 3} className="px-1.5 py-1.5 text-right uppercase text-[9px] border-r border-slate-200">Totals</td>
                                     <td className="px-1.5 py-1.5 text-right font-mono font-black whitespace-nowrap border-r border-slate-200">
                                         {totalQty.toLocaleString(undefined, { maximumFractionDigits: 2 })}
                                     </td>
@@ -1846,12 +1864,16 @@ export default function ReportViewer() {
                         </div>
 
                         <div className="print:hidden">{renderReportContent(false)}</div>
-                        <div className="hidden print:block">{renderReportContent(true)}</div>
+                        {!isPrintPreviewOpen && (
+                            <>
+                                <div className="hidden print:block">{renderReportContent(true)}</div>
 
-                        {/* PRINT ONLY SIGNATURE FOOTER */}
-                        <div className="hidden print:block">
-                            <ReportPrintFooter />
-                        </div>
+                                {/* PRINT ONLY SIGNATURE FOOTER */}
+                                <div className="hidden print:block">
+                                    <ReportPrintFooter />
+                                </div>
+                            </>
+                        )}
                     </div>
                 </div>
 

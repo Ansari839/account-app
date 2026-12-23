@@ -247,6 +247,33 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
             };
         });
 
+        // Enrich record.inputs with isEFS from StockLedger (since ProductionInput table doesn't store isEFS)
+        if (Array.isArray(record.inputs) && record.inputs.length > 0) {
+            const inputLedgers = await prisma.stockLedger.findMany({
+                where: { refType: 'PRODUCTION', refId: id, qtyOut: { gt: 0 } },
+                select: { productId: true, qtyOut: true, isEFS: true }
+            });
+            const usedLedgerIdx = new Set<number>();
+            record.inputs = record.inputs.map((inp: any) => {
+                const inpQty = Number(inp.quantity || 0);
+                let matchIdx = inputLedgers.findIndex((sl, idx) =>
+                    !usedLedgerIdx.has(idx) &&
+                    sl.productId === inp.productId &&
+                    Math.abs(Number(sl.qtyOut || 0) - inpQty) < 0.01
+                );
+                if (matchIdx === -1) {
+                    matchIdx = inputLedgers.findIndex((sl, idx) =>
+                        !usedLedgerIdx.has(idx) && sl.productId === inp.productId
+                    );
+                }
+                if (matchIdx !== -1) {
+                    usedLedgerIdx.add(matchIdx);
+                    return { ...inp, isEFS: Boolean(inputLedgers[matchIdx].isEFS) };
+                }
+                return inp;
+            });
+        }
+
         return NextResponse.json({ success: true, data: record });
     } catch (e: any) {
         return NextResponse.json({ success: false, error: e.message }, { status: 500 });

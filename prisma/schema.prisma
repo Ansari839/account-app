@@ -185,6 +185,7 @@ model Company {
   Product              Product[]
   ProductionRecord     ProductionRecord[]
   ProductionAccrual    ProductionAccrual[]
+  EfsAnalysisCard      EfsAnalysisCard[]
   PurchaseInvoice      PurchaseInvoice[]
   PurchaseOrder        PurchaseOrder[]
   PurchaseRequest      PurchaseRequest[]
@@ -1223,6 +1224,40 @@ model HsConsumptionRule {
   updatedAt         DateTime @updatedAt @map("updated_at")
 
   @@map("hs_consumption_rules")
+}
+
+model EfsAnalysisCard {
+  id                String                @id @default(uuid())
+  companyId         String
+  certificateNo     String
+  licenceNo         String?
+  issueDate         String?
+  outputHsCode      String
+  outputDescription String
+  outputUom         String                @default("KG")
+  outputQty         Decimal               @default(1.0)
+  status            String                @default("APPROVED")
+  remarks           String?
+  createdAt         DateTime              @default(now())
+  updatedAt         DateTime              @updatedAt
+  Company           Company               @relation(fields: [companyId], references: [id])
+  items             EfsAnalysisCardItem[]
+
+  @@unique([companyId, certificateNo])
+}
+
+model EfsAnalysisCardItem {
+  id               String          @id @default(uuid())
+  cardId           String
+  inputHsCode      String
+  inputDescription String
+  inputUom         String          @default("KG")
+  perUnitWeightKg  Decimal         @default(1.0)
+  sharePercent     Decimal         @default(100.0)
+  wastageKg        Decimal         @default(0.0)
+  wastagePercent   Decimal         @default(0.0)
+  category         String          @default("Import")
+  Card             EfsAnalysisCard @relation(fields: [cardId], references: [id], onDelete: Cascade)
 }
 
 enum AccountType {

@@ -51,6 +51,8 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
     const [suppliers, setSuppliers] = useState<any[]>([]);
     const [accounts, setAccounts] = useState<any[]>([]);
     const [serviceProducts, setServiceProducts] = useState<any[]>([]);
+    const [efsCards, setEfsCards] = useState<any[]>([]);
+    const [selectedEfsCardId, setSelectedEfsCardId] = useState<string>("");
 
     // Quick Add Supplier Modal State
     const [isAddSupplierModalOpen, setIsAddSupplierModalOpen] = useState(false);
@@ -438,6 +440,15 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
                 if (json.data.accounts) setAccounts(json.data.accounts);
                 if (json.data.serviceProducts) setServiceProducts(json.data.serviceProducts);
                 if (json.data.warehouses.length > 0) setWarehouseId(json.data.warehouses[0].id);
+            }
+            try {
+                const cardsRes = await authenticatedFetch('/api/finance/production/efs-cards');
+                const cardsJson = await cardsRes.json();
+                if (cardsJson.success && Array.isArray(cardsJson.data)) {
+                    setEfsCards(cardsJson.data);
+                }
+            } catch {
+                // ignore if EFS cards unavailable
             }
         } catch (error) {
             alert("Failed to fetch meta data");
@@ -1706,11 +1717,79 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
                                     <Combobox
                                         options={outputOptions}
                                         value={outputProductId}
-                                        onChange={(val) => setOutputProductId(val)}
+                                        onChange={(val) => {
+                                            setOutputProductId(val);
+                                            setSelectedEfsCardId("");
+                                        }}
                                         placeholder="Select manufactured product..."
                                         searchPlaceholder="Search product code or name..."
                                         className="w-full text-sm font-semibold"
                                     />
+                                    {(() => {
+                                        const outProd = products.find(p => p.id === outputProductId);
+                                        const outHs = outProd?.hsCode?.trim();
+                                        const matchedCards = outHs
+                                            ? efsCards.filter((c: any) => c.status === "APPROVED" && c.outputHsCode?.trim() === outHs)
+                                            : [];
+                                        if (matchedCards.length === 0) return null;
+                                        return (
+                                            <div className="mt-2 p-2.5 rounded-xl bg-emerald-500/[0.07] border border-emerald-500/25 flex flex-wrap items-center gap-2">
+                                                <span className="text-[11px] font-black text-emerald-700 dark:text-emerald-400 flex items-center gap-1">
+                                                    <ShieldCheck size={13} /> EFS Card ({outHs}):
+                                                </span>
+                                                <select
+                                                    value={selectedEfsCardId}
+                                                    onChange={(e) => {
+                                                        const cid = e.target.value;
+                                                        setSelectedEfsCardId(cid);
+                                                        const card = matchedCards.find((c: any) => c.id === cid);
+                                                        if (!card || !Array.isArray(card.items) || card.items.length === 0) return;
+                                                        const totalNet = card.items.reduce((s: number, it: any) => s + Number(it.perUnitWeightKg || 0), 0);
+                                                        const totalWast = card.items.reduce((s: number, it: any) => s + Number(it.wastageKg || 0), 0);
+                                                        const cardWastPct = (totalNet + totalWast) > 0 ? Math.round((totalWast / (totalNet + totalWast)) * 10000) / 100 : 0;
+                                                        setYarnWastage(cardWastPct);
+
+                                                        const baseOutQty = Number(outputNetWeightKg) || Number(outputQuantity) || 0;
+                                                        const newRows = card.items.map((it: any) => {
+                                                            const grossPerUnit = Number(it.perUnitWeightKg || 0) + Number(it.wastageKg || 0);
+                                                            const calcKg = baseOutQty > 0 ? Math.round((baseOutQty * grossPerUnit) * 100) / 100 : 0;
+                                                            const efsLot = availableLots.find((l: any) => l.hsCode?.trim() === it.inputHsCode?.trim() && l.isEFS)
+                                                                || availableLots.find((l: any) => l.hsCode?.trim() === it.inputHsCode?.trim());
+                                                            const fallbackProd = products.find((p: any) => p.hsCode?.trim() === it.inputHsCode?.trim() && !p.isService);
+                                                            if (efsLot) {
+                                                                return {
+                                                                    mode: "STOCK" as const,
+                                                                    productId: efsLot.productId,
+                                                                    isEFS: Boolean(efsLot.isEFS),
+                                                                    quantity: calcKg > 0 ? String(calcKg) : "",
+                                                                    costRate: String(efsLot.rate || 0),
+                                                                    lotNumber: efsLot.invoiceNo || "EFS-LOT",
+                                                                    purchaseInvoiceItemId: efsLot.id
+                                                                };
+                                                            }
+                                                            return {
+                                                                mode: "ACCRUAL" as const,
+                                                                productId: fallbackProd?.id || "",
+                                                                isEFS: true,
+                                                                quantity: calcKg > 0 ? String(calcKg) : "",
+                                                                costRate: String(fallbackProd?.purchasePrice || 0),
+                                                                lotNumber: `ACCRUAL-EFS-${it.inputHsCode}`
+                                                            };
+                                                        });
+                                                        setYarnInputs(newRows);
+                                                    }}
+                                                    className="flex-1 min-w-[200px] px-2.5 py-1 rounded-lg border border-emerald-500/30 bg-background text-xs font-bold text-foreground outline-none cursor-pointer"
+                                                >
+                                                    <option value="">Select Approved EFS Card ({matchedCards.length} available)...</option>
+                                                    {matchedCards.map((c: any) => (
+                                                        <option key={c.id} value={c.id}>
+                                                            {c.certificateNo} — {c.items.map((it: any) => `${Number(it.sharePercent)}% ${it.inputHsCode}`).join(" + ")}
+                                                        </option>
+                                                    ))}
+                                                </select>
+                                            </div>
+                                        );
+                                    })()}
                                 </div>
 
                                 <div className="md:col-span-3 space-y-1.5">

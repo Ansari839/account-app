@@ -62,6 +62,7 @@ const menuItems: MenuItem[] = [
           { name: 'Dashboard', path: '/finance/production' },
           'BOM',
           'Execution',
+          { name: 'EFS Consumption Cards', path: '/finance/production/efs-cards' },
           { name: 'Reverse Consumption Planner', path: '/consumption-planner' }
       ] },
     // Settings: visible to CompanyAdmin/SuperAdmin only (handled separately)
