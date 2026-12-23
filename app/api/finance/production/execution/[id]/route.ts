@@ -287,7 +287,8 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
             return NextResponse.json({ success: false, error: "Record not found" }, { status: 404 });
         }
 
-        // Safety check: Cannot modify if any accrual was already billed or settled
+        // Partial-Lock Edit: Identify any settled / partially settled accruals so they remain untouched
+        // while allowing the batch header and any unsettled stages to be edited.
         let existingAccruals: any[] = [];
         try {
             const accModel = (prisma as any).productionAccrual;
@@ -295,24 +296,21 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
                 existingAccruals = await accModel.findMany({ where: { productionId: id } });
             } else {
                 existingAccruals = await prisma.$queryRaw<any[]>`
-                    SELECT "accrualNo", "status", "billedQty"
+                    SELECT "accrualNo", "status", "billedQty", "serviceType", "stage", "productId"
                     FROM "ProductionAccrual"
                     WHERE "productionId" = ${id}
                 `;
             }
         } catch (accErr) {
-            console.warn("Could not query ProductionAccrual for safety check:", accErr);
+            console.warn("Could not query ProductionAccrual for partial-lock check:", accErr);
         }
 
         const settledAccruals = existingAccruals.filter(
-            (a: any) => a.status === 'BILLED' || Number(a.billedQty) > 0.001
+            (a: any) => a.status === 'BILLED' || a.status === 'PARTIALLY_BILLED' || Number(a.billedQty) > 0.001
         );
-        if (settledAccruals.length > 0) {
-            return NextResponse.json({
-                success: false,
-                error: `Cannot modify this batch because Accrual ${settledAccruals[0].accrualNo} has already been settled or billed. Please revert the settlement first.`
-            }, { status: 400 });
-        }
+        const settledAccrualNoSet = new Set<string>(settledAccruals.map((a: any) => String(a.accrualNo)));
+        const hasSettledYarnAccrual = settledAccruals.some((a: any) => a.stage === 'RAW' || a.serviceType === 'RAW_YARN');
+        const hasSettledWeavingAccrual = settledAccruals.some((a: any) => a.stage === 'GREY' || a.serviceType === 'WEAVING' || a.serviceType === 'KNITTING');
 
         // Fetch existing output ledger to preserve original batch number
         const existingOutLedger = await prisma.stockLedger.findFirst({
@@ -332,8 +330,15 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
                 }
             }
 
+            // Only delete execution StockLedger entries; preserve STOCK-SETTLE-* entries for settled accruals!
             await tx.stockLedger.deleteMany({
-                where: { refType: 'PRODUCTION', refId: existingRecord.id }
+                where: {
+                    refType: 'PRODUCTION',
+                    refId: existingRecord.id,
+                    NOT: {
+                        batchNo: { startsWith: 'STOCK-SETTLE-' }
+                    }
+                }
             });
 
             const oldJe = await tx.journalEntry.findFirst({
@@ -413,7 +418,12 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
                     inputStage: inputStageValue
                 });
 
-                if (input.isAccrual || input.mode === 'ACCRUAL') {
+                const isInputAlreadySettled = Boolean(
+                    (input.lockedAccrualNo && settledAccrualNoSet.has(String(input.lockedAccrualNo))) ||
+                    (hasSettledYarnAccrual && (input.isAccrual || input.mode === 'ACCRUAL'))
+                );
+
+                if ((input.isAccrual || input.mode === 'ACCRUAL') && !isInputAlreadySettled) {
                     let yarnProd = null;
                     if (isExplicitYarn && effectiveProductId) {
                         yarnProd = await tx.product.findUnique({
@@ -604,11 +614,17 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
                             validUnitId = prod.baseUnitId;
                         }
 
-                        const determinedStage = ov.stage || (ov.serviceType === 'WEAVING' || ov.serviceType === 'KNITTING' ? 'GREY' : processStage);
-                        const determinedServiceType = ov.serviceType || (prodName.toUpperCase().includes('DYE') ? 'DYEING' : prodName.toUpperCase().includes('PRINT') ? 'PRINTING' : (prodName.toUpperCase().includes('WEAV') ? 'WEAVING' : (prodName.toUpperCase().includes('KNIT') ? 'KNITTING' : 'DYEING')));
+                    const determinedStage = ov.stage || (ov.serviceType === 'WEAVING' || ov.serviceType === 'KNITTING' ? 'GREY' : processStage);
+                    const determinedServiceType = ov.serviceType || (prodName.toUpperCase().includes('DYE') ? 'DYEING' : prodName.toUpperCase().includes('PRINT') ? 'PRINTING' : (prodName.toUpperCase().includes('WEAV') ? 'WEAVING' : (prodName.toUpperCase().includes('KNIT') ? 'KNITTING' : 'DYEING')));
 
-                        const billRefPrefix = ov.billRef ? `[BILL_REF: ${ov.billRef}]${ov.billDate ? ` [BILL_DATE: ${ov.billDate}]` : ''} ` : '';
+                    const isOvAlreadySettled = Boolean(
+                        (ov.lockedAccrualNo && settledAccrualNoSet.has(String(ov.lockedAccrualNo))) ||
+                        (hasSettledWeavingAccrual && (determinedServiceType === 'WEAVING' || determinedServiceType === 'KNITTING'))
+                    );
 
+                    const billRefPrefix = ov.billRef ? `[BILL_REF: ${ov.billRef}]${ov.billDate ? ` [BILL_DATE: ${ov.billDate}]` : ''} ` : '';
+
+                    if (!isOvAlreadySettled) {
                         accrualRecordsToCreate.push({
                             companyId,
                             accrualNo,
@@ -625,23 +641,28 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
                             status: 'PENDING',
                             remarks: `${billRefPrefix}${ov.remarks || `Accrued Service for Production Batch`}`
                         });
+                    }
 
-                        overheadRecords.push({
-                            description: `Unbilled Accrual [${accrualNo}]: ${prodName} (@ Rs. ${rate})`,
+                    const displayAccNo = (ov.lockedAccrualNo && settledAccrualNoSet.has(String(ov.lockedAccrualNo)))
+                        ? ov.lockedAccrualNo
+                        : accrualNo;
+
+                    overheadRecords.push({
+                        description: `Unbilled Accrual [${displayAccNo}]: ${prodName} (@ Rs. ${rate})`,
+                        amount: ovAmount,
+                        quantity: consumeQty,
+                        unitId: validUnitId
+                    });
+
+                    if (creditAccount) {
+                        outHouseServiceInvoiceIds.push({
+                            piItemId: displayAccNo,
+                            consumeQty,
                             amount: ovAmount,
-                            quantity: consumeQty,
-                            unitId: validUnitId
+                            creditAccount,
+                            customNarration: `Accrual [${displayAccNo}] - ${prodName} (${consumeQty} @ ${rate})`
                         });
-
-                        if (creditAccount) {
-                            outHouseServiceInvoiceIds.push({
-                                piItemId: accrualNo,
-                                consumeQty,
-                                amount: ovAmount,
-                                creditAccount,
-                                customNarration: `Accrual [${accrualNo}] - ${prodName} (${consumeQty} @ ${rate})`
-                            });
-                        }
+                    }
                     } else if (ov.purchaseInvoiceItemId) {
                         const piItem = await tx.purchaseInvoiceItem.findUnique({
                             where: { id: ov.purchaseInvoiceItemId },

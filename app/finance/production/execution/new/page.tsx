@@ -30,6 +30,7 @@ export interface ProcessingServiceItem {
     rate: string;
     unit: string;
     baseStageId?: string;
+    lockedAccrualNo?: string;
 }
 
 export default function ProductionExecutionWizard({ editId }: { editId?: string } = {}) {
@@ -37,6 +38,8 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
     const [loading, setLoading] = useState(true);
     const [submitting, setSubmitting] = useState(false);
     const [editBatchNo, setEditBatchNo] = useState<string>("");
+    const [settledAccrualsInfo, setSettledAccrualsInfo] = useState<Array<{ accrualNo: string; serviceType?: string; stage?: string; status: string; billedQty: number; qty: number }>>([]);
+    const [lockedWeavingAccrualNo, setLockedWeavingAccrualNo] = useState<string | null>(null);
     
     // Meta data
     const [products, setProducts] = useState<any[]>([]);
@@ -214,6 +217,7 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
         costRate: string;
         lotNumber: string;
         purchaseInvoiceItemId?: string;
+        lockedAccrualNo?: string;
     }>>([
         { mode: "STOCK", productId: "", isEFS: false, quantity: "", costRate: "", lotNumber: "" }
     ]);
@@ -243,6 +247,21 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
             if (json.success && json.data) {
                 const rec = json.data;
                 setEditBatchNo(rec.cleanBatchNo || rec.batchNo || "");
+
+                const settledAccs = (rec.accruals || []).filter(
+                    (a: any) => a.status === 'BILLED' || a.status === 'PARTIALLY_BILLED' || Number(a.billedQty) > 0.001
+                );
+                setSettledAccrualsInfo(settledAccs.map((a: any) => ({
+                    accrualNo: a.accrualNo,
+                    serviceType: a.serviceType,
+                    stage: a.stage,
+                    status: a.status,
+                    billedQty: Number(a.billedQty || 0),
+                    qty: Number(a.qty || 0)
+                })));
+                const settledYarnAcc = settledAccs.find((a: any) => a.stage === 'RAW' || a.serviceType === 'RAW_YARN');
+                const settledWeaveAcc = settledAccs.find((a: any) => a.stage === 'GREY' || a.serviceType === 'WEAVING' || a.serviceType === 'KNITTING');
+                setLockedWeavingAccrualNo(settledWeaveAcc?.accrualNo || null);
                 if (rec.date) setDate(rec.date.split("T")[0]);
                 if (rec.outputProductId) setOutputProductId(rec.outputProductId);
                 if (rec.outputQuantity) setOutputQuantity(rec.outputQuantity.toString());
@@ -309,7 +328,8 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
                             isEFS: inp.isEFS || false,
                             quantity: qty > 0 ? qty.toString() : "",
                             costRate: rate,
-                            lotNumber: inp.lotNumber || (isAcc ? "ACCRUAL-UNBILLED" : "")
+                            lotNumber: inp.lotNumber || (isAcc ? "ACCRUAL-UNBILLED" : ""),
+                            lockedAccrualNo: (isAcc && settledYarnAcc) ? settledYarnAcc.accrualNo : undefined
                         };
                     });
                     setYarnInputs(mappedInputs);
@@ -370,6 +390,9 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
                                 if (!bRef) bRef = matchingAcc.billRef;
                                 if (!bDate) bDate = matchingAcc.billDate;
                             }
+                            const isAccSettled = Boolean(
+                                matchingAcc && (matchingAcc.status === 'BILLED' || matchingAcc.status === 'PARTIALLY_BILLED' || Number(matchingAcc.billedQty) > 0.001)
+                            );
                             const savedProcW = Array.isArray(rec.processingWastages) && rec.processingWastages[idx] !== undefined
                                 ? Number(rec.processingWastages[idx])
                                 : (baseNetKg > 0 && qty > baseNetKg && (ov.unit?.code || "KG").toUpperCase() === "KG"
@@ -387,7 +410,8 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
                                 wastage: savedProcW,
                                 qty: qty > 0 ? qty.toString() : "",
                                 rate: rate,
-                                unit: ov.unit?.code || "KG"
+                                unit: ov.unit?.code || "KG",
+                                lockedAccrualNo: isAccSettled ? matchingAcc.accrualNo : undefined
                             };
                         });
                         setProcessingServices(mappedServices);
@@ -1427,7 +1451,8 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
                         quantity: q,
                         rate: r,
                         amount: amt,
-                        unitId: units.find(u => u.code === fabricBillingUnit)?.id
+                        unitId: units.find(u => u.code === fabricBillingUnit)?.id,
+                        lockedAccrualNo: lockedWeavingAccrualNo || undefined
                     });
                 }
             } else if (outHouseFabricMode === "MANUAL") {
@@ -1466,7 +1491,8 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
                         quantity: q,
                         rate: r,
                         amount: q * r,
-                        unitId: units.find(u => u.code === ps.unit)?.id
+                        unitId: units.find(u => u.code === ps.unit)?.id,
+                        lockedAccrualNo: ps.lockedAccrualNo || undefined
                     });
                 }
             } else if (ps.mode === "MANUAL") {
@@ -1501,7 +1527,8 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
             lotNumber: y.lotNumber || (y.mode === "ACCRUAL" ? "ACCRUAL-UNBILLED" : null),
             purchaseInvoiceItemId: y.purchaseInvoiceItemId,
             stage: "RAW",
-            isEFS: y.isEFS
+            isEFS: y.isEFS,
+            lockedAccrualNo: y.lockedAccrualNo || undefined
         }));
 
         const processStage = executionMode === "YARN_TO_GREY" ? "GREY" : "FINISH";
@@ -1626,6 +1653,27 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
                         </button>
                     </div>
                 </div>
+
+                {/* Partial-Lock Edit Banner (When some accruals are settled) */}
+                {editId && settledAccrualsInfo.length > 0 && (
+                    <div className="p-4 sm:p-5 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div className="flex items-start gap-3">
+                            <ShieldCheck className="size-5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
+                            <div className="space-y-1">
+                                <p className="text-sm font-black text-foreground">
+                                    Partial-Lock Edit Mode — Settled Stages Are Protected
+                                </p>
+                                <p className="text-xs text-muted-foreground leading-relaxed">
+                                    The following settled accrual(s) are locked and will remain untouched:{" "}
+                                    <span className="font-mono font-bold text-amber-700 dark:text-amber-300">
+                                        {settledAccrualsInfo.map(a => `${a.accrualNo} (${a.serviceType || a.stage})`).join(", ")}
+                                    </span>
+                                    . You can still freely edit the Batch Header (Date, File #, Bales, Output Qty) and any Unsettled stages.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                )}
 
                 {/* Main Full-Width Production Stages & Costing Layout */}
                 <div className="space-y-8 w-full">
@@ -1908,14 +1956,23 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
                                     <div className="space-y-4">
                                         {processingServices.map((ps, index) => {
                                             const lineCost = (parseFloat(ps.qty) || 0) * (parseFloat(ps.rate) || 0);
+                                            const isPsLocked = Boolean(ps.lockedAccrualNo);
                                             return (
-                                                <div key={ps.id} className="p-4 sm:p-5 bg-slate-50/70 dark:bg-slate-800/40 rounded-xl border border-border/80 space-y-3.5">
-                                                    <div className="flex items-center justify-between">
+                                                <div key={ps.id} className={cn(
+                                                    "p-4 sm:p-5 bg-slate-50/70 dark:bg-slate-800/40 rounded-xl border space-y-3.5",
+                                                    isPsLocked ? "border-amber-500/40 opacity-80 pointer-events-none select-none" : "border-border/80"
+                                                )}>
+                                                    <div className="flex items-center justify-between flex-wrap gap-2">
                                                         <span className="text-sm font-bold text-foreground flex items-center gap-2">
                                                             <span className="w-6 h-6 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 text-xs font-black flex items-center justify-center">
                                                                 {index + 1}
                                                             </span>
                                                             Service Bill #{index + 1}
+                                                            {isPsLocked && (
+                                                                <span className="px-2 py-0.5 rounded-full text-[10px] font-black uppercase bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30">
+                                                                    Settled ({ps.lockedAccrualNo}) — Locked
+                                                                </span>
+                                                            )}
                                                         </span>
                                                         <div className="flex items-center gap-2">
                                                             <div className="flex bg-card p-0.5 rounded-lg border border-border text-xs font-bold">
@@ -2405,10 +2462,18 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
 
                                 {/* If Out-House */}
                                 {weavingMode === "OUT_HOUSE" && (
-                                    <div className="space-y-4 pt-3 border-t border-border/60">
+                                    <div className={cn(
+                                        "space-y-4 pt-3 border-t border-border/60",
+                                        lockedWeavingAccrualNo && "opacity-80 pointer-events-none select-none"
+                                    )}>
                                         <div className="flex flex-wrap items-center justify-between gap-3">
-                                            <label className="text-sm font-bold text-foreground block">
-                                                Out-House {fabricProcessType} Billing Mode
+                                            <label className="text-sm font-bold text-foreground flex items-center gap-2">
+                                                <span>Out-House {fabricProcessType} Billing Mode</span>
+                                                {lockedWeavingAccrualNo && (
+                                                    <span className="px-2 py-0.5 rounded-full text-[10px] font-black uppercase bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30">
+                                                        Settled ({lockedWeavingAccrualNo}) — Locked
+                                                    </span>
+                                                )}
                                             </label>
                                             <div className="flex bg-muted p-1 rounded-xl border border-border text-xs font-bold">
                                                 <button
@@ -2745,10 +2810,19 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
                                     {yarnInputs.map((row, idx) => {
                                         const rowTotal = (parseFloat(row.quantity) || 0) * (parseFloat(row.costRate) || 0);
                                         const isAccrual = row.mode === "ACCRUAL";
+                                        const isYarnRowLocked = Boolean(row.lockedAccrualNo);
                                         return (
-                                            <div key={idx} className="p-3.5 bg-slate-50/70 dark:bg-slate-800/40 rounded-2xl border border-border/80 hover:border-slate-300 dark:hover:border-slate-600 transition-colors space-y-2.5">
+                                            <div key={idx} className={cn(
+                                                "p-3.5 bg-slate-50/70 dark:bg-slate-800/40 rounded-2xl border transition-colors space-y-2.5",
+                                                isYarnRowLocked ? "border-amber-500/40 opacity-80 pointer-events-none select-none" : "border-border/80 hover:border-slate-300 dark:hover:border-slate-600"
+                                            )}>
                                                 {/* Row Mode Selector: Physical Stock vs Accrual */}
                                                 <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-200/70 dark:border-slate-700/60">
+                                                    {isYarnRowLocked && (
+                                                        <span className="px-2 py-0.5 rounded-full text-[10px] font-black uppercase bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30">
+                                                            Settled ({row.lockedAccrualNo}) — Locked
+                                                        </span>
+                                                    )}
                                                     <div className="flex items-center gap-1 bg-slate-200/60 dark:bg-slate-700/50 p-0.5 rounded-lg text-xs font-bold">
                                                         <button
                                                             type="button"

@@ -208,8 +208,8 @@ export default function NewPurchaseInvoicePage() {
     const [stockSettleRemarks, setStockSettleRemarks] = useState("");
     const [isStockSettling, setIsStockSettling] = useState(false);
     const [stockSettleAsks, setStockSettleAsks] = useState<any[]>([]);
-    const [stockLotAllocations, setStockLotAllocations] = useState<Record<string, { selected: boolean; allocatedQty: number; targetAccrualId: string }>>({});
-    const [stockLotExtraSplits, setStockLotExtraSplits] = useState<Record<string, Array<{ id: string; allocatedQty: number; targetAccrualId: string }>>>({});
+    const [stockLotAllocations, setStockLotAllocations] = useState<Record<string, { selected: boolean; allocatedQty: number; accrualClearQty?: number; targetAccrualId: string }>>({});
+    const [stockLotExtraSplits, setStockLotExtraSplits] = useState<Record<string, Array<{ id: string; allocatedQty: number; accrualClearQty?: number; targetAccrualId: string }>>>({});
     const [availableLots, setAvailableLots] = useState<any[]>([]);
     const [lotTableSearch, setLotTableSearch] = useState("");
     const [lotTableFilter, setLotTableFilter] = useState<"ALL" | "ASSIGNED_HS" | "SELECTED_ONLY" | "LOCAL" | "IMPORT_EFS" | "IMPORT_COMMERCIAL" | "OPENING">("ALL");
@@ -863,57 +863,97 @@ export default function NewPurchaseInvoicePage() {
             });
     }, [availableLots, lotTableFilter, lotTableSearch, isYarnStageActive, isWeavingStageActive, isFinishStageActive, stockLotAllocations, lotMatchesAssignedHs]);
 
-    // Live accrual ask coverage calculation
+    // UOM conversion helper for Dual-UOM settlement (e.g. LBS <-> KG auto, M <-> KG flexible)
+    const normalizeUom = (u?: string) => {
+        const s = String(u || 'KG').trim().toUpperCase();
+        if (s === 'KGS' || s === 'KG') return 'KG';
+        if (s === 'LB' || s === 'LBS') return 'LBS';
+        if (s === 'M' || s === 'MTR' || s === 'MTRS' || s === 'METER' || s === 'METERS') return 'MTR';
+        return s;
+    };
+
+    const computeAutoClearQty = (lotQty: number, lotUom?: string, askUom?: string, customClearQty?: number) => {
+        if (customClearQty !== undefined && !isNaN(customClearQty) && customClearQty >= 0) {
+            return customClearQty;
+        }
+        const lu = normalizeUom(lotUom);
+        const au = normalizeUom(askUom);
+        if (lu === au) return lotQty;
+        if (lu === 'LBS' && au === 'KG') return Math.round((lotQty / 2.20462) * 10000) / 10000;
+        if (lu === 'KG' && au === 'LBS') return Math.round((lotQty * 2.20462) * 10000) / 10000;
+        return lotQty;
+    };
+
+    // Live accrual ask coverage calculation (tracks BOTH Accrual Cleared Qty and Lot Deducted Qty)
     const accrualCoverage = useMemo(() => {
-        const coverage: Record<string, { allocatedQty: number; lots: any[] }> = {};
+        const coverage: Record<string, { allocatedQty: number; deductedSummary: Record<string, number>; settledValue: number; lots: any[] }> = {};
         stockSettleAsks.forEach(a => {
-            coverage[a.accrualId] = { allocatedQty: 0, lots: [] };
+            coverage[a.accrualId] = { allocatedQty: 0, deductedSummary: {}, settledValue: 0, lots: [] };
         });
 
         const autoLots: any[] = [];
-        const processAllocationEntry = (lot: any, allocQty: number, targetAccrualId?: string) => {
-            if (allocQty <= 0) return;
+        const processAllocationEntry = (lot: any, deductQty: number, clearQtyOverride: number | undefined, targetAccrualId?: string) => {
+            if (deductQty <= 0) return;
+            const lotUom = lot.unitName || 'KG';
             if (targetAccrualId && targetAccrualId !== 'AUTO') {
-                if (coverage[targetAccrualId]) {
-                    coverage[targetAccrualId].allocatedQty += allocQty;
-                    coverage[targetAccrualId].lots.push({ lot, qty: allocQty });
+                const targetAsk = stockSettleAsks.find(a => a.accrualId === targetAccrualId);
+                if (coverage[targetAccrualId] && targetAsk) {
+                    const clearQty = computeAutoClearQty(deductQty, lotUom, targetAsk.unitCode, clearQtyOverride);
+                    coverage[targetAccrualId].allocatedQty += clearQty;
+                    coverage[targetAccrualId].deductedSummary[lotUom] = (coverage[targetAccrualId].deductedSummary[lotUom] || 0) + deductQty;
+                    coverage[targetAccrualId].settledValue += deductQty * Number(lot.rate || 0);
+                    coverage[targetAccrualId].lots.push({ lot, qty: deductQty, clearQty, lotUom, accrualUom: targetAsk.unitCode || 'KG' });
                 }
             } else {
-                autoLots.push({ lot, qty: allocQty });
+                autoLots.push({ lot, deductQty, clearQtyOverride, lotUom });
             }
         };
 
         availableLots.forEach(lot => {
             const alloc = stockLotAllocations[lot.id];
             if (alloc?.selected && Number(alloc.allocatedQty) > 0) {
-                processAllocationEntry(lot, Number(alloc.allocatedQty), alloc.targetAccrualId);
+                processAllocationEntry(lot, Number(alloc.allocatedQty), alloc.accrualClearQty, alloc.targetAccrualId);
             }
             const splits = stockLotExtraSplits[lot.id] || [];
             splits.forEach(sp => {
                 if (Number(sp.allocatedQty) > 0) {
-                    processAllocationEntry(lot, Number(sp.allocatedQty), sp.targetAccrualId);
+                    processAllocationEntry(lot, Number(sp.allocatedQty), sp.accrualClearQty, sp.targetAccrualId);
                 }
             });
         });
 
         // Distribute AUTO lots FIFO across remaining asks
         for (const item of autoLots) {
-            let remainingLotQty = item.qty;
+            const totalLotDeduct = item.deductQty;
+            // If user specified explicit clearQty on a cross-UOM lot, distribute proportionally
+            const firstAskUom = stockSettleAsks[0]?.unitCode || 'KG';
+            const totalClearTarget = computeAutoClearQty(totalLotDeduct, item.lotUom, firstAskUom, item.clearQtyOverride);
+            const ratioPerClearUnit = totalClearTarget > 0 ? totalLotDeduct / totalClearTarget : 1;
+
+            let remainingClear = totalClearTarget;
+            let remainingDeduct = totalLotDeduct;
+
             for (const ask of stockSettleAsks) {
-                if (remainingLotQty <= 0.001) break;
+                if (remainingClear <= 0.001) break;
                 const currentAlloc = coverage[ask.accrualId]?.allocatedQty || 0;
                 const need = Math.max(0, ask.requiredQty - currentAlloc);
                 if (need > 0) {
-                    const take = Math.min(need, remainingLotQty);
-                    coverage[ask.accrualId].allocatedQty += take;
-                    coverage[ask.accrualId].lots.push({ lot: item.lot, qty: take });
-                    remainingLotQty -= take;
+                    const takeClear = Math.min(need, remainingClear);
+                    const takeDeduct = Math.min(remainingDeduct, Math.round((takeClear * ratioPerClearUnit) * 10000) / 10000);
+                    coverage[ask.accrualId].allocatedQty += takeClear;
+                    coverage[ask.accrualId].deductedSummary[item.lotUom] = (coverage[ask.accrualId].deductedSummary[item.lotUom] || 0) + takeDeduct;
+                    coverage[ask.accrualId].settledValue += takeDeduct * Number(item.lot.rate || 0);
+                    coverage[ask.accrualId].lots.push({ lot: item.lot, qty: takeDeduct, clearQty: takeClear, lotUom: item.lotUom, accrualUom: ask.unitCode || 'KG' });
+                    remainingClear -= takeClear;
+                    remainingDeduct -= takeDeduct;
                 }
             }
-            if (remainingLotQty > 0.001 && stockSettleAsks.length > 0) {
+            if (remainingClear > 0.001 && stockSettleAsks.length > 0) {
                 const lastAsk = stockSettleAsks[stockSettleAsks.length - 1];
-                coverage[lastAsk.accrualId].allocatedQty += remainingLotQty;
-                coverage[lastAsk.accrualId].lots.push({ lot: item.lot, qty: remainingLotQty });
+                coverage[lastAsk.accrualId].allocatedQty += remainingClear;
+                coverage[lastAsk.accrualId].deductedSummary[item.lotUom] = (coverage[lastAsk.accrualId].deductedSummary[item.lotUom] || 0) + remainingDeduct;
+                coverage[lastAsk.accrualId].settledValue += remainingDeduct * Number(item.lot.rate || 0);
+                coverage[lastAsk.accrualId].lots.push({ lot: item.lot, qty: remainingDeduct, clearQty: remainingClear, lotUom: item.lotUom, accrualUom: lastAsk.unitCode || 'KG' });
             }
         }
 
@@ -930,14 +970,8 @@ export default function NewPurchaseInvoicePage() {
     );
 
     const totalStockAllocatedQty = useMemo(() => {
-        const primary = Object.values(stockLotAllocations)
-            .filter(v => v.selected && Number(v.allocatedQty) > 0)
-            .reduce((sum, v) => sum + Number(v.allocatedQty), 0);
-        const splits = Object.values(stockLotExtraSplits)
-            .flat()
-            .reduce((sum, s) => sum + (Number(s.allocatedQty) || 0), 0);
-        return primary + splits;
-    }, [stockLotAllocations, stockLotExtraSplits]);
+        return Object.values(accrualCoverage).reduce((sum, c) => sum + Number(c.allocatedQty || 0), 0);
+    }, [accrualCoverage]);
 
     const totalStockAllocatedValue = useMemo(() => {
         return availableLots.reduce((sum, lot) => {
@@ -979,13 +1013,31 @@ export default function NewPurchaseInvoicePage() {
             .flatMap(([_, arr]) => arr)
             .reduce((sum, s) => sum + (Number(s.allocatedQty) || 0), 0);
         const remainingAsk = Math.max(0, totalDemanded - (alreadyAllocatedPrimary + alreadyAllocatedSplits));
-        const allocQty = remainingAsk > 0 ? Math.min(Number(lot.qty || 0), remainingAsk) : Number(lot.qty || 0);
+        const lotUom = lot.unitName || 'KG';
+        const firstAskUom = stockSettleAsks[0]?.unitCode || 'KG';
+        const isSameUom = normalizeUom(lotUom) === normalizeUom(firstAskUom);
+        const isKgLbs = (normalizeUom(lotUom) === 'LBS' && normalizeUom(firstAskUom) === 'KG') || (normalizeUom(lotUom) === 'KG' && normalizeUom(firstAskUom) === 'LBS');
+
+        let allocQty = remainingAsk > 0 ? Math.min(Number(lot.qty || 0), remainingAsk) : Number(lot.qty || 0);
+        let defaultClearQty: number | undefined = undefined;
+        if (!isSameUom) {
+            if (isKgLbs && remainingAsk > 0) {
+                const neededInLotUom = normalizeUom(lotUom) === 'LBS' ? remainingAsk * 2.20462 : remainingAsk / 2.20462;
+                allocQty = Math.min(Number(lot.qty || 0), neededInLotUom);
+                defaultClearQty = computeAutoClearQty(allocQty, lotUom, firstAskUom);
+            } else {
+                // For Meter/PCS vs KG: default lot deduct to available (or remaining), and clear qty to remainingAsk
+                allocQty = Number(lot.qty || 0);
+                defaultClearQty = remainingAsk > 0 ? Math.round(remainingAsk * 10000) / 10000 : allocQty;
+            }
+        }
 
         setStockLotAllocations(prev => ({
             ...prev,
             [lot.id]: {
                 selected: true,
-                allocatedQty: Math.round(allocQty * 100) / 100,
+                allocatedQty: Math.round(allocQty * 10000) / 10000,
+                accrualClearQty: defaultClearQty,
                 targetAccrualId: prev[lot.id]?.targetAccrualId || 'AUTO'
             }
         }));
@@ -995,14 +1047,42 @@ export default function NewPurchaseInvoicePage() {
         const splitsUsed = (stockLotExtraSplits[lot.id] || []).reduce((s, sp) => s + (Number(sp.allocatedQty) || 0), 0);
         const maxPrimary = Math.max(0, Number(lot.qty || 0) - splitsUsed);
         const capped = Math.min(Math.max(0, val), maxPrimary);
-        setStockLotAllocations(prev => ({
-            ...prev,
-            [lot.id]: {
-                selected: capped > 0 || splitsUsed > 0,
-                allocatedQty: capped,
-                targetAccrualId: prev[lot.id]?.targetAccrualId || 'AUTO'
-            }
-        }));
+        setStockLotAllocations(prev => {
+            const existing = prev[lot.id] || { selected: false, allocatedQty: 0, targetAccrualId: 'AUTO' };
+            const targetAsk = existing.targetAccrualId !== 'AUTO'
+                ? stockSettleAsks.find(a => a.accrualId === existing.targetAccrualId)
+                : stockSettleAsks[0];
+            const lotUom = lot.unitName || 'KG';
+            const askUom = targetAsk?.unitCode || 'KG';
+            const lu = normalizeUom(lotUom);
+            const au = normalizeUom(askUom);
+            const nextClear = (lu === au || (lu === 'LBS' && au === 'KG') || (lu === 'KG' && au === 'LBS'))
+                ? computeAutoClearQty(capped, lotUom, askUom)
+                : existing.accrualClearQty;
+            return {
+                ...prev,
+                [lot.id]: {
+                    ...existing,
+                    selected: capped > 0 || splitsUsed > 0,
+                    allocatedQty: capped,
+                    accrualClearQty: nextClear
+                }
+            };
+        });
+    };
+
+    const handleLotClearQtyChange = (lotId: string, clearVal: number) => {
+        setStockLotAllocations(prev => {
+            const existing = prev[lotId] || { selected: true, allocatedQty: 0, targetAccrualId: 'AUTO' };
+            return {
+                ...prev,
+                [lotId]: {
+                    ...existing,
+                    selected: true,
+                    accrualClearQty: Math.max(0, clearVal)
+                }
+            };
+        });
     };
 
     const handleAddLotSplit = (lot: any) => {
@@ -1029,7 +1109,7 @@ export default function NewPurchaseInvoicePage() {
         }));
     };
 
-    const handleUpdateLotSplit = (lot: any, splitId: string, patch: { allocatedQty?: number; targetAccrualId?: string }) => {
+    const handleUpdateLotSplit = (lot: any, splitId: string, patch: { allocatedQty?: number; accrualClearQty?: number; targetAccrualId?: string }) => {
         const primaryQty = stockLotAllocations[lot.id]?.selected ? Number(stockLotAllocations[lot.id]?.allocatedQty || 0) : 0;
         setStockLotExtraSplits(prev => {
             const list = prev[lot.id] || [];
@@ -1115,6 +1195,9 @@ export default function NewPurchaseInvoicePage() {
                         accrualId: ask.accrualId,
                         productId: lItem.lot.productId,
                         qty: Number(lItem.qty),
+                        accrualQty: Number(lItem.clearQty ?? lItem.qty),
+                        lotUom: lItem.lotUom || lItem.lot.unitName || 'KG',
+                        accrualUom: lItem.accrualUom || ask.unitCode || 'KG',
                         rate: Number(lItem.lot.rate || ask.rate || 0),
                         lotNo: lItem.lot.invoiceNo,
                         warehouseId: targetWh,
@@ -2839,12 +2922,16 @@ export default function NewPurchaseInvoicePage() {
 
                                 <div className="p-4 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
                                     {stockSettleAsks.map(ask => {
-                                        const cov = accrualCoverage[ask.accrualId] || { allocatedQty: 0, lots: [] };
+                                        const cov = accrualCoverage[ask.accrualId] || { allocatedQty: 0, deductedSummary: {}, settledValue: 0, lots: [] };
                                         const allocated = cov.allocatedQty;
-                                        const isAskCovered = allocated >= ask.requiredQty && ask.requiredQty > 0;
-                                        const isPartial = allocated > 0 && allocated < ask.requiredQty;
+                                        const isAskCovered = allocated >= ask.requiredQty - 0.001 && ask.requiredQty > 0;
+                                        const isPartial = allocated > 0 && allocated < ask.requiredQty - 0.001;
                                         const shortfall = Math.max(0, ask.requiredQty - allocated);
                                         const percent = ask.requiredQty > 0 ? Math.min(100, Math.round((allocated / ask.requiredQty) * 100)) : 0;
+                                        const bookedVal = allocated * Number(ask.rate || 0);
+                                        const settledVal = Number(cov.settledValue || 0);
+                                        const varianceVal = settledVal - bookedVal;
+                                        const deductedEntries = Object.entries(cov.deductedSummary || {});
 
                                         return (
                                             <div key={ask.accrualId} className={cn(
@@ -2918,6 +3005,24 @@ export default function NewPurchaseInvoicePage() {
                                                             style={{ width: `${percent}%` }}
                                                         />
                                                     </div>
+                                                    {allocated > 0 && (
+                                                        <div className="pt-1.5 mt-1.5 border-t border-slate-200/70 dark:border-slate-700/60 text-[10px] font-mono space-y-0.5">
+                                                            <div className="flex justify-between text-slate-600 dark:text-slate-300">
+                                                                <span>Stock/Bill Out:</span>
+                                                                <strong className="text-indigo-600 dark:text-indigo-400">
+                                                                    {deductedEntries.map(([u, q]) => `${Number(q).toLocaleString()} ${u}`).join(' + ')}
+                                                                </strong>
+                                                            </div>
+                                                            <div className="flex justify-between text-slate-500 dark:text-slate-400">
+                                                                <span>Actual Value: <strong className="text-emerald-600 dark:text-emerald-400">Rs. {settledVal.toLocaleString(undefined, { maximumFractionDigits: 2 })}</strong></span>
+                                                                {Math.abs(varianceVal) > 1 && (
+                                                                    <span className={varianceVal > 0 ? "text-amber-600 dark:text-amber-400 font-bold" : "text-emerald-600 dark:text-emerald-400 font-bold"}>
+                                                                        Var: {varianceVal > 0 ? '+' : ''}Rs. {Math.round(varianceVal).toLocaleString()}
+                                                                    </span>
+                                                                )}
+                                                            </div>
+                                                        </div>
+                                                    )}
                                                 </div>
 
                                                 {/* Assigned Lots Pill */}
@@ -3161,27 +3266,77 @@ export default function NewPurchaseInvoicePage() {
                                                                 Rs. {Number(lot.rate).toLocaleString(undefined, { minimumFractionDigits: 2 })}
                                                             </td>
 
-                                                            {/* Allocated Qty Input */}
-                                                            <td className="p-3 text-right align-middle">
-                                                                <div className="flex items-center justify-end gap-1">
-                                                                    <input
-                                                                        type="number"
-                                                                        disabled={!alloc.selected}
-                                                                        value={alloc.selected ? allocatedVal : ""}
-                                                                        placeholder={alloc.selected ? "0" : "-"}
-                                                                        max={Math.max(0, lotAvail - splitsUsed)}
-                                                                        min={0}
-                                                                        onChange={(e) => handleLotQtyChange(lot, parseFloat(e.target.value) || 0)}
-                                                                        className={cn(
-                                                                            "w-24 p-1.5 rounded-lg border font-black text-right text-xs outline-none transition-all",
-                                                                            alloc.selected
-                                                                                ? "border-emerald-500 bg-white dark:bg-slate-800 text-emerald-700 dark:text-emerald-300 focus:ring-2 focus:ring-emerald-500"
-                                                                                : "border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/40 text-slate-400 cursor-not-allowed"
-                                                                        )}
-                                                                    />
-                                                                    <span className="text-xs font-semibold text-slate-400">{lot.unitName || 'KG'}</span>
-                                                                </div>
-                                                            </td>
+                                                             {/* Allocated Qty Input + Flexible Cross-UOM Clear Qty */}
+                                                             <td className="p-3 text-right align-middle">
+                                                                 {(() => {
+                                                                     const lotUom = lot.unitName || 'KG';
+                                                                     const targetAsk = alloc.targetAccrualId !== 'AUTO'
+                                                                         ? stockSettleAsks.find(a => a.accrualId === alloc.targetAccrualId)
+                                                                         : stockSettleAsks[0];
+                                                                     const askUom = targetAsk?.unitCode || 'KG';
+                                                                     const isCross = normalizeUom(lotUom) !== normalizeUom(askUom);
+                                                                     const effectiveClear = computeAutoClearQty(allocatedVal, lotUom, askUom, alloc.accrualClearQty);
+                                                                     const factor = effectiveClear > 0 ? (allocatedVal / effectiveClear) : 0;
+                                                                     const targetNeeded = targetAsk ? Math.max(0, targetAsk.requiredQty) : totalDemandedQty;
+
+                                                                     return (
+                                                                         <div className="space-y-1.5">
+                                                                             <div className="flex items-center justify-end gap-1">
+                                                                                 <input
+                                                                                     type="number"
+                                                                                     disabled={!alloc.selected}
+                                                                                     value={alloc.selected ? allocatedVal : ""}
+                                                                                     placeholder={alloc.selected ? "0" : "-"}
+                                                                                     max={Math.max(0, lotAvail - splitsUsed)}
+                                                                                     min={0}
+                                                                                     onChange={(e) => handleLotQtyChange(lot, parseFloat(e.target.value) || 0)}
+                                                                                     className={cn(
+                                                                                         "w-24 p-1.5 rounded-lg border font-black text-right text-xs outline-none transition-all",
+                                                                                         alloc.selected
+                                                                                             ? "border-emerald-500 bg-white dark:bg-slate-800 text-emerald-700 dark:text-emerald-300 focus:ring-2 focus:ring-emerald-500"
+                                                                                             : "border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/40 text-slate-400 cursor-not-allowed"
+                                                                                     )}
+                                                                                 />
+                                                                                 <span className="text-xs font-semibold text-slate-400">{lotUom}</span>
+                                                                             </div>
+                                                                             {alloc.selected && (isCross || alloc.accrualClearQty !== undefined) && (
+                                                                                 <div className="flex flex-col items-end gap-1 pt-1 border-t border-dashed border-indigo-300/60 dark:border-indigo-700/60">
+                                                                                     <div className="flex items-center gap-1">
+                                                                                         <span className="text-[10px] font-bold text-indigo-600 dark:text-indigo-400">Clears:</span>
+                                                                                         <input
+                                                                                             type="number"
+                                                                                             step="any"
+                                                                                             min={0}
+                                                                                             value={alloc.accrualClearQty !== undefined ? alloc.accrualClearQty : effectiveClear}
+                                                                                             onChange={(e) => handleLotClearQtyChange(lot.id, parseFloat(e.target.value) || 0)}
+                                                                                             className="w-20 p-1 rounded border border-indigo-400 bg-white dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono font-black text-right text-[11px] outline-none"
+                                                                                             title={`How much ${askUom} accrual this ${lotUom} deduction clears`}
+                                                                                         />
+                                                                                         <span className="text-[10px] font-bold text-slate-400">{askUom}</span>
+                                                                                     </div>
+                                                                                     <div className="flex items-center gap-1.5 text-[10px]">
+                                                                                         {factor > 0 && (
+                                                                                             <span className="font-mono text-slate-400">
+                                                                                                 1 {askUom} = {factor.toFixed(2)} {lotUom}
+                                                                                             </span>
+                                                                                         )}
+                                                                                         {targetNeeded > 0 && (
+                                                                                             <button
+                                                                                                 type="button"
+                                                                                                 onClick={() => handleLotClearQtyChange(lot.id, targetNeeded)}
+                                                                                                 className="px-1.5 py-0.5 rounded bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 font-bold hover:bg-indigo-500 hover:text-white transition-colors cursor-pointer"
+                                                                                                 title={`Set Accrual Clear to 100% of ${targetNeeded} ${askUom}`}
+                                                                                             >
+                                                                                                 100% Ask
+                                                                                             </button>
+                                                                                         )}
+                                                                                     </div>
+                                                                                 </div>
+                                                                             )}
+                                                                         </div>
+                                                                     );
+                                                                 })()}
+                                                             </td>
 
                                                             {/* Target Accrual Dropdown + Split Lot Button */}
                                                             <td className="p-3 align-middle">
@@ -3247,16 +3402,43 @@ export default function NewPurchaseInvoicePage() {
                                                                     <span className="font-mono font-semibold text-slate-700 dark:text-slate-300">{lot.invoiceNo}</span>
                                                                 </td>
                                                                 <td className="p-2.5 text-right align-middle">
-                                                                    <div className="flex items-center justify-end gap-1">
-                                                                        <input
-                                                                            type="number"
-                                                                            value={sp.allocatedQty}
-                                                                            min={0}
-                                                                            onChange={(e) => handleUpdateLotSplit(lot, sp.id, { allocatedQty: parseFloat(e.target.value) || 0 })}
-                                                                            className="w-24 p-1.5 rounded-lg border border-indigo-400 bg-white dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-black text-right text-xs outline-none focus:ring-2 focus:ring-indigo-500"
-                                                                        />
-                                                                        <span className="text-xs font-semibold text-slate-400">{lot.unitName || 'KG'}</span>
-                                                                    </div>
+                                                                    {(() => {
+                                                                        const lotUom = lot.unitName || 'KG';
+                                                                        const spAsk = sp.targetAccrualId !== 'AUTO'
+                                                                            ? stockSettleAsks.find(a => a.accrualId === sp.targetAccrualId)
+                                                                            : stockSettleAsks[0];
+                                                                        const askUom = spAsk?.unitCode || 'KG';
+                                                                        const isCross = normalizeUom(lotUom) !== normalizeUom(askUom);
+                                                                        const effClear = computeAutoClearQty(Number(sp.allocatedQty || 0), lotUom, askUom, sp.accrualClearQty);
+                                                                        return (
+                                                                            <div className="space-y-1">
+                                                                                <div className="flex items-center justify-end gap-1">
+                                                                                    <input
+                                                                                        type="number"
+                                                                                        value={sp.allocatedQty}
+                                                                                        min={0}
+                                                                                        onChange={(e) => handleUpdateLotSplit(lot, sp.id, { allocatedQty: parseFloat(e.target.value) || 0 })}
+                                                                                        className="w-24 p-1.5 rounded-lg border border-indigo-400 bg-white dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-black text-right text-xs outline-none focus:ring-2 focus:ring-indigo-500"
+                                                                                    />
+                                                                                    <span className="text-xs font-semibold text-slate-400">{lotUom}</span>
+                                                                                </div>
+                                                                                {isCross && (
+                                                                                    <div className="flex items-center justify-end gap-1">
+                                                                                        <span className="text-[10px] font-bold text-indigo-600 dark:text-indigo-400">Clears:</span>
+                                                                                        <input
+                                                                                            type="number"
+                                                                                            step="any"
+                                                                                            min={0}
+                                                                                            value={sp.accrualClearQty !== undefined ? sp.accrualClearQty : effClear}
+                                                                                            onChange={(e) => handleUpdateLotSplit(lot, sp.id, { accrualClearQty: parseFloat(e.target.value) || 0 })}
+                                                                                            className="w-20 p-1 rounded border border-indigo-400 bg-white dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono font-bold text-right text-[11px]"
+                                                                                        />
+                                                                                        <span className="text-[10px] font-bold text-slate-400">{askUom}</span>
+                                                                                    </div>
+                                                                                )}
+                                                                            </div>
+                                                                        );
+                                                                    })()}
                                                                 </td>
                                                                 <td className="p-2.5 align-middle">
                                                                     <div className="flex items-center gap-1.5">

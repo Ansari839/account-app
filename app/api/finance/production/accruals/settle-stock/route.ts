@@ -101,12 +101,22 @@ export async function POST(req: NextRequest) {
                 const remainingQty = Math.max(0, totalQty - currentBilled);
                 if (remainingQty <= 0) continue;
 
-                // Determine effective settlement values
-                const qtyToSettle = (Number(item.qty) > 0) ? Math.min(Number(item.qty), remainingQty) : remainingQty;
-                const newBilledQty = currentBilled + qtyToSettle;
+                // Dual-UOM Support:
+                // - qtyToDeduct: actual quantity deducted from physical stock / purchase bill (in Lot UOM, e.g. 11,000 M or 2,204.62 LBS)
+                // - accrualClearQty: quantity cleared against the ProductionAccrual (in Accrual UOM, e.g. 1,000 KG)
+                const qtyToDeduct = (Number(item.qty) > 0) ? Number(item.qty) : remainingQty;
+                const requestedAccrualQty = Number(item.accrualQty) > 0 ? Number(item.accrualQty) : qtyToDeduct;
+                const accrualClearQty = Math.min(requestedAccrualQty, remainingQty);
+                const newBilledQty = currentBilled + accrualClearQty;
                 accrualCumulativeBilled[accId] = newBilledQty;
                 const originalRate = Number(pAccrual.rate || 0);
                 const stockRate = (Number(item.rate) > 0) ? Number(item.rate) : originalRate;
+                const lotUomLabel = item.lotUom ? String(item.lotUom) : '';
+                const accrualUomLabel = item.accrualUom ? String(item.accrualUom) : '';
+                const isCrossUom = Boolean(
+                    (lotUomLabel && accrualUomLabel && lotUomLabel.toUpperCase() !== accrualUomLabel.toUpperCase()) ||
+                    Math.abs(qtyToDeduct - accrualClearQty) > 0.001
+                );
                 
                 // Which Product is actually being deducted from stock?
                 // User can select a different yarn / product from their physical stock!
@@ -117,8 +127,8 @@ export async function POST(req: NextRequest) {
                     throw new Error(`Target warehouse is required to deduct stock for ${pAccrual.accrualNo}.`);
                 }
 
-                const totalAccrualValue = Math.round((qtyToSettle * originalRate) * 100) / 100;
-                const totalStockDeductValue = Math.round((qtyToSettle * stockRate) * 100) / 100;
+                const totalAccrualValue = Math.round((accrualClearQty * originalRate) * 100) / 100;
+                const totalStockDeductValue = Math.round((qtyToDeduct * stockRate) * 100) / 100;
                 const lotRef = item.lotNo ? `-[${item.lotNo}]` : '';
                 const hasPiRef = item.purchaseInvoiceItemId && !item.purchaseInvoiceItemId.startsWith('OPENING-') && !item.purchaseInvoiceItemId.startsWith('GRN-');
                 const piRefTag = hasPiRef ? `-[PI:${item.purchaseInvoiceItemId}]` : '';
@@ -138,7 +148,7 @@ export async function POST(req: NextRequest) {
                         warehouseId: whToUse,
                         date: settlementDate,
                         qtyIn: 0,
-                        qtyOut: qtyToSettle,
+                        qtyOut: qtyToDeduct,
                         costRate: stockRate,
                         refType: 'PRODUCTION',
                         refId: pAccrual.productionId || pAccrual.id,
@@ -151,7 +161,7 @@ export async function POST(req: NextRequest) {
                 if (hasPiRef) {
                     await tx.purchaseInvoiceItem.update({
                         where: { id: item.purchaseInvoiceItemId },
-                        data: { consumedQty: { increment: qtyToSettle } }
+                        data: { consumedQty: { increment: qtyToDeduct } }
                     });
                 }
 
@@ -188,7 +198,7 @@ export async function POST(req: NextRequest) {
                             accountId: accruedLiabilityAcc.id,
                             debit: totalAccrualValue,
                             credit: 0,
-                            narration: `Clear Unbilled Accrual [${pAccrual.accrualNo}] (${qtyToSettle} @ Rs. ${originalRate})`
+                            narration: `Clear Unbilled Accrual [${pAccrual.accrualNo}] (${accrualClearQty}${accrualUomLabel ? ' ' + accrualUomLabel : ''} @ Rs. ${originalRate})`
                         });
                     }
                     if (totalStockDeductValue > 0) {
@@ -196,7 +206,7 @@ export async function POST(req: NextRequest) {
                             accountId: inventoryAccount,
                             debit: 0,
                             credit: totalStockDeductValue,
-                            narration: `${isServiceSettlement ? 'Bill Offset' : 'Physical Stock Out'}: ${inProduct?.name || 'Material'} (${qtyToSettle} @ Rs. ${stockRate})`
+                            narration: `${isServiceSettlement ? 'Bill Offset' : 'Physical Stock Out'}: ${inProduct?.name || 'Material'} (${qtyToDeduct}${lotUomLabel ? ' ' + lotUomLabel : ''} @ Rs. ${stockRate})`
                         });
                     }
 
@@ -227,7 +237,9 @@ export async function POST(req: NextRequest) {
                                 type: 'JOURNAL',
                                 financialYearId: activeFy?.id || null,
                                 reference: pAccrual.accrualNo,
-                                narration: `Settle Accrual [${pAccrual.accrualNo}] against ${isServiceSettlement ? 'Service Bill' : 'Physical Stock'}: ${inProduct?.name || 'Material'} (${qtyToSettle} @ Rs. ${stockRate}) [${sessionStlTag}]`,
+                                narration: isCrossUom
+                                    ? `Settle Accrual [${pAccrual.accrualNo}]: Cleared ${accrualClearQty} ${accrualUomLabel || ''} via ${qtyToDeduct} ${lotUomLabel || ''} (${inProduct?.name || 'Material'} @ Rs. ${stockRate}) [${sessionStlTag}]`
+                                    : `Settle Accrual [${pAccrual.accrualNo}] against ${isServiceSettlement ? 'Service Bill' : 'Physical Stock'}: ${inProduct?.name || 'Material'} (${qtyToDeduct} @ Rs. ${stockRate}) [${sessionStlTag}]`,
                                 lines: { create: glLines }
                             }
                         });
@@ -236,7 +248,9 @@ export async function POST(req: NextRequest) {
 
                 // 4. Update ProductionAccrual status & settled details
                 const newStatus = newBilledQty >= (totalQty - 0.001) ? 'BILLED' : 'PARTIALLY_BILLED';
-                const settledNote = `[Settled from Stock: ${inProduct?.name || 'Physical Stock'} - ${qtyToSettle} @ Rs. ${stockRate}]`;
+                const settledNote = isCrossUom
+                    ? `[Settled from Stock: ${inProduct?.name || 'Physical Stock'} - Deducted ${qtyToDeduct} ${lotUomLabel} @ Rs. ${stockRate} -> Cleared ${accrualClearQty} ${accrualUomLabel}]`
+                    : `[Settled from Stock: ${inProduct?.name || 'Physical Stock'} - ${qtyToDeduct} @ Rs. ${stockRate}]`;
                 const finalRemarks = `${pAccrual.remarks || ''} ${settledNote}`.trim();
 
                 let updatedInDb = false;
@@ -272,7 +286,8 @@ export async function POST(req: NextRequest) {
                 settledList.push({
                     accrualNo: pAccrual.accrualNo,
                     productName: inProduct?.name || pAccrual.productName,
-                    qty: qtyToSettle,
+                    qty: qtyToDeduct,
+                    accrualClearedQty: accrualClearQty,
                     amount: totalStockDeductValue
                 });
             }
