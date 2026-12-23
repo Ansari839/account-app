@@ -50,7 +50,12 @@ export default function LoginPage() {
             const json = await res.json();
 
             if (json.success) {
-                showNotification('success', 'Welcome back!');
+                const userName = json.data?.user?.name || json.data?.user?.email || 'User';
+                showNotification(
+                    'success',
+                    `Welcome back, ${userName}! You are signed in to AccuSync ERP.`,
+                    `Welcome, ${userName}`
+                );
                 localStorage.setItem('token', json.data.token);
                 localStorage.setItem('user', JSON.stringify(json.data.user));
                 localStorage.setItem('isLoggedIn', 'true');

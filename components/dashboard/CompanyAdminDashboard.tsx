@@ -55,6 +55,19 @@ interface Stats {
 
 export default function CompanyAdminDashboard({ stats, loading }: { stats: Stats | null, loading: boolean }) {
     const router = useRouter();
+    const [userName, setUserName] = React.useState<string>('');
+
+    React.useEffect(() => {
+        try {
+            const raw = localStorage.getItem('user');
+            if (raw) {
+                const parsed = JSON.parse(raw);
+                if (parsed?.name) setUserName(parsed.name);
+            }
+        } catch {
+            // ignore storage errors
+        }
+    }, []);
 
     const currencySymbol = stats?.currency || '$';
 
@@ -70,7 +83,7 @@ export default function CompanyAdminDashboard({ stats, loading }: { stats: Stats
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
                 <div className="space-y-1 min-w-0">
                     <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.12em] text-primary">
-                        Executive Dashboard
+                        {userName ? `Welcome back, ${userName}` : 'Executive Dashboard'}
                     </span>
                     <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground">
                         Financial Overview

@@ -9,11 +9,12 @@ interface Notification {
     id: string;
     type: NotificationType;
     message: string;
+    title?: string;
 }
 
 interface NotificationContextType {
     notifications: Notification[];
-    showNotification: (type: NotificationType, message: string) => void;
+    showNotification: (type: NotificationType, message: string, title?: string) => void;
     removeNotification: (id: string) => void;
 }
 
@@ -79,14 +80,40 @@ const STATUS_STYLE_MAP: Record<NotificationType, {
 export function NotificationProvider({ children }: { children: React.ReactNode }) {
     const [notifications, setNotifications] = useState<Notification[]>([]);
 
-    const showNotification = (type: NotificationType, message: string) => {
+    const showNotification = (type: NotificationType, message: string, title?: string) => {
         const id = Math.random().toString(36).substr(2, 9);
-        setNotifications(prev => [...prev, { id, type, message }]);
+        setNotifications(prev => [...prev, { id, type, message, title }]);
     };
 
     const removeNotification = (id: string) => {
         setNotifications(prev => prev.filter(n => n.id !== id));
     };
+
+    // Intercept native window.alert() across the entire app and render SyncPro Status Modal instead
+    useEffect(() => {
+        if (typeof window === 'undefined') return;
+        const originalAlert = window.alert;
+
+        window.alert = (rawMessage?: any) => {
+            const msg = String(rawMessage ?? '').trim() || 'Notice';
+            const lower = msg.toLowerCase();
+            let detectedType: NotificationType = 'info';
+
+            if (/\b(fail|failed|error|invalid|unable|cannot|not found|insufficient|exceed|denied|unauthorized|occurred|rejected|exception)\b/i.test(lower)) {
+                detectedType = 'error';
+            } else if (/\b(please|required|must|select|enter|warning|caution|missing|incomplete)\b/i.test(lower)) {
+                detectedType = 'warning';
+            } else if (/\b(success|successfully|updated|created|posted|saved|deleted|reverted|completed|imported|exported|settled|cleared|welcome)\b/i.test(lower)) {
+                detectedType = 'success';
+            }
+
+            showNotification(detectedType, msg);
+        };
+
+        return () => {
+            window.alert = originalAlert;
+        };
+    }, []);
 
     const active = notifications[notifications.length - 1];
 
@@ -127,7 +154,7 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
                                         {style.pillText}
                                     </span>
                                     <h3 className="text-base font-extrabold text-foreground leading-none">
-                                        {style.title}
+                                        {active.title || style.title}
                                     </h3>
                                 </div>
                             </div>
