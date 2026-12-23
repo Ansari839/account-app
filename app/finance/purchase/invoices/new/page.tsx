@@ -208,8 +208,10 @@ export default function NewPurchaseInvoicePage() {
     const [stockSettleRemarks, setStockSettleRemarks] = useState("");
     const [isStockSettling, setIsStockSettling] = useState(false);
     const [stockSettleAsks, setStockSettleAsks] = useState<any[]>([]);
-    const [stockLotAllocations, setStockLotAllocations] = useState<Record<string, { selected: boolean; allocatedQty: number; accrualClearQty?: number; targetAccrualId: string }>>({});
+    const [stockLotAllocations, setStockLotAllocations] = useState<Record<string, { selected: boolean; allocatedQty: number; accrualClearQty?: number; factor?: number; op?: "MUL" | "DIV" | "ADD" | "SUB"; targetAccrualId: string }>>({});
     const [stockLotExtraSplits, setStockLotExtraSplits] = useState<Record<string, Array<{ id: string; allocatedQty: number; accrualClearQty?: number; targetAccrualId: string }>>>({});
+    const [globalUomOp, setGlobalUomOp] = useState<"MUL" | "DIV" | "ADD" | "SUB">("MUL");
+    const [globalUomFactor, setGlobalUomFactor] = useState<string>("");
     const [availableLots, setAvailableLots] = useState<any[]>([]);
     const [lotTableSearch, setLotTableSearch] = useState("");
     const [lotTableFilter, setLotTableFilter] = useState<"ALL" | "ASSIGNED_HS" | "SELECTED_ONLY" | "LOCAL" | "IMPORT_EFS" | "IMPORT_COMMERCIAL" | "OPENING">("ALL");
@@ -1020,15 +1022,19 @@ export default function NewPurchaseInvoicePage() {
 
         let allocQty = remainingAsk > 0 ? Math.min(Number(lot.qty || 0), remainingAsk) : Number(lot.qty || 0);
         let defaultClearQty: number | undefined = undefined;
+        let defaultFactor: number | undefined = undefined;
         if (!isSameUom) {
             if (isKgLbs && remainingAsk > 0) {
-                const neededInLotUom = normalizeUom(lotUom) === 'LBS' ? remainingAsk * 2.20462 : remainingAsk / 2.20462;
-                allocQty = Math.min(Number(lot.qty || 0), neededInLotUom);
+                const f = normalizeUom(lotUom) === 'LBS' ? 2.20462 : (1 / 2.20462);
+                allocQty = Math.min(Number(lot.qty || 0), remainingAsk * f);
                 defaultClearQty = computeAutoClearQty(allocQty, lotUom, firstAskUom);
+                defaultFactor = f;
             } else {
-                // For Meter/PCS vs KG: default lot deduct to available (or remaining), and clear qty to remainingAsk
-                allocQty = Number(lot.qty || 0);
-                defaultClearQty = remainingAsk > 0 ? Math.round(remainingAsk * 10000) / 10000 : allocQty;
+                const gFactor = parseFloat(globalUomFactor) || 1;
+                const clearTarget = remainingAsk > 0 ? Math.min(remainingAsk, Number(lot.qty || 0) / gFactor) : Number(lot.qty || 0) / gFactor;
+                allocQty = Math.min(Number(lot.qty || 0), clearTarget * gFactor);
+                defaultClearQty = Math.round(clearTarget * 10000) / 10000;
+                defaultFactor = gFactor;
             }
         }
 
@@ -1038,9 +1044,67 @@ export default function NewPurchaseInvoicePage() {
                 selected: true,
                 allocatedQty: Math.round(allocQty * 10000) / 10000,
                 accrualClearQty: defaultClearQty,
+                factor: defaultFactor,
                 targetAccrualId: prev[lot.id]?.targetAccrualId || 'AUTO'
             }
         }));
+    };
+
+    const applyUomMath = (askQty: number, op: "MUL" | "DIV" | "ADD" | "SUB", val: number) => {
+        if (op === "MUL") return askQty * (val || 1);
+        if (op === "DIV") return val > 0 ? askQty / val : askQty;
+        if (op === "ADD") return askQty + val;
+        if (op === "SUB") return Math.max(0, askQty - val);
+        return askQty;
+    };
+
+    const handleLotFactorChange = (lot: any, newFactor: number, newOp?: "MUL" | "DIV" | "ADD" | "SUB") => {
+        const f = Math.max(0, newFactor || 0);
+        const splitsUsed = (stockLotExtraSplits[lot.id] || []).reduce((s, sp) => s + (Number(sp.allocatedQty) || 0), 0);
+        const maxPrimary = Math.max(0, Number(lot.qty || 0) - splitsUsed);
+        setStockLotAllocations(prev => {
+            const existing = prev[lot.id] || { selected: true, allocatedQty: 0, targetAccrualId: 'AUTO' };
+            const opToUse = newOp || existing.op || globalUomOp || "MUL";
+            const baseClear = existing.accrualClearQty !== undefined
+                ? existing.accrualClearQty
+                : (totalDemandedQty > 0 ? totalDemandedQty : Number(existing.allocatedQty || 0));
+            const computed = applyUomMath(baseClear, opToUse, f);
+            const nextDeduct = Math.min(maxPrimary, Math.round(computed * 10000) / 10000);
+            return {
+                ...prev,
+                [lot.id]: {
+                    ...existing,
+                    selected: true,
+                    op: opToUse,
+                    factor: f,
+                    accrualClearQty: Math.round(baseClear * 10000) / 10000,
+                    allocatedQty: nextDeduct
+                }
+            };
+        });
+    };
+
+    const applyGlobalFactorToSelected = (factorVal: number, opVal: "MUL" | "DIV" | "ADD" | "SUB" = globalUomOp) => {
+        const f = factorVal >= 0 ? factorVal : 1;
+        setStockLotAllocations(prev => {
+            const next = { ...prev };
+            for (const lot of availableLots) {
+                if (!next[lot.id]?.selected) continue;
+                const splitsUsed = (stockLotExtraSplits[lot.id] || []).reduce((s, sp) => s + (Number(sp.allocatedQty) || 0), 0);
+                const maxPrimary = Math.max(0, Number(lot.qty || 0) - splitsUsed);
+                const baseClear = next[lot.id].accrualClearQty ?? totalDemandedQty;
+                const computed = applyUomMath(baseClear, opVal, f);
+                const nextDeduct = Math.min(maxPrimary, Math.round(computed * 10000) / 10000);
+                next[lot.id] = {
+                    ...next[lot.id],
+                    op: opVal,
+                    factor: f,
+                    accrualClearQty: Math.round(baseClear * 10000) / 10000,
+                    allocatedQty: nextDeduct
+                };
+            }
+            return next;
+        });
     };
 
     const handleLotQtyChange = (lot: any, val: number) => {
@@ -3030,7 +3094,7 @@ export default function NewPurchaseInvoicePage() {
                                                     <div className="mt-2.5 pt-2 border-t border-slate-200/60 dark:border-slate-700/60 flex flex-wrap gap-1">
                                                         {cov.lots.map((lItem: any, idx: number) => (
                                                             <span key={idx} className="inline-block px-1.5 py-0.5 rounded text-[10px] font-mono bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
-                                                                {lItem.lot.invoiceNo}: <strong>{lItem.qty.toLocaleString()} {ask.unitCode}</strong>
+                                                                {lItem.lot.invoiceNo}: <strong>{Number(lItem.qty).toLocaleString(undefined, { maximumFractionDigits: 2 })} {lItem.lotUom || ask.unitCode}</strong>
                                                             </span>
                                                         ))}
                                                     </div>
@@ -3084,14 +3148,45 @@ export default function NewPurchaseInvoicePage() {
                                     />
                                 </div>
 
-                                <div className="flex flex-col justify-end">
+                                <div className="flex flex-col justify-end gap-1.5">
+                                    <div className="flex items-center gap-1">
+                                        <span className="text-[10px] font-bold text-slate-500 whitespace-nowrap">{stockAsksUom}</span>
+                                        <select
+                                            value={globalUomOp}
+                                            onChange={(e) => setGlobalUomOp(e.target.value as any)}
+                                            className="px-1.5 py-1 rounded-lg border border-indigo-400 bg-white dark:bg-slate-800 text-xs font-black text-indigo-600 dark:text-indigo-300 outline-none cursor-pointer"
+                                            title="Select operator: Multiply (×), Divide (÷), Add (+), Subtract (-)"
+                                        >
+                                            <option value="MUL">×</option>
+                                            <option value="DIV">÷</option>
+                                            <option value="ADD">+</option>
+                                            <option value="SUB">−</option>
+                                        </select>
+                                        <input
+                                            type="number"
+                                            step="any"
+                                            min={0}
+                                            value={globalUomFactor}
+                                            onChange={(e) => setGlobalUomFactor(e.target.value)}
+                                            placeholder="11"
+                                            title="Enter value (e.g. 11 MTR per KG)"
+                                            className="w-16 px-2 py-1 rounded-lg border border-indigo-400 bg-white dark:bg-slate-800 text-xs font-mono font-black text-indigo-600 dark:text-indigo-300 text-right outline-none"
+                                        />
+                                        <button
+                                            type="button"
+                                            onClick={() => applyGlobalFactorToSelected(parseFloat(globalUomFactor) || 1, globalUomOp)}
+                                            className="flex-1 py-1.5 px-2 rounded-lg text-[10px] font-black uppercase bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 border border-indigo-500/25 hover:bg-indigo-600 hover:text-white transition-colors cursor-pointer"
+                                        >
+                                            Apply
+                                        </button>
+                                    </div>
                                     <button
                                         type="button"
                                         onClick={handleAutoAllocateStockFIFO}
-                                        className="w-full py-2.5 px-3 rounded-xl font-black text-xs uppercase tracking-wider text-white bg-gradient-to-r from-indigo-600 to-indigo-700 hover:from-indigo-700 hover:to-indigo-800 shadow-md shadow-indigo-600/20 transition-all flex items-center justify-center gap-2"
+                                        className="w-full py-2 px-3 rounded-xl font-black text-xs uppercase tracking-wider text-white bg-gradient-to-r from-indigo-600 to-indigo-700 hover:from-indigo-700 hover:to-indigo-800 shadow-md shadow-indigo-600/20 transition-all flex items-center justify-center gap-2 cursor-pointer"
                                     >
                                         <Zap size={15} className="text-amber-300 fill-amber-300" />
-                                        <span>Auto-Allocate FIFO from Stock</span>
+                                        <span>Auto-Allocate FIFO</span>
                                     </button>
                                 </div>
                             </div>
@@ -3314,16 +3409,54 @@ export default function NewPurchaseInvoicePage() {
                                                                                          />
                                                                                          <span className="text-[10px] font-bold text-slate-400">{askUom}</span>
                                                                                      </div>
-                                                                                     <div className="flex items-center gap-1.5 text-[10px]">
-                                                                                         {factor > 0 && (
-                                                                                             <span className="font-mono text-slate-400">
-                                                                                                 1 {askUom} = {factor.toFixed(2)} {lotUom}
-                                                                                             </span>
-                                                                                         )}
+                                                                                     <div className="flex items-center gap-1 text-[10px]">
+                                                                                         <select
+                                                                                             value={alloc.op || "MUL"}
+                                                                                             onChange={(e) => {
+                                                                                                 const nextOp = e.target.value as "MUL" | "DIV" | "ADD" | "SUB";
+                                                                                                 const curF = alloc.factor !== undefined ? alloc.factor : (factor > 0 ? factor : 1);
+                                                                                                 handleLotFactorChange(lot, curF, nextOp);
+                                                                                             }}
+                                                                                             className="px-1 py-0.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-indigo-600 dark:text-indigo-300 font-black text-[10px] outline-none cursor-pointer"
+                                                                                             title="Operator: ×, ÷, +, −"
+                                                                                         >
+                                                                                             <option value="MUL">×</option>
+                                                                                             <option value="DIV">÷</option>
+                                                                                             <option value="ADD">+</option>
+                                                                                             <option value="SUB">−</option>
+                                                                                         </select>
+                                                                                         <input
+                                                                                             type="number"
+                                                                                             step="any"
+                                                                                             min={0}
+                                                                                             value={alloc.factor !== undefined ? Number(alloc.factor.toFixed(4)) : (factor > 0 ? Number(factor.toFixed(2)) : "")}
+                                                                                             onChange={(e) => handleLotFactorChange(lot, parseFloat(e.target.value) || 0, alloc.op || "MUL")}
+                                                                                             placeholder="11"
+                                                                                             className="w-14 p-0.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-foreground font-mono font-bold text-right text-[10px] outline-none"
+                                                                                             title={`Conversion value for ${askUom} -> ${lotUom}`}
+                                                                                         />
+                                                                                         <span className="font-mono text-slate-400">{lotUom}</span>
                                                                                          {targetNeeded > 0 && (
                                                                                              <button
                                                                                                  type="button"
-                                                                                                 onClick={() => handleLotClearQtyChange(lot.id, targetNeeded)}
+                                                                                                 onClick={() => {
+                                                                                                     const opToUse = alloc.op || globalUomOp || "MUL";
+                                                                                                     const f = alloc.factor ?? (factor > 0 ? factor : (parseFloat(globalUomFactor) || 1));
+                                                                                                     const splitsUsedHere = (stockLotExtraSplits[lot.id] || []).reduce((s, sp) => s + (Number(sp.allocatedQty) || 0), 0);
+                                                                                                     const maxLot = Math.max(0, Number(lot.qty || 0) - splitsUsedHere);
+                                                                                                     const neededDeduct = Math.min(maxLot, Math.round(applyUomMath(targetNeeded, opToUse, f) * 10000) / 10000);
+                                                                                                     setStockLotAllocations(prev => ({
+                                                                                                         ...prev,
+                                                                                                         [lot.id]: {
+                                                                                                             ...(prev[lot.id] || { selected: true, targetAccrualId: 'AUTO' }),
+                                                                                                             selected: true,
+                                                                                                             op: opToUse,
+                                                                                                             factor: f,
+                                                                                                             accrualClearQty: targetNeeded,
+                                                                                                             allocatedQty: neededDeduct
+                                                                                                         }
+                                                                                                     }));
+                                                                                                 }}
                                                                                                  className="px-1.5 py-0.5 rounded bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 font-bold hover:bg-indigo-500 hover:text-white transition-colors cursor-pointer"
                                                                                                  title={`Set Accrual Clear to 100% of ${targetNeeded} ${askUom}`}
                                                                                              >
