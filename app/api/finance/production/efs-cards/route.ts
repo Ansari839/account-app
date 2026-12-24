@@ -197,6 +197,7 @@ export async function GET(req: NextRequest) {
 
         const { searchParams } = new URL(req.url);
         const outputHsCode = searchParams.get("outputHsCode");
+        const includeAvailability = searchParams.get("includeAvailability") === "true";
 
         const existingCount = await prisma.efsAnalysisCard.count({ where: { companyId } });
         if (existingCount === 0) {
@@ -229,7 +230,108 @@ export async function GET(req: NextRequest) {
             orderBy: [{ outputHsCode: "asc" }, { certificateNo: "asc" }]
         });
 
-        return NextResponse.json({ success: true, data: cards });
+        let incomingByHs: Record<string, {
+            totalQty: number;
+            docs: Array<{
+                type: "DRAFT_IMPORT" | "DRAFT_BILL" | "PO";
+                refNo: string;
+                gdNumber?: string | null;
+                supplierName?: string | null;
+                date?: string | null;
+                qty: number;
+                isEFS: boolean;
+                productName: string;
+                productCode: string;
+            }>;
+        }> = {};
+
+        if (includeAvailability) {
+            const [draftInvoiceItems, openPoItems] = await Promise.all([
+                prisma.purchaseInvoiceItem.findMany({
+                    where: {
+                        PurchaseInvoice: {
+                            companyId,
+                            status: { in: ["DRAFT", "INCOMPLETE", "PENDING"] }
+                        }
+                    },
+                    include: {
+                        Product: { select: { name: true, code: true, hsCode: true } },
+                        PurchaseInvoice: {
+                            select: {
+                                invoiceNo: true,
+                                gdNumber: true,
+                                date: true,
+                                isImport: true,
+                                Supplier: { select: { name: true } }
+                            }
+                        }
+                    }
+                }),
+                prisma.purchaseOrderItem.findMany({
+                    where: {
+                        po: {
+                            companyId,
+                            status: { notIn: ["COMPLETED", "CANCELLED", "CLOSED"] }
+                        }
+                    },
+                    include: {
+                        product: { select: { name: true, code: true, hsCode: true } },
+                        po: {
+                            select: {
+                                poNo: true,
+                                date: true,
+                                expectedDate: true,
+                                supplier: { select: { name: true } }
+                            }
+                        }
+                    }
+                })
+            ]);
+
+            const pushDoc = (hs: string | null | undefined, doc: any) => {
+                const cleanHs = hs?.trim();
+                if (!cleanHs || doc.qty <= 0) return;
+                if (!incomingByHs[cleanHs]) {
+                    incomingByHs[cleanHs] = { totalQty: 0, docs: [] };
+                }
+                incomingByHs[cleanHs].totalQty += doc.qty;
+                incomingByHs[cleanHs].docs.push(doc);
+            };
+
+            for (const it of draftInvoiceItems) {
+                const q = Number(it.qty || 0);
+                if (q <= 0) continue;
+                pushDoc(it.Product?.hsCode, {
+                    type: it.PurchaseInvoice.isImport ? "DRAFT_IMPORT" : "DRAFT_BILL",
+                    refNo: it.PurchaseInvoice.invoiceNo,
+                    gdNumber: it.PurchaseInvoice.gdNumber,
+                    supplierName: it.PurchaseInvoice.Supplier?.name || null,
+                    date: it.PurchaseInvoice.date ? it.PurchaseInvoice.date.toISOString().split("T")[0] : null,
+                    qty: q,
+                    isEFS: Boolean(it.isEFS),
+                    productName: it.Product?.name || "-",
+                    productCode: it.Product?.code || "-"
+                });
+            }
+
+            for (const it of openPoItems) {
+                const pendingQty = Math.max(0, Number(it.qty || 0) - Math.max(Number(it.receivedQty || 0), Number(it.invoicedQty || 0)));
+                if (pendingQty <= 0) continue;
+                pushDoc(it.product?.hsCode, {
+                    type: "PO",
+                    refNo: it.po.poNo,
+                    gdNumber: null,
+                    supplierName: it.po.supplier?.name || null,
+                    date: (it.po.expectedDate || it.po.date)?.toISOString().split("T")[0] || null,
+                    qty: pendingQty,
+                    isEFS: false,
+                    productName: it.product?.name || "-",
+                    productCode: it.product?.code || "-"
+                });
+            }
+        }
+
+        return NextResponse.json({ success: true, data: cards, incomingByHs });
     } catch (e: any) {
         console.error("EFS Cards GET Error:", e);
         return NextResponse.json({ success: false, error: e.message }, { status: 500 });

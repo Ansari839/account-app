@@ -53,6 +53,7 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
     const [serviceProducts, setServiceProducts] = useState<any[]>([]);
     const [efsCards, setEfsCards] = useState<any[]>([]);
     const [selectedEfsCardId, setSelectedEfsCardId] = useState<string>("");
+    const [incomingByHs, setIncomingByHs] = useState<Record<string, { totalQty: number; docs: any[] }>>({});
 
     // Quick Add Supplier Modal State
     const [isAddSupplierModalOpen, setIsAddSupplierModalOpen] = useState(false);
@@ -442,10 +443,13 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
                 if (json.data.warehouses.length > 0) setWarehouseId(json.data.warehouses[0].id);
             }
             try {
-                const cardsRes = await authenticatedFetch('/api/finance/production/efs-cards');
+                const cardsRes = await authenticatedFetch('/api/finance/production/efs-cards?includeAvailability=true');
                 const cardsJson = await cardsRes.json();
                 if (cardsJson.success && Array.isArray(cardsJson.data)) {
                     setEfsCards(cardsJson.data);
+                    if (cardsJson.incomingByHs && typeof cardsJson.incomingByHs === 'object') {
+                        setIncomingByHs(cardsJson.incomingByHs);
+                    }
                 }
             } catch {
                 // ignore if EFS cards unavailable
@@ -1726,67 +1730,202 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
                                         className="w-full text-sm font-semibold"
                                     />
                                     {(() => {
+                                        if (!outputProductId) return null;
                                         const outProd = products.find(p => p.id === outputProductId);
                                         const outHs = outProd?.hsCode?.trim();
+                                        const approvedCards = efsCards.filter((c: any) => c.status === "APPROVED");
                                         const matchedCards = outHs
-                                            ? efsCards.filter((c: any) => c.status === "APPROVED" && c.outputHsCode?.trim() === outHs)
+                                            ? approvedCards.filter((c: any) => c.outputHsCode?.trim() === outHs)
                                             : [];
-                                        if (matchedCards.length === 0) return null;
-                                        return (
-                                            <div className="mt-2 p-2.5 rounded-xl bg-emerald-500/[0.07] border border-emerald-500/25 flex flex-wrap items-center gap-2">
-                                                <span className="text-[11px] font-black text-emerald-700 dark:text-emerald-400 flex items-center gap-1">
-                                                    <ShieldCheck size={13} /> EFS Card ({outHs}):
-                                                </span>
-                                                <select
-                                                    value={selectedEfsCardId}
-                                                    onChange={(e) => {
-                                                        const cid = e.target.value;
-                                                        setSelectedEfsCardId(cid);
-                                                        const card = matchedCards.find((c: any) => c.id === cid);
-                                                        if (!card || !Array.isArray(card.items) || card.items.length === 0) return;
-                                                        const totalNet = card.items.reduce((s: number, it: any) => s + Number(it.perUnitWeightKg || 0), 0);
-                                                        const totalWast = card.items.reduce((s: number, it: any) => s + Number(it.wastageKg || 0), 0);
-                                                        const cardWastPct = (totalNet + totalWast) > 0 ? Math.round((totalWast / (totalNet + totalWast)) * 10000) / 100 : 0;
-                                                        setYarnWastage(cardWastPct);
+                                        const selectableCards = matchedCards.length > 0 ? matchedCards : approvedCards;
+                                        if (selectableCards.length === 0) return null;
 
-                                                        const baseOutQty = Number(outputNetWeightKg) || Number(outputQuantity) || 0;
-                                                        const newRows = card.items.map((it: any) => {
-                                                            const grossPerUnit = Number(it.perUnitWeightKg || 0) + Number(it.wastageKg || 0);
-                                                            const calcKg = baseOutQty > 0 ? Math.round((baseOutQty * grossPerUnit) * 100) / 100 : 0;
-                                                            const efsLot = availableLots.find((l: any) => l.hsCode?.trim() === it.inputHsCode?.trim() && l.isEFS)
-                                                                || availableLots.find((l: any) => l.hsCode?.trim() === it.inputHsCode?.trim());
-                                                            const fallbackProd = products.find((p: any) => p.hsCode?.trim() === it.inputHsCode?.trim() && !p.isService);
-                                                            if (efsLot) {
-                                                                return {
-                                                                    mode: "STOCK" as const,
-                                                                    productId: efsLot.productId,
-                                                                    isEFS: Boolean(efsLot.isEFS),
-                                                                    quantity: calcKg > 0 ? String(calcKg) : "",
-                                                                    costRate: String(efsLot.rate || 0),
-                                                                    lotNumber: efsLot.invoiceNo || "EFS-LOT",
-                                                                    purchaseInvoiceItemId: efsLot.id
-                                                                };
-                                                            }
-                                                            return {
-                                                                mode: "ACCRUAL" as const,
-                                                                productId: fallbackProd?.id || "",
-                                                                isEFS: true,
-                                                                quantity: calcKg > 0 ? String(calcKg) : "",
-                                                                costRate: String(fallbackProd?.purchasePrice || 0),
-                                                                lotNumber: `ACCRUAL-EFS-${it.inputHsCode}`
-                                                            };
-                                                        });
-                                                        setYarnInputs(newRows);
+                                        const selectedCard = selectableCards.find((c: any) => c.id === selectedEfsCardId) || null;
+                                        const baseOutQty = Number(outputNetWeightKg) || Number(outputQuantity) || 0;
+
+                                        const applyCardToYarnInputs = (card: any) => {
+                                            if (!card || !Array.isArray(card.items) || card.items.length === 0) return;
+                                            const totalNet = card.items.reduce((s: number, it: any) => s + Number(it.perUnitWeightKg || 0), 0);
+                                            const totalWast = card.items.reduce((s: number, it: any) => s + Number(it.wastageKg || 0), 0);
+                                            const cardWastPct = (totalNet + totalWast) > 0 ? Math.round((totalWast / (totalNet + totalWast)) * 10000) / 100 : 0;
+                                            setYarnWastage(cardWastPct);
+
+                                            const newRows = card.items.map((it: any) => {
+                                                const grossPerUnit = Number(it.perUnitWeightKg || 0) + Number(it.wastageKg || 0);
+                                                const calcKg = baseOutQty > 0 ? Math.round((baseOutQty * grossPerUnit) * 100) / 100 : 0;
+                                                const efsLot = availableLots.find((l: any) => l.hsCode?.trim() === it.inputHsCode?.trim() && l.isEFS)
+                                                    || availableLots.find((l: any) => l.hsCode?.trim() === it.inputHsCode?.trim());
+                                                const fallbackProd = products.find((p: any) => p.hsCode?.trim() === it.inputHsCode?.trim() && !p.isService);
+                                                if (efsLot) {
+                                                    return {
+                                                        mode: "STOCK" as const,
+                                                        productId: efsLot.productId,
+                                                        isEFS: Boolean(efsLot.isEFS),
+                                                        quantity: calcKg > 0 ? String(calcKg) : "",
+                                                        costRate: String(efsLot.rate || 0),
+                                                        lotNumber: efsLot.invoiceNo || "EFS-LOT",
+                                                        purchaseInvoiceItemId: efsLot.id
+                                                    };
+                                                }
+                                                return {
+                                                    mode: "ACCRUAL" as const,
+                                                    productId: fallbackProd?.id || "",
+                                                    isEFS: true,
+                                                    quantity: calcKg > 0 ? String(calcKg) : "",
+                                                    costRate: String(fallbackProd?.purchasePrice || 0),
+                                                    lotNumber: `ACCRUAL-EFS-${it.inputHsCode}`
+                                                };
+                                            });
+                                            setYarnInputs(newRows);
+                                        };
+
+                                        return (
+                                            <div className="mt-2.5 p-3 rounded-xl bg-primary/[0.04] border border-primary/20 space-y-2.5">
+                                                <div className="flex flex-wrap items-center justify-between gap-2">
+                                                    <div className="flex items-center gap-1.5">
+                                                        <ShieldCheck size={14} className="text-primary shrink-0" />
+                                                        <span className="text-[11px] font-black uppercase tracking-wider text-foreground">
+                                                            EFS Consumption Card {outHs ? `(HS ${outHs})` : "(All Cards)"}
+                                                        </span>
+                                                        <span className={cn(
+                                                            "px-1.5 py-0.5 rounded text-[10px] font-bold font-mono",
+                                                            matchedCards.length > 0
+                                                                ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"
+                                                                : "bg-amber-500/15 text-amber-600 dark:text-amber-400"
+                                                        )}>
+                                                            {matchedCards.length > 0 ? `${matchedCards.length} Matched` : "Manual Select"}
+                                                        </span>
+                                                    </div>
+                                                    {selectedCard && (
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => applyCardToYarnInputs(selectedCard)}
+                                                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-primary/10 hover:bg-primary/20 text-primary text-[11px] font-bold transition-colors cursor-pointer"
+                                                            title="Recalculate yarn rows from output quantity"
+                                                        >
+                                                            <RefreshCw size={11} /> Sync Yarn Qtys
+                                                        </button>
+                                                    )}
+                                                </div>
+
+                                                <Combobox
+                                                    options={selectableCards.map((c: any) => ({
+                                                        value: c.id,
+                                                        label: `${c.certificateNo} — ${c.outputDescription}`,
+                                                        sublabel: `Out HS: ${c.outputHsCode} | ${c.items.map((it: any) => `${Number(it.sharePercent)}% HS ${it.inputHsCode} (+${Number(it.wastagePercent)}%)`).join(" + ")}`
+                                                    }))}
+                                                    value={selectedEfsCardId}
+                                                    onChange={(cid) => {
+                                                        setSelectedEfsCardId(cid);
+                                                        const card = selectableCards.find((c: any) => c.id === cid);
+                                                        if (card) applyCardToYarnInputs(card);
                                                     }}
-                                                    className="flex-1 min-w-[200px] px-2.5 py-1 rounded-lg border border-emerald-500/30 bg-background text-xs font-bold text-foreground outline-none cursor-pointer"
-                                                >
-                                                    <option value="">Select Approved EFS Card ({matchedCards.length} available)...</option>
-                                                    {matchedCards.map((c: any) => (
-                                                        <option key={c.id} value={c.id}>
-                                                            {c.certificateNo} — {c.items.map((it: any) => `${Number(it.sharePercent)}% ${it.inputHsCode}`).join(" + ")}
-                                                        </option>
-                                                    ))}
-                                                </select>
+                                                    placeholder={`Select Approved EFS Card (${selectableCards.length} available)...`}
+                                                    searchPlaceholder="Search Certificate # or HS Code..."
+                                                    clearable
+                                                    size="sm"
+                                                />
+
+                                                {selectedCard && Array.isArray(selectedCard.items) && (
+                                                    <div className="space-y-1.5 pt-1">
+                                                        {selectedCard.items.map((it: any, iIdx: number) => {
+                                                            const hs = it.inputHsCode?.trim() || "";
+                                                            const grossPerUnit = Number(it.perUnitWeightKg || 0) + Number(it.wastageKg || 0);
+                                                            const reqQty = baseOutQty > 0 ? Math.round((baseOutQty * grossPerUnit) * 100) / 100 : 0;
+
+                                                            const matchingLots = availableLots.filter((l: any) => l.hsCode?.trim() === hs);
+                                                            const efsStockQty = matchingLots.filter((l: any) => l.isEFS).reduce((s: number, l: any) => s + Number(l.availableQty || 0), 0);
+                                                            const otherStockQty = matchingLots.filter((l: any) => !l.isEFS).reduce((s: number, l: any) => s + Number(l.availableQty || 0), 0);
+                                                            const totalStockQty = efsStockQty + otherStockQty;
+
+                                                            const incomingInfo = incomingByHs[hs] || { totalQty: 0, docs: [] };
+                                                            const incomingQty = Number(incomingInfo.totalQty || 0);
+
+                                                            const isCoveredInStock = reqQty > 0 ? totalStockQty >= reqQty : totalStockQty > 0;
+                                                            const isCoveredWithIncoming = reqQty > 0 ? (totalStockQty + incomingQty) >= reqQty : incomingQty > 0;
+
+                                                            return (
+                                                                <div key={it.id || iIdx} className="p-2.5 rounded-lg bg-card border border-border/80 space-y-1.5 text-xs">
+                                                                    <div className="flex flex-wrap items-center justify-between gap-2">
+                                                                        <div className="flex items-center gap-1.5 min-w-0">
+                                                                            <span className="px-1.5 py-0.5 rounded bg-primary/10 text-primary font-mono font-bold text-[10px] shrink-0">
+                                                                                HS {hs}
+                                                                            </span>
+                                                                            <span className="font-semibold text-foreground truncate">{it.inputDescription}</span>
+                                                                            <span className="text-[10px] font-mono text-muted-foreground shrink-0">
+                                                                                ({Number(it.sharePercent)}% • +{Number(it.wastagePercent)}% wast)
+                                                                            </span>
+                                                                        </div>
+                                                                        <span className={cn(
+                                                                            "px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider border shrink-0",
+                                                                            isCoveredInStock
+                                                                                ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/25"
+                                                                                : isCoveredWithIncoming
+                                                                                    ? "bg-sky-500/10 text-sky-600 dark:text-sky-400 border-sky-500/25"
+                                                                                    : "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/25"
+                                                                        )}>
+                                                                            {isCoveredInStock
+                                                                                ? "Maal Stock Mein Hai"
+                                                                                : isCoveredWithIncoming
+                                                                                    ? "Invoice Aane Wali Hai"
+                                                                                    : "Shortfall / Accrual"}
+                                                                        </span>
+                                                                    </div>
+
+                                                                    <div className="grid grid-cols-3 gap-2 font-mono text-[11px] pt-0.5">
+                                                                        <div className="px-2 py-1 rounded bg-muted/40">
+                                                                            <span className="text-[9px] uppercase text-muted-foreground block font-sans font-semibold">Required</span>
+                                                                            <span className="font-bold text-foreground">
+                                                                                {reqQty > 0 ? `${reqQty.toLocaleString()} KG` : `${grossPerUnit.toFixed(4)} KG/unit`}
+                                                                            </span>
+                                                                        </div>
+                                                                        <div className="px-2 py-1 rounded bg-emerald-500/[0.07]">
+                                                                            <span className="text-[9px] uppercase text-muted-foreground block font-sans font-semibold">In Stock ({matchingLots.length} lots)</span>
+                                                                            <span className={cn("font-bold", totalStockQty > 0 ? "text-emerald-600 dark:text-emerald-400" : "text-rose-500")}>
+                                                                                {totalStockQty.toLocaleString(undefined, { maximumFractionDigits: 2 })} KG
+                                                                            </span>
+                                                                            {efsStockQty > 0 && (
+                                                                                <span className="text-[9px] text-emerald-600/80 dark:text-emerald-400/80 block">
+                                                                                    EFS: {efsStockQty.toLocaleString(undefined, { maximumFractionDigits: 2 })} KG
+                                                                                </span>
+                                                                            )}
+                                                                        </div>
+                                                                        <div className="px-2 py-1 rounded bg-sky-500/[0.07]">
+                                                                            <span className="text-[9px] uppercase text-muted-foreground block font-sans font-semibold">Incoming Inv / PO</span>
+                                                                            <span className={cn("font-bold", incomingQty > 0 ? "text-sky-600 dark:text-sky-400" : "text-muted-foreground")}>
+                                                                                {incomingQty.toLocaleString(undefined, { maximumFractionDigits: 2 })} KG
+                                                                            </span>
+                                                                            {incomingInfo.docs.length > 0 && (
+                                                                                <span className="text-[9px] text-sky-600/80 dark:text-sky-400/80 block">
+                                                                                    {incomingInfo.docs.length} pending doc(s)
+                                                                                </span>
+                                                                            )}
+                                                                        </div>
+                                                                    </div>
+
+                                                                    {incomingInfo.docs.length > 0 && (
+                                                                        <div className="flex flex-wrap gap-1.5 pt-1 border-t border-border/50">
+                                                                            {incomingInfo.docs.slice(0, 4).map((d: any, dIdx: number) => (
+                                                                                <span key={dIdx} className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-sky-500/10 text-sky-700 dark:text-sky-300 border border-sky-500/20 text-[10px] font-mono">
+                                                                                    <FileText size={10} />
+                                                                                    {d.type === "DRAFT_IMPORT" ? "Draft Import" : d.type === "DRAFT_BILL" ? "Draft Bill" : "Open PO"} #{d.refNo}
+                                                                                    {d.gdNumber ? ` (GD: ${d.gdNumber})` : ""}
+                                                                                    {" • "}
+                                                                                    <b>{Number(d.qty).toLocaleString()} KG</b>
+                                                                                </span>
+                                                                            ))}
+                                                                            {incomingInfo.docs.length > 4 && (
+                                                                                <span className="text-[10px] font-mono text-muted-foreground self-center">
+                                                                                    +{incomingInfo.docs.length - 4} more
+                                                                                </span>
+                                                                            )}
+                                                                        </div>
+                                                                    )}
+                                                                </div>
+                                                            );
+                                                        })}
+                                                    </div>
+                                                )}
                                             </div>
                                         );
                                     })()}
