@@ -53,6 +53,7 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
     const [serviceProducts, setServiceProducts] = useState<any[]>([]);
     const [efsCards, setEfsCards] = useState<any[]>([]);
     const [selectedEfsCardId, setSelectedEfsCardId] = useState<string>("");
+    const [matchCardWastage, setMatchCardWastage] = useState<boolean>(true);
     const [incomingByHs, setIncomingByHs] = useState<Record<string, { totalQty: number; docs: any[] }>>({});
 
     // Quick Add Supplier Modal State
@@ -816,6 +817,46 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
             ? Math.round((yarnBaseWeight / ((100 - yarnWastage) / 100)) * 100) / 100 
             : yarnBaseWeight;
     }, [yarnBaseWeight, yarnWastage, executionMode]);
+
+    // Selected EFS Card & Total Card Wastage Breakdown (Processing + Weaving + Yarn = Card Limit)
+    const selectedEfsCard = useMemo(
+        () => efsCards.find((c: any) => c.id === selectedEfsCardId) || null,
+        [efsCards, selectedEfsCardId]
+    );
+
+    const cardWastageMeta = useMemo(() => {
+        if (!selectedEfsCard || !Array.isArray(selectedEfsCard.items) || selectedEfsCard.items.length === 0) {
+            return null;
+        }
+        const totalNet = selectedEfsCard.items.reduce((s: number, it: any) => s + Number(it.perUnitWeightKg || 0), 0);
+        const totalWast = selectedEfsCard.items.reduce((s: number, it: any) => s + Number(it.wastageKg || 0), 0);
+        const totalGross = totalNet + totalWast;
+        const cardTotalWastPct = totalGross > 0 ? Math.round((totalWast / totalGross) * 10000) / 100 : 0;
+        const cardTargetYarnKg = effectiveNetWeightKg > 0 && totalNet > 0
+            ? Math.round((effectiveNetWeightKg * (totalGross / totalNet)) * 100) / 100
+            : 0;
+        const upstreamWastPct = effectiveNetWeightKg > 0 && yarnBaseWeight > effectiveNetWeightKg
+            ? Math.round((1 - (effectiveNetWeightKg / yarnBaseWeight)) * 10000) / 100
+            : 0;
+        const remainingYarnWastPct = cardTargetYarnKg > 0 && yarnBaseWeight > 0
+            ? Math.max(0, Math.round((1 - (yarnBaseWeight / cardTargetYarnKg)) * 10000) / 100)
+            : cardTotalWastPct;
+        const upstreamExceedsCard = cardTargetYarnKg > 0 && yarnBaseWeight > cardTargetYarnKg;
+
+        return {
+            cardTotalWastPct,
+            cardTargetYarnKg,
+            upstreamWastPct,
+            remainingYarnWastPct,
+            upstreamExceedsCard
+        };
+    }, [selectedEfsCard, effectiveNetWeightKg, yarnBaseWeight]);
+
+    // Auto-balance Stage 4 Yarn Wastage % so Processing + Weaving + Yarn == EFS Card Total Wastage %
+    useEffect(() => {
+        if (!selectedEfsCard || !matchCardWastage || !cardWastageMeta) return;
+        setYarnWastage(cardWastageMeta.remainingYarnWastPct);
+    }, [selectedEfsCard, matchCardWastage, cardWastageMeta]);
 
     // Sync weaving service qty default
     useEffect(() => {
@@ -1747,8 +1788,15 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
                                             if (!card || !Array.isArray(card.items) || card.items.length === 0) return;
                                             const totalNet = card.items.reduce((s: number, it: any) => s + Number(it.perUnitWeightKg || 0), 0);
                                             const totalWast = card.items.reduce((s: number, it: any) => s + Number(it.wastageKg || 0), 0);
-                                            const cardWastPct = (totalNet + totalWast) > 0 ? Math.round((totalWast / (totalNet + totalWast)) * 10000) / 100 : 0;
-                                            setYarnWastage(cardWastPct);
+                                            const totalGross = totalNet + totalWast;
+                                            const cardTargetKg = baseOutQty > 0 && totalNet > 0
+                                                ? Math.round((baseOutQty * (totalGross / totalNet)) * 100) / 100
+                                                : 0;
+                                            const balancedYw = cardTargetKg > 0 && yarnBaseWeight > 0
+                                                ? Math.max(0, Math.round((1 - (yarnBaseWeight / cardTargetKg)) * 10000) / 100)
+                                                : (totalGross > 0 ? Math.round((totalWast / totalGross) * 10000) / 100 : 0);
+                                            setMatchCardWastage(true);
+                                            setYarnWastage(balancedYw);
 
                                             const newRows = card.items.map((it: any) => {
                                                 const grossPerUnit = Number(it.perUnitWeightKg || 0) + Number(it.wastageKg || 0);
@@ -2988,6 +3036,7 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
                                                 value={yarnWastage}
                                                 onChange={(e) => {
                                                     const newW = parseFloat(e.target.value) || 0;
+                                                    setMatchCardWastage(false);
                                                     setYarnWastage(newW);
                                                     if (yarnBaseWeight > 0 && yarnInputs.length === 1) {
                                                         const newTargetQty = newW > 0 && newW < 100
@@ -3000,6 +3049,29 @@ export default function ProductionExecutionWizard({ editId }: { editId?: string 
                                             />
                                             <span className="text-xs font-bold text-muted-foreground">%</span>
                                         </div>
+
+                                        {cardWastageMeta && (
+                                            <button
+                                                type="button"
+                                                onClick={() => setMatchCardWastage(prev => !prev)}
+                                                className={cn(
+                                                    "inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[11px] font-bold border transition-colors cursor-pointer",
+                                                    cardWastageMeta.upstreamExceedsCard
+                                                        ? "bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30"
+                                                        : matchCardWastage
+                                                            ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30"
+                                                            : "bg-card text-muted-foreground border-border hover:text-foreground"
+                                                )}
+                                                title="Auto-balance Yarn Wastage so Processing + Weaving + Yarn equals EFS Card total wastage"
+                                            >
+                                                <ShieldCheck size={13} />
+                                                {cardWastageMeta.upstreamExceedsCard
+                                                    ? `Upstream (${cardWastageMeta.upstreamWastPct}%) > Card (${cardWastageMeta.cardTotalWastPct}%)`
+                                                    : matchCardWastage
+                                                        ? `Matched Card ${cardWastageMeta.cardTotalWastPct}% (Split: ${cardWastageMeta.upstreamWastPct}% + ${cardWastageMeta.remainingYarnWastPct}%)`
+                                                        : `Match Card (${cardWastageMeta.cardTotalWastPct}%)`}
+                                            </button>
+                                        )}
                                     </div>
 
                                     {/* Live Reverse Metrics Pill */}
