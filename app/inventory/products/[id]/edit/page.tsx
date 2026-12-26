@@ -663,14 +663,14 @@ export default function EditProductPage({ params }: { params: { id: string } }) 
                     </div>
 
                     {/* OPENING STOCK SECTION (MULTI-LOT & MULTI-ORIGIN) */}
-                    <div className="border-t border-slate-800 pt-6 space-y-5">
+                    <div className="border-t border-border pt-6 space-y-5">
                         <div className="flex flex-wrap items-center justify-between gap-3">
                             <div>
-                                <h3 className="text-base font-bold text-white flex items-center gap-2">
-                                    <Scale size={18} className="text-indigo-400" />
+                                <h3 className="text-base font-bold text-foreground flex items-center gap-2">
+                                    <Scale size={18} className="text-primary" />
                                     <span>Opening Stock & Lot Inventory</span>
                                 </h3>
-                                <p className="text-xs text-slate-400 mt-0.5">
+                                <p className="text-xs text-muted-foreground mt-0.5">
                                     Manage opening stock lots by origin (Local vs Import EFS / Commercial), GD numbers, and cost rates.
                                 </p>
                             </div>
@@ -693,10 +693,10 @@ export default function EditProductPage({ params }: { params: { id: string } }) 
                                         }
                                     }
                                 }}
-                                className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold flex items-center gap-1.5 shadow-md shadow-indigo-600/20 transition-all"
+                                className="px-4 py-2 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-bold flex items-center gap-1.5 shadow-sm transition-all cursor-pointer"
                             >
                                 <Plus size={15} />
-                                <span>+ Add Opening Stock Lot</span>
+                                <span>Add Opening Stock Lot</span>
                             </button>
                         </div>
 
@@ -705,63 +705,63 @@ export default function EditProductPage({ params }: { params: { id: string } }) 
                                 {formData.isService ? (
                                     /* SERVICE OPENING INVOICES */
                                     <div className="space-y-4">
-                                        <div className="p-4 rounded-2xl bg-indigo-950/20 border border-indigo-800/40 text-xs text-indigo-300">
+                                        <div className="p-4 rounded-2xl bg-primary/10 border border-primary/25 text-xs font-medium text-primary">
                                             Enter historical vendor conversion/process service invoices (e.g. Dyeing, Printing, Weaving) available for production offset.
                                         </div>
 
                                         <div className="space-y-3">
                                             {serviceInvoices.map((inv, idx) => (
-                                                <div key={inv.id} className="p-4 rounded-2xl border border-slate-800 bg-slate-900/40 grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
+                                                <div key={inv.id} className="p-4 rounded-2xl border border-border bg-muted/30 grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
                                                     <div className="sm:col-span-3 space-y-1">
-                                                        <label className="text-[10px] font-bold text-slate-400 uppercase">Opening Date</label>
+                                                        <label className="text-[10px] font-bold text-muted-foreground uppercase">Opening Date</label>
                                                         <input 
                                                             type="date"
                                                             value={inv.date}
                                                             onChange={e => handleServiceInvoiceChange(inv.id, 'date', e.target.value)}
-                                                            className="w-full p-2 rounded-xl bg-slate-950 border border-slate-700 text-white text-xs"
+                                                            className="w-full p-2 rounded-xl bg-background border border-border text-foreground text-xs focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary"
                                                         />
                                                     </div>
                                                     <div className="sm:col-span-3 space-y-1">
-                                                        <label className="text-[10px] font-bold text-slate-400 uppercase">Vendor / Bill Details</label>
+                                                        <label className="text-[10px] font-bold text-muted-foreground uppercase">Vendor / Bill Details</label>
                                                         <input 
                                                             type="text"
                                                             placeholder="Vendor Name / Bill Ref"
                                                             value={inv.partyInfo}
                                                             onChange={e => handleServiceInvoiceChange(inv.id, 'partyInfo', e.target.value)}
-                                                            className="w-full p-2 rounded-xl bg-slate-950 border border-slate-700 text-white text-xs"
+                                                            className="w-full p-2 rounded-xl bg-background border border-border text-foreground placeholder:text-muted-foreground text-xs focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary"
                                                         />
                                                     </div>
                                                     <div className="sm:col-span-2 space-y-1">
-                                                        <label className="text-[10px] font-bold text-slate-400 uppercase">Quantity ({units.find(u => u.id === formData.baseUnitId)?.code || 'Unit'})</label>
+                                                        <label className="text-[10px] font-bold text-muted-foreground uppercase">Quantity ({units.find(u => u.id === formData.baseUnitId)?.code || 'Unit'})</label>
                                                         <input 
                                                             type="number"
                                                             placeholder="0.00"
                                                             value={inv.qty}
                                                             onChange={e => handleServiceInvoiceChange(inv.id, 'qty', e.target.value)}
-                                                            className="w-full p-2 rounded-xl bg-slate-950 border border-slate-700 text-white text-xs text-right font-mono"
+                                                            className="w-full p-2 rounded-xl bg-background border border-border text-foreground text-xs text-right font-mono tabular-nums focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary"
                                                         />
                                                     </div>
                                                     <div className="sm:col-span-2 space-y-1">
-                                                        <label className="text-[10px] font-bold text-slate-400 uppercase">Rate (PKR)</label>
+                                                        <label className="text-[10px] font-bold text-muted-foreground uppercase">Rate (PKR)</label>
                                                         <input 
                                                             type="number"
                                                             placeholder="0.00"
                                                             value={inv.costRate}
                                                             onChange={e => handleServiceInvoiceChange(inv.id, 'costRate', e.target.value)}
-                                                            className="w-full p-2 rounded-xl bg-slate-950 border border-slate-700 text-white text-xs text-right font-mono"
+                                                            className="w-full p-2 rounded-xl bg-background border border-border text-foreground text-xs text-right font-mono tabular-nums focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary"
                                                         />
                                                     </div>
                                                     <div className="sm:col-span-2 flex items-center justify-between sm:justify-end gap-2 pt-4 sm:pt-0">
                                                         <div className="text-right">
-                                                            <div className="text-[10px] text-slate-400">Total Value</div>
-                                                            <div className="font-mono text-xs font-bold text-indigo-400">
+                                                            <div className="text-[10px] text-muted-foreground">Total Value</div>
+                                                            <div className="font-mono tabular-nums text-xs font-bold text-primary">
                                                                 Rs. {((Number(inv.qty) || 0) * (Number(inv.costRate) || 0)).toLocaleString()}
                                                             </div>
                                                         </div>
                                                         <button
                                                             type="button"
                                                             onClick={() => handleRemoveServiceInvoice(inv.id)}
-                                                            className="p-2 text-slate-500 hover:text-rose-400 hover:bg-rose-950/30 rounded-lg transition-colors"
+                                                            className="p-2 text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-lg transition-colors cursor-pointer"
                                                         >
                                                             <Trash2 size={16} />
                                                         </button>
@@ -770,9 +770,9 @@ export default function EditProductPage({ params }: { params: { id: string } }) 
                                             ))}
                                         </div>
 
-                                        <div className="flex justify-between items-center p-4 rounded-xl bg-slate-900 border border-slate-800 text-xs">
-                                            <span className="text-slate-400 font-bold uppercase">Combined Service Opening Value:</span>
-                                            <span className="text-base font-black font-mono text-indigo-400">
+                                        <div className="flex justify-between items-center p-4 rounded-xl bg-muted/40 border border-border text-xs">
+                                            <span className="text-muted-foreground font-bold uppercase">Combined Service Opening Value:</span>
+                                            <span className="text-base font-black font-mono tabular-nums text-primary">
                                                 Rs. {totalServiceValue.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                                             </span>
                                         </div>
@@ -780,20 +780,20 @@ export default function EditProductPage({ params }: { params: { id: string } }) 
                                 ) : (
                                     /* PHYSICAL GOODS MULTI-LOT OPENING STOCK */
                                     <div className="space-y-6">
-                                        <div className="p-4 rounded-2xl bg-indigo-950/20 border border-indigo-800/40 flex items-start gap-3">
-                                            <Info size={18} className="text-indigo-400 mt-0.5 shrink-0" />
-                                            <div className="text-xs text-indigo-200/90 leading-relaxed">
-                                                <span className="font-bold">Multi-Origin Opening Stock:</span> Aap is item ke neechay Local, Import (EFS), aur Import (Non-EFS / Commercial) ke alag alag lots maintain kar saktay hain. Stock aur Production mein yeh apne apne rates aur origin tags ke sath show honge.
+                                        <div className="p-4 rounded-2xl bg-primary/10 border border-primary/25 flex items-start gap-3">
+                                            <Info size={18} className="text-primary mt-0.5 shrink-0" />
+                                            <div className="text-xs text-foreground leading-relaxed">
+                                                <span className="font-bold text-primary">Multi-Origin Opening Stock:</span> Aap is item ke neechay Local, Import (EFS), aur Import (Non-EFS / Commercial) ke alag alag lots maintain kar saktay hain. Stock aur Production mein yeh apne apne rates aur origin tags ke sath show honge.
                                             </div>
                                         </div>
 
                                         {physicalStockEntries.length === 0 ? (
-                                            <div className="text-center p-8 border-2 border-dashed border-slate-800 rounded-2xl space-y-2">
-                                                <p className="text-sm font-bold text-slate-400">No opening stock lots added yet.</p>
+                                            <div className="text-center p-8 border-2 border-dashed border-border rounded-2xl space-y-2">
+                                                <p className="text-sm font-bold text-muted-foreground">No opening stock lots added yet.</p>
                                                 <button
                                                     type="button"
                                                     onClick={handleAddPhysicalStockEntry}
-                                                    className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold inline-flex items-center gap-1.5 transition-all"
+                                                    className="px-4 py-2 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-bold inline-flex items-center gap-1.5 transition-all cursor-pointer"
                                                 >
                                                     <Plus size={15} /> Add Opening Stock Lot
                                                 </button>
@@ -809,30 +809,30 @@ export default function EditProductPage({ params }: { params: { id: string } }) 
                                                     return (
                                                         <div 
                                                             key={entry.id} 
-                                                            className="p-5 rounded-2xl border border-slate-800 bg-slate-900/60 shadow-sm space-y-4 relative"
+                                                            className="p-5 rounded-2xl border border-border bg-muted/30 shadow-sm space-y-4 relative"
                                                         >
                                                             {/* Lot Header */}
-                                                            <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-800">
+                                                            <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-border">
                                                                 <div className="flex items-center gap-2">
-                                                                    <span className="px-2.5 py-1 rounded-lg text-xs font-black uppercase tracking-wider bg-slate-800 text-white">
+                                                                    <span className="px-2.5 py-1 rounded-lg text-xs font-black uppercase tracking-wider bg-muted text-foreground border border-border">
                                                                         Lot #{index + 1}
                                                                     </span>
 
                                                                     {entry.origin === 'LOCAL' ? (
-                                                                        <span className="px-2.5 py-0.5 rounded-md text-[11px] font-black uppercase tracking-wide bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+                                                                        <span className="px-2.5 py-0.5 rounded-md text-[11px] font-black uppercase tracking-wide bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25">
                                                                             Local Stock
                                                                         </span>
                                                                     ) : entry.isEFS ? (
-                                                                        <span className="px-2.5 py-0.5 rounded-md text-[11px] font-black uppercase tracking-wide bg-amber-500/15 text-amber-400 border border-amber-500/30">
+                                                                        <span className="px-2.5 py-0.5 rounded-md text-[11px] font-black uppercase tracking-wide bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/25">
                                                                             Import (EFS Duty-Free)
                                                                         </span>
                                                                     ) : (
-                                                                        <span className="px-2.5 py-0.5 rounded-md text-[11px] font-black uppercase tracking-wide bg-sky-500/15 text-sky-400 border border-sky-500/30">
+                                                                        <span className="px-2.5 py-0.5 rounded-md text-[11px] font-black uppercase tracking-wide bg-sky-500/10 text-sky-600 dark:text-sky-400 border border-sky-500/25">
                                                                             Import (Non-EFS / Commercial)
                                                                         </span>
                                                                     )}
 
-                                                                    <span className="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-slate-800 text-slate-400 border border-slate-700">
+                                                                    <span className="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-muted text-muted-foreground border border-border">
                                                                         Stage: {entry.stage}
                                                                     </span>
                                                                 </div>
@@ -840,7 +840,7 @@ export default function EditProductPage({ params }: { params: { id: string } }) 
                                                                 <button
                                                                     type="button"
                                                                     onClick={() => handleRemovePhysicalStockEntry(entry.id)}
-                                                                    className="p-1.5 text-slate-400 hover:text-rose-400 hover:bg-rose-950/30 rounded-lg transition-colors flex items-center gap-1 text-xs font-semibold"
+                                                                    className="p-1.5 text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-lg transition-colors flex items-center gap-1 text-xs font-semibold cursor-pointer"
                                                                     title="Remove this stock lot"
                                                                 >
                                                                     <Trash2 size={15} />
@@ -850,54 +850,54 @@ export default function EditProductPage({ params }: { params: { id: string } }) 
 
                                                             {/* Origin Selector: Local vs Import */}
                                                             <div className="space-y-2">
-                                                                <label className="text-xs font-bold text-slate-300 uppercase tracking-wider flex items-center gap-1.5">
-                                                                    <Globe size={14} className="text-indigo-400" /> Stock Origin <span className="text-rose-500">*</span>
+                                                                <label className="text-xs font-bold text-foreground uppercase tracking-wider flex items-center gap-1.5">
+                                                                    <Globe size={14} className="text-primary" /> Stock Origin <span className="text-destructive">*</span>
                                                                 </label>
-                                                                <div className="grid grid-cols-2 gap-3">
+                                                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                                                     <button
                                                                         type="button"
                                                                         onClick={() => handlePhysicalStockEntryChange(entry.id, 'origin', 'LOCAL')}
                                                                         className={cn(
-                                                                            "p-3 rounded-xl border text-left transition-all",
+                                                                            "p-3 rounded-xl border text-left transition-all cursor-pointer",
                                                                             entry.origin === "LOCAL"
-                                                                                ? "bg-emerald-500/10 border-emerald-500 text-emerald-400 font-bold shadow-sm"
-                                                                                : "bg-slate-950 border-slate-800 text-slate-400 hover:border-slate-700"
+                                                                                ? "bg-emerald-500/10 border-emerald-500 text-emerald-600 dark:text-emerald-400 font-bold shadow-sm"
+                                                                                : "bg-background border-border text-muted-foreground hover:border-primary/40"
                                                                         )}
                                                                     >
                                                                         <div className="text-xs font-black uppercase flex items-center gap-1.5">
                                                                             <span className="w-2 h-2 rounded-full bg-emerald-500"></span> Local Stock
                                                                         </div>
-                                                                        <div className="text-[10px] text-slate-400 mt-0.5">Purchased locally in Pakistan</div>
+                                                                        <div className="text-[10px] text-muted-foreground mt-0.5">Purchased locally in Pakistan</div>
                                                                     </button>
 
                                                                     <button
                                                                         type="button"
                                                                         onClick={() => handlePhysicalStockEntryChange(entry.id, 'origin', 'IMPORT')}
                                                                         className={cn(
-                                                                            "p-3 rounded-xl border text-left transition-all",
+                                                                            "p-3 rounded-xl border text-left transition-all cursor-pointer",
                                                                             entry.origin === "IMPORT"
-                                                                                ? "bg-sky-500/10 border-sky-500 text-sky-400 font-bold shadow-sm"
-                                                                                : "bg-slate-950 border-slate-800 text-slate-400 hover:border-slate-700"
+                                                                                ? "bg-sky-500/10 border-sky-500 text-sky-600 dark:text-sky-400 font-bold shadow-sm"
+                                                                                : "bg-background border-border text-muted-foreground hover:border-primary/40"
                                                                         )}
                                                                     >
                                                                         <div className="text-xs font-black uppercase flex items-center gap-1.5">
                                                                             <span className="w-2 h-2 rounded-full bg-sky-500"></span> Import Stock
                                                                         </div>
-                                                                        <div className="text-[10px] text-slate-400 mt-0.5">Imported under GD / Customs Scheme</div>
+                                                                        <div className="text-[10px] text-muted-foreground mt-0.5">Imported under GD / Customs Scheme</div>
                                                                     </button>
                                                                 </div>
 
                                                                 {entry.origin === "IMPORT" && (
-                                                                    <div className="mt-3 p-3.5 rounded-2xl bg-sky-950/20 border border-sky-500/30 space-y-2 animate-in fade-in duration-200">
-                                                                        <label className="text-xs font-bold text-sky-300 uppercase tracking-wider flex items-center gap-1.5">
+                                                                    <div className="mt-3 p-3.5 rounded-2xl bg-sky-500/10 border border-sky-500/25 space-y-2 animate-in fade-in duration-200">
+                                                                        <label className="text-xs font-bold text-sky-700 dark:text-sky-300 uppercase tracking-wider flex items-center gap-1.5">
                                                                             <ShieldAlert size={14} /> Customs Scheme
                                                                         </label>
-                                                                        <div className="grid grid-cols-2 gap-3">
+                                                                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                                                             <label className={cn(
                                                                                 "flex items-center gap-2.5 p-2.5 rounded-xl border cursor-pointer text-xs font-bold transition-all",
                                                                                 entry.isEFS
-                                                                                    ? "bg-amber-500/15 border-amber-500 text-amber-400 shadow-sm"
-                                                                                    : "bg-slate-950 border-slate-800 text-slate-400"
+                                                                                    ? "bg-amber-500/15 border-amber-500 text-amber-700 dark:text-amber-400 shadow-sm"
+                                                                                    : "bg-background border-border text-muted-foreground"
                                                                             )}>
                                                                                 <input
                                                                                     type="radio"
@@ -908,15 +908,15 @@ export default function EditProductPage({ params }: { params: { id: string } }) 
                                                                                 />
                                                                                 <div>
                                                                                     <div>EFS (Duty Exempted)</div>
-                                                                                    <div className="text-[10px] text-amber-400/80 font-normal">Export production only</div>
+                                                                                    <div className="text-[10px] text-amber-600/80 dark:text-amber-400/80 font-normal">Export production only</div>
                                                                                 </div>
                                                                             </label>
 
                                                                             <label className={cn(
                                                                                 "flex items-center gap-2.5 p-2.5 rounded-xl border cursor-pointer text-xs font-bold transition-all",
                                                                                 !entry.isEFS
-                                                                                    ? "bg-sky-500/15 border-sky-500 text-sky-400 shadow-sm"
-                                                                                    : "bg-slate-950 border-slate-800 text-slate-400"
+                                                                                    ? "bg-sky-500/15 border-sky-500 text-sky-700 dark:text-sky-400 shadow-sm"
+                                                                                    : "bg-background border-border text-muted-foreground"
                                                                             )}>
                                                                                 <input
                                                                                     type="radio"
@@ -927,7 +927,7 @@ export default function EditProductPage({ params }: { params: { id: string } }) 
                                                                                 />
                                                                                 <div>
                                                                                     <div>Non-EFS (Commercial)</div>
-                                                                                    <div className="text-[10px] text-slate-400 font-normal">Saleable locally or export</div>
+                                                                                    <div className="text-[10px] text-muted-foreground font-normal">Saleable locally or export</div>
                                                                                 </div>
                                                                             </label>
                                                                         </div>
@@ -936,13 +936,13 @@ export default function EditProductPage({ params }: { params: { id: string } }) 
                                                             </div>
 
                                                             {/* Warehouse, Date, and Stage */}
-                                                            <div className="grid grid-cols-1 md:grid-cols-3 gap-3 pt-2 border-t border-slate-800">
+                                                            <div className="grid grid-cols-1 md:grid-cols-3 gap-3 pt-2 border-t border-border">
                                                                 <div className="space-y-1.5">
-                                                                    <label className="text-xs font-bold text-slate-300 uppercase tracking-wider flex items-center gap-1.5">
-                                                                        <Warehouse size={13} className="text-indigo-400" /> Warehouse
+                                                                    <label className="text-xs font-bold text-foreground uppercase tracking-wider flex items-center gap-1.5">
+                                                                        <Warehouse size={13} className="text-primary" /> Warehouse
                                                                     </label>
                                                                     <select
-                                                                        className="w-full p-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white outline-none focus:ring-2 focus:ring-indigo-500 text-sm font-medium"
+                                                                        className="w-full p-2.5 rounded-xl bg-background border border-border text-foreground outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary text-sm font-medium"
                                                                         value={entry.warehouseId}
                                                                         onChange={e => handlePhysicalStockEntryChange(entry.id, 'warehouseId', e.target.value)}
                                                                     >
@@ -954,23 +954,23 @@ export default function EditProductPage({ params }: { params: { id: string } }) 
                                                                 </div>
 
                                                                 <div className="space-y-1.5">
-                                                                    <label className="text-xs font-bold text-slate-300 uppercase tracking-wider flex items-center gap-1.5">
-                                                                        <Calendar size={13} className="text-indigo-400" /> Opening Date <span className="text-rose-500">*</span>
+                                                                    <label className="text-xs font-bold text-foreground uppercase tracking-wider flex items-center gap-1.5">
+                                                                        <Calendar size={13} className="text-primary" /> Opening Date <span className="text-destructive">*</span>
                                                                     </label>
                                                                     <input
                                                                         type="date"
-                                                                        className="w-full p-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white outline-none focus:ring-2 focus:ring-indigo-500 text-sm font-medium"
+                                                                        className="w-full p-2.5 rounded-xl bg-background border border-border text-foreground outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary text-sm font-medium"
                                                                         value={entry.date}
                                                                         onChange={e => handlePhysicalStockEntryChange(entry.id, 'date', e.target.value)}
                                                                     />
                                                                 </div>
 
                                                                 <div className="space-y-1.5">
-                                                                    <label className="text-xs font-bold text-slate-300 uppercase tracking-wider flex items-center gap-1.5">
-                                                                        <Layers size={13} className="text-indigo-400" /> Stock Stage
+                                                                    <label className="text-xs font-bold text-foreground uppercase tracking-wider flex items-center gap-1.5">
+                                                                        <Layers size={13} className="text-primary" /> Stock Stage
                                                                     </label>
                                                                     <select
-                                                                        className="w-full p-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white outline-none focus:ring-2 focus:ring-indigo-500 text-sm font-bold uppercase"
+                                                                        className="w-full p-2.5 rounded-xl bg-background border border-border text-foreground outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary text-sm font-bold uppercase"
                                                                         value={entry.stage}
                                                                         onChange={e => handlePhysicalStockEntryChange(entry.id, 'stage', e.target.value)}
                                                                     >
@@ -982,42 +982,42 @@ export default function EditProductPage({ params }: { params: { id: string } }) 
                                                             </div>
 
                                                             {/* Quantity, Cost Rate, Total Value */}
-                                                            <div className="grid grid-cols-1 md:grid-cols-3 gap-3 pt-2 border-t border-slate-800">
+                                                            <div className="grid grid-cols-1 md:grid-cols-3 gap-3 pt-2 border-t border-border">
                                                                 <div className="space-y-1.5">
-                                                                    <label className="text-xs font-bold text-slate-300 uppercase tracking-wider">
-                                                                        Quantity <span className="text-rose-500">*</span>
+                                                                    <label className="text-xs font-bold text-foreground uppercase tracking-wider">
+                                                                        Quantity <span className="text-destructive">*</span>
                                                                     </label>
                                                                     <input
                                                                         type="number"
                                                                         step="any"
                                                                         min="0"
                                                                         placeholder="0.00"
-                                                                        className="w-full p-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white outline-none focus:ring-2 focus:ring-indigo-500 text-sm font-semibold text-right font-mono"
+                                                                        className="w-full p-2.5 rounded-xl bg-background border border-border text-foreground outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary text-sm font-semibold text-right font-mono tabular-nums"
                                                                         value={entry.qty}
                                                                         onChange={e => handlePhysicalStockEntryChange(entry.id, 'qty', e.target.value)}
                                                                     />
                                                                 </div>
 
                                                                 <div className="space-y-1.5">
-                                                                    <label className="text-xs font-bold text-slate-300 uppercase tracking-wider">
-                                                                        Book Rate (PKR) <span className="text-rose-500">*</span>
+                                                                    <label className="text-xs font-bold text-foreground uppercase tracking-wider">
+                                                                        Book Rate (PKR) <span className="text-destructive">*</span>
                                                                     </label>
                                                                     <input
                                                                         type="number"
                                                                         step="any"
                                                                         min="0"
                                                                         placeholder="Cost / unit"
-                                                                        className="w-full p-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white outline-none focus:ring-2 focus:ring-indigo-500 text-sm font-semibold text-right font-mono"
+                                                                        className="w-full p-2.5 rounded-xl bg-background border border-border text-foreground outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary text-sm font-semibold text-right font-mono tabular-nums"
                                                                         value={entry.costRate}
                                                                         onChange={e => handlePhysicalStockEntryChange(entry.id, 'costRate', e.target.value)}
                                                                     />
                                                                 </div>
 
                                                                 <div className="space-y-1.5">
-                                                                    <label className="text-xs font-bold text-slate-400 uppercase tracking-wider">
+                                                                    <label className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
                                                                         Total Value (PKR)
                                                                     </label>
-                                                                    <div className="w-full p-2.5 rounded-xl bg-slate-950 border border-slate-800 text-indigo-400 text-sm font-black font-mono text-right">
+                                                                    <div className="w-full p-2.5 rounded-xl bg-background border border-border text-primary text-sm font-black font-mono tabular-nums text-right">
                                                                         Rs. {entryValue.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                                                                     </div>
                                                                 </div>
@@ -1025,9 +1025,9 @@ export default function EditProductPage({ params }: { params: { id: string } }) 
 
                                                             {/* ITP Rate (Import only) */}
                                                             {entry.origin === "IMPORT" && (
-                                                                <div className="grid grid-cols-1 md:grid-cols-2 gap-3 p-3.5 rounded-2xl bg-sky-950/20 border border-sky-500/20 animate-in fade-in duration-200">
+                                                                <div className="grid grid-cols-1 md:grid-cols-2 gap-3 p-3.5 rounded-2xl bg-sky-500/10 border border-sky-500/20 animate-in fade-in duration-200">
                                                                     <div className="space-y-1.5">
-                                                                        <label className="text-xs font-bold text-sky-300 uppercase tracking-wider">
+                                                                        <label className="text-xs font-bold text-sky-700 dark:text-sky-300 uppercase tracking-wider">
                                                                             Customs ITP Rate (PKR)
                                                                         </label>
                                                                         <input
@@ -1035,17 +1035,17 @@ export default function EditProductPage({ params }: { params: { id: string } }) 
                                                                             step="any"
                                                                             min="0"
                                                                             placeholder="Assessed + Duties / Qty"
-                                                                            className="w-full p-2.5 rounded-xl bg-slate-950 border border-sky-500/40 text-white outline-none focus:ring-2 focus:ring-sky-500 text-sm font-mono text-right"
+                                                                            className="w-full p-2.5 rounded-xl bg-background border border-sky-500/40 text-foreground outline-none focus:ring-2 focus:ring-sky-500 text-sm font-mono tabular-nums text-right"
                                                                             value={entry.itpRate}
                                                                             onChange={e => handlePhysicalStockEntryChange(entry.id, 'itpRate', e.target.value)}
                                                                         />
                                                                     </div>
 
                                                                     <div className="space-y-1.5">
-                                                                        <label className="text-xs font-bold text-sky-300 uppercase tracking-wider">
+                                                                        <label className="text-xs font-bold text-sky-700 dark:text-sky-300 uppercase tracking-wider">
                                                                             Total ITP Value (PKR)
                                                                         </label>
-                                                                        <div className="w-full p-2.5 rounded-xl bg-slate-950 border border-sky-500/20 text-sky-400 text-sm font-bold font-mono text-right">
+                                                                        <div className="w-full p-2.5 rounded-xl bg-background border border-sky-500/20 text-sky-600 dark:text-sky-400 text-sm font-bold font-mono tabular-nums text-right">
                                                                             Rs. {(entryQty * entryItp).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                                                                         </div>
                                                                     </div>
@@ -1053,14 +1053,14 @@ export default function EditProductPage({ params }: { params: { id: string } }) 
                                                             )}
 
                                                             {/* Lot / Batch / GD Number */}
-                                                            <div className="space-y-1.5 pt-2 border-t border-slate-800">
-                                                                <label className="text-xs font-bold text-slate-300 uppercase tracking-wider">
+                                                            <div className="space-y-1.5 pt-2 border-t border-border">
+                                                                <label className="text-xs font-bold text-foreground uppercase tracking-wider">
                                                                     Lot # / Batch # / GD Number
                                                                 </label>
                                                                 <input
                                                                     type="text"
                                                                     placeholder={entry.origin === "IMPORT" ? (entry.isEFS ? "e.g. GD-KAPE-HC-12345 / EFS" : "e.g. GD-KAPE-HC-67890 / Commercial") : "e.g. LOT-2026-001"}
-                                                                    className="w-full p-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white outline-none focus:ring-2 focus:ring-indigo-500 text-sm font-mono"
+                                                                    className="w-full p-2.5 rounded-xl bg-background border border-border text-foreground placeholder:text-muted-foreground outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary text-sm font-mono"
                                                                     value={entry.batchNo}
                                                                     onChange={e => handlePhysicalStockEntryChange(entry.id, 'batchNo', e.target.value)}
                                                                 />
@@ -1072,11 +1072,11 @@ export default function EditProductPage({ params }: { params: { id: string } }) 
                                         )}
 
                                         {/* Action & Combined Totals */}
-                                        <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-4 border-t border-slate-800">
+                                        <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-4 border-t border-border">
                                             <button
                                                 type="button"
                                                 onClick={handleAddPhysicalStockEntry}
-                                                className="w-full sm:w-auto px-5 py-3 rounded-xl border border-dashed border-indigo-500/60 hover:border-indigo-400 bg-indigo-950/20 hover:bg-indigo-950/40 text-indigo-400 font-bold text-xs flex items-center justify-center gap-2 transition-all shadow-sm active:scale-95"
+                                                className="w-full sm:w-auto px-5 py-3 rounded-xl border border-dashed border-primary/50 hover:border-primary bg-primary/5 hover:bg-primary/10 text-primary font-bold text-xs flex items-center justify-center gap-2 transition-all shadow-sm active:scale-95 cursor-pointer"
                                             >
                                                 <Plus size={16} />
                                                 <span>+ Add Another Opening Stock Lot / Origin</span>
@@ -1084,20 +1084,20 @@ export default function EditProductPage({ params }: { params: { id: string } }) 
 
                                             <div className="flex items-center gap-6 text-right">
                                                 <div>
-                                                    <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Total Lots</p>
-                                                    <p className="text-sm font-bold text-slate-200 font-mono">
+                                                    <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Total Lots</p>
+                                                    <p className="text-sm font-bold text-foreground font-mono tabular-nums">
                                                         {physicalStockEntries.length} {physicalStockEntries.length === 1 ? 'Lot' : 'Lots'}
                                                     </p>
                                                 </div>
                                                 <div>
-                                                    <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Combined Opening Qty</p>
-                                                    <p className="text-sm font-bold text-slate-200 font-mono">
+                                                    <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Combined Opening Qty</p>
+                                                    <p className="text-sm font-bold text-foreground font-mono tabular-nums">
                                                         {totalPhysicalQty.toLocaleString()} {units.find(u => u.id === formData.baseUnitId)?.code || 'Units'}
                                                     </p>
                                                 </div>
                                                 <div>
-                                                    <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Combined Opening Value</p>
-                                                    <p className="text-base font-black text-indigo-400 font-mono">
+                                                    <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Combined Opening Value</p>
+                                                    <p className="text-base font-black text-primary font-mono tabular-nums">
                                                         Rs. {totalPhysicalValue.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                                                     </p>
                                                 </div>
@@ -1110,19 +1110,19 @@ export default function EditProductPage({ params }: { params: { id: string } }) 
                     </div>
 
                     {/* Product Variants (Optional) */}
-                    <div className="border-t border-slate-800 pt-6 space-y-4">
-                        <div className="flex items-center justify-between">
+                    <div className="border-t border-border pt-6 space-y-4">
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                             <div>
-                                <h3 className="text-sm font-bold text-slate-400 uppercase tracking-wider flex items-center gap-2">
+                                <h3 className="text-sm font-bold text-muted-foreground uppercase tracking-wider flex items-center gap-2">
                                     <Tags size={16} /> Product Variants
                                 </h3>
-                                <p className="text-xs text-slate-500 mt-0.5">Add color, size, denier, or cut variations if applicable.</p>
+                                <p className="text-xs text-muted-foreground mt-0.5">Add color, size, denier, or cut variations if applicable.</p>
                             </div>
                             <div className="flex gap-2">
                                 <input
                                     type="text"
                                     placeholder="Variant name (e.g. 75/72 Black)"
-                                    className="p-2 px-3 rounded-xl bg-slate-950 border border-slate-700 text-white outline-none focus:ring-2 focus:ring-violet-500 text-xs w-48"
+                                    className="p-2 px-3 rounded-xl bg-background border border-border text-foreground placeholder:text-muted-foreground outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary text-xs w-48"
                                     value={variantInput}
                                     onChange={e => setVariantInput(e.target.value)}
                                     onKeyDown={handleAddVariant}
@@ -1130,7 +1130,7 @@ export default function EditProductPage({ params }: { params: { id: string } }) 
                                 <button
                                     type="button"
                                     onClick={handleAddVariant}
-                                    className="p-2 px-3 rounded-xl bg-violet-600 hover:bg-violet-500 text-white font-bold text-xs flex items-center gap-1"
+                                    className="p-2 px-3 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground font-bold text-xs flex items-center gap-1 cursor-pointer"
                                 >
                                     <Plus size={14} /> Add
                                 </button>
@@ -1140,21 +1140,21 @@ export default function EditProductPage({ params }: { params: { id: string } }) 
                         {formData.variants.length > 0 && (
                             <div className="space-y-2">
                                 {formData.variants.map((v: Variant, i: number) => (
-                                    <div key={i} className="flex items-center gap-3 p-3 rounded-xl bg-slate-950/60 border border-slate-800 text-xs">
-                                        <span className="font-bold text-white w-1/3 truncate">{v.name}</span>
-                                        <span className="font-mono text-slate-400 w-1/3 truncate">{formData.code}{v.sku}</span>
+                                    <div key={i} className="flex items-center gap-3 p-3 rounded-xl bg-muted/30 border border-border text-xs">
+                                        <span className="font-bold text-foreground w-1/3 truncate">{v.name}</span>
+                                        <span className="font-mono text-muted-foreground w-1/3 truncate">{formData.code}{v.sku}</span>
                                         <div className="flex items-center gap-2 w-1/3 justify-end">
                                             <input
                                                 type="number"
                                                 placeholder="Price"
-                                                className="w-24 p-1.5 rounded-lg bg-slate-900 border border-slate-700 text-right font-mono text-white text-xs"
+                                                className="w-24 p-1.5 rounded-lg bg-background border border-border text-right font-mono tabular-nums text-foreground text-xs"
                                                 value={v.price || ''}
                                                 onChange={e => handleVariantChange(i, 'price', parseFloat(e.target.value) || 0)}
                                             />
                                             <button
                                                 type="button"
                                                 onClick={() => removeVariant(i)}
-                                                className="text-slate-500 hover:text-rose-400 p-1"
+                                                className="text-muted-foreground hover:text-destructive p-1 cursor-pointer"
                                             >
                                                 <Trash2 size={15} />
                                             </button>
