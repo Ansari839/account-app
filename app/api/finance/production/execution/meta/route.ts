@@ -101,6 +101,8 @@ export async function GET(req: NextRequest) {
                         select: {
                             invoiceNo: true,
                             date: true,
+                            isImport: true,
+                            gdNumber: true,
                             Supplier: { select: { name: true } }
                         }
                     },
@@ -336,15 +338,26 @@ export async function GET(req: NextRequest) {
         for (const [productId, items] of Object.entries(itemsByProduct)) {
             const itemList = items as any[];
             const isServiceProduct = Boolean(itemList[0]?.Product?.isService);
-            const stockKey = `${productId}-RAW-STD`;
-            let remainingStock = stockRates[stockKey] ? stockRates[stockKey].qty : 0;
+            const remainingByKey: Record<string, number> = {
+                STD: stockRates[`${productId}-RAW-STD`] ? stockRates[`${productId}-RAW-STD`].qty : 0,
+                EFS: stockRates[`${productId}-RAW-EFS`] ? stockRates[`${productId}-RAW-EFS`].qty : 0
+            };
 
             for (const item of itemList) {
-                if (!isServiceProduct && remainingStock <= 0) break;
+                const itemIsEfs = Boolean(item.isEFS);
+                const efsBucket = itemIsEfs ? 'EFS' : 'STD';
+                const remainingStock = remainingByKey[efsBucket] || 0;
+                if (!isServiceProduct && remainingStock <= 0) continue;
                 const unconsumedQty = Number(item.qty) - Number(item.consumedQty || 0);
                 if (unconsumedQty <= 0) continue;
                 const cappedQty = isServiceProduct ? unconsumedQty : Math.min(unconsumedQty, remainingStock);
                 if (cappedQty > 0) {
+                    const itemIsImport = Boolean(
+                        itemIsEfs ||
+                        item.PurchaseInvoice?.isImport ||
+                        (item.PurchaseInvoice?.invoiceNo && item.PurchaseInvoice.invoiceNo.toUpperCase().startsWith('IMP-')) ||
+                        item.PurchaseInvoice?.gdNumber
+                    );
                     availableLots.push({
                         id: item.id,
                         productId: item.productId,
@@ -356,15 +369,16 @@ export async function GET(req: NextRequest) {
                         isService: isServiceProduct,
                         supplierName: item.PurchaseInvoice?.Supplier?.name || 'Vendor',
                         invoiceNo: item.PurchaseInvoice.invoiceNo,
+                        gdNumber: item.PurchaseInvoice?.gdNumber || '',
                         date: item.PurchaseInvoice.date ? new Date(item.PurchaseInvoice.date).toISOString().split('T')[0] : '',
                         qty: cappedQty,
                         rate: Number(item.rate),
                         isOpening: false,
-                        isEFS: false,
-                        origin: 'LOCAL'
+                        isEFS: itemIsEfs,
+                        origin: itemIsImport ? 'IMPORT' : 'LOCAL'
                     });
                     if (!isServiceProduct) {
-                        remainingStock -= cappedQty;
+                        remainingByKey[efsBucket] = remainingStock - cappedQty;
                     }
                 }
             }
