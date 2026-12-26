@@ -888,6 +888,7 @@ export default function NewPurchaseInvoicePage() {
                     lot.productCode?.toLowerCase().includes(q) ||
                     lot.hsCode?.toLowerCase().includes(q) ||
                     lot.invoiceNo?.toLowerCase().includes(q) ||
+                    lot.gdNumber?.toLowerCase().includes(q) ||
                     lot.supplierName?.toLowerCase().includes(q)
                 );
             })
@@ -3373,6 +3374,11 @@ export default function NewPurchaseInvoicePage() {
                                                                 <div className="font-mono font-bold text-slate-800 dark:text-slate-200">
                                                                     {lot.invoiceNo}
                                                                 </div>
+                                                                {lot.gdNumber && (
+                                                                    <div className="text-[11px] font-mono font-bold text-sky-600 dark:text-sky-400">
+                                                                        GD: {lot.gdNumber}
+                                                                    </div>
+                                                                )}
                                                                 <div className="text-[10px] text-slate-400">
                                                                     {lot.supplierName}
                                                                 </div>
