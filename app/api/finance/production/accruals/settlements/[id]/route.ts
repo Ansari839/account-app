@@ -430,10 +430,17 @@ export async function DELETE(
                 const { accrualNo, lotNo, stlTag, piItemId } = extractStockBatchInfo(sl.batchNo);
                 const acc = await findTargetAccrual(tx, companyId, accrualNo, sl.refId);
 
+                // Detect Dual-UOM cleared qty if different from sl.qtyOut (e.g. "Deducted 11000 ... -> Cleared 1000 ...")
+                let accrualRestoreQty = Number(sl.qtyOut || 0);
+                if (acc?.remarks) {
+                    const crossRemarkMatch = acc.remarks.match(new RegExp(`Deducted\\s+${Number(sl.qtyOut)}[^\\]]*->\\s*Cleared\\s+([\\d.]+)`, 'i'));
+                    if (crossRemarkMatch && Number(crossRemarkMatch[1]) > 0) {
+                        accrualRestoreQty = Number(crossRemarkMatch[1]);
+                    }
+                }
+
                 // 1. Delete linked Journal Entries & Lines (only matching this settlement if partial remains)
-                const rawNewBilled = acc ? Math.max(0, Number(acc.billedQty) - Number(sl.qtyOut)) : 0;
-                const newBilled = rawNewBilled <= 0.001 ? 0 : Math.round(rawNewBilled * 1000000) / 1000000;
-                const newStatus = newBilled <= 0.001 ? "PENDING" : "PARTIALLY_BILLED";
+                let deletedMatchingJv = false;
                 if (accrualNo) {
                     const jvs = await tx.journalEntry.findMany({
                         where: { companyId, reference: accrualNo, number: { startsWith: "JV-SETTLE-" } },
@@ -443,18 +450,36 @@ export async function DELETE(
                         const stlMatches = stlTag ? jv.narration?.includes(`[${stlTag}]`) : false;
                         const qtyMatch = jv.narration?.match(/\(([\d.]+)\s*@/);
                         const jvQty = qtyMatch ? Number(qtyMatch[1]) : null;
-                        const qtyMatches = jvQty !== null && Math.abs(jvQty - Number(sl.qtyOut)) < 0.01;
-                        const shouldDelete = newBilled <= 0.001 || stlMatches || (
-                            qtyMatches &&
-                            (!sl.Product?.name || jv.narration?.includes(sl.Product.name))
-                        );
-                        if (shouldDelete) {
+                        const viaMatch = jv.narration?.match(/via\s+([\d.]+)/i);
+                        const viaQty = viaMatch ? Number(viaMatch[1]) : null;
+                        const qtyMatches = (jvQty !== null && Math.abs(jvQty - Number(sl.qtyOut)) < 0.01) ||
+                            (viaQty !== null && Math.abs(viaQty - Number(sl.qtyOut)) < 0.01);
+
+                        if (stlMatches || (qtyMatches && (!sl.Product?.name || jv.narration?.includes(sl.Product.name)))) {
+                            const clearedMatch = jv.narration?.match(/Cleared\s+([\d.]+)/i);
+                            if (clearedMatch && Number(clearedMatch[1]) > 0) {
+                                accrualRestoreQty = Number(clearedMatch[1]);
+                            }
                             await tx.journalLine.deleteMany({ where: { entryId: jv.id } });
                             await tx.journalEntry.delete({ where: { id: jv.id } });
-                            if (newBilled > 0.001) break; // Only delete the one matching JV
+                            deletedMatchingJv = true;
+                            break;
+                        }
+                    }
+
+                    // Fallback: if full revert and no single JV matched by tag/qty, clean remaining JV-SETTLE for this accrual
+                    const projectedBilled = acc ? Math.max(0, Number(acc.billedQty) - accrualRestoreQty) : 0;
+                    if (!deletedMatchingJv && projectedBilled <= 0.001) {
+                        for (const jv of jvs) {
+                            await tx.journalLine.deleteMany({ where: { entryId: jv.id } });
+                            await tx.journalEntry.delete({ where: { id: jv.id } });
                         }
                     }
                 }
+
+                const rawNewBilled = acc ? Math.max(0, Number(acc.billedQty) - accrualRestoreQty) : 0;
+                const newBilled = rawNewBilled <= 0.001 ? 0 : Math.round(rawNewBilled * 1000000) / 1000000;
+                const newStatus = newBilled <= 0.001 ? "PENDING" : "PARTIALLY_BILLED";
 
                 // 2. Delete the StockLedger deduction (instantly restoring warehouse inventory)
                 await tx.stockLedger.delete({ where: { id: sl.id } });
