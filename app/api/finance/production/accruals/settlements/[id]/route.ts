@@ -77,7 +77,8 @@ async function adjustPiItemConsumedQty(
         });
     }
     if (piItem) {
-        const nextConsumed = Math.max(0, Number(piItem.consumedQty || 0) + qtyDelta);
+        const rawNext = Math.max(0, Number(piItem.consumedQty || 0) + qtyDelta);
+        const nextConsumed = rawNext <= 0.0001 ? 0 : Math.round(rawNext * 1000000) / 1000000;
         await tx.purchaseInvoiceItem.update({
             where: { id: piItem.id },
             data: { consumedQty: nextConsumed }
@@ -286,7 +287,8 @@ export async function PUT(
 
                 // 3. Update ProductionAccrual
                 if (acc) {
-                    const updatedBilledQty = Math.max(0, Number(acc.billedQty) + qtyDiff);
+                    const rawUpdated = Math.max(0, Number(acc.billedQty) + qtyDiff);
+                    const updatedBilledQty = rawUpdated <= 0.001 ? 0 : Math.round(rawUpdated * 1000000) / 1000000;
                     const totalDemanded = Number(acc.qty);
                     const newStatus = updatedBilledQty <= 0.001
                         ? "PENDING"
@@ -336,9 +338,14 @@ export async function PUT(
                 if (piItem.productionAccrualId) {
                     const acc = await tx.productionAccrual.findUnique({ where: { id: piItem.productionAccrualId } });
                     if (acc) {
-                        const updatedBilledQty = Math.max(0, Number(acc.billedQty) + qtyDiff);
+                        const rawUpdated = Math.max(0, Number(acc.billedQty) + qtyDiff);
+                        const updatedBilledQty = rawUpdated <= 0.001 ? 0 : Math.round(rawUpdated * 1000000) / 1000000;
                         const totalDemanded = Number(acc.qty);
-                        const newStatus = updatedBilledQty >= (totalDemanded - 0.001) ? "BILLED" : "PARTIALLY_BILLED";
+                        const newStatus = updatedBilledQty <= 0.001
+                            ? "PENDING"
+                            : updatedBilledQty >= (totalDemanded - 0.001)
+                                ? "BILLED"
+                                : "PARTIALLY_BILLED";
                         await tx.productionAccrual.update({
                             where: { id: acc.id },
                             data: {
@@ -395,7 +402,8 @@ export async function DELETE(
                         where: { companyId, accrualNo: jv.reference }
                     });
                     if (acc) {
-                        const newBilled = parsedQty > 0 ? Math.max(0, Number(acc.billedQty) - parsedQty) : 0;
+                        const rawNewBilled = parsedQty > 0 ? Math.max(0, Number(acc.billedQty) - parsedQty) : 0;
+                        const newBilled = rawNewBilled <= 0.001 ? 0 : Math.round(rawNewBilled * 1000000) / 1000000;
                         const newStatus = newBilled <= 0.001 ? "PENDING" : "PARTIALLY_BILLED";
                         let cleanedRemarks = (acc.remarks || '');
                         if (newBilled <= 0.001) {
@@ -423,7 +431,8 @@ export async function DELETE(
                 const acc = await findTargetAccrual(tx, companyId, accrualNo, sl.refId);
 
                 // 1. Delete linked Journal Entries & Lines (only matching this settlement if partial remains)
-                const newBilled = acc ? Math.max(0, Number(acc.billedQty) - Number(sl.qtyOut)) : 0;
+                const rawNewBilled = acc ? Math.max(0, Number(acc.billedQty) - Number(sl.qtyOut)) : 0;
+                const newBilled = rawNewBilled <= 0.001 ? 0 : Math.round(rawNewBilled * 1000000) / 1000000;
                 const newStatus = newBilled <= 0.001 ? "PENDING" : "PARTIALLY_BILLED";
                 if (accrualNo) {
                     const jvs = await tx.journalEntry.findMany({
@@ -489,7 +498,8 @@ export async function DELETE(
                     const acc = await tx.productionAccrual.findUnique({ where: { id: piItem.productionAccrualId } });
                     if (acc) {
                         revertedAccNo = acc.accrualNo;
-                        const newBilled = Math.max(0, Number(acc.billedQty) - Number(piItem.qty));
+                        const rawNewBilled = Math.max(0, Number(acc.billedQty) - Number(piItem.qty));
+                        const newBilled = rawNewBilled <= 0.001 ? 0 : Math.round(rawNewBilled * 1000000) / 1000000;
                         const newStatus = newBilled <= 0.001 ? "PENDING" : "PARTIALLY_BILLED";
                         // Remove the invoice stamp from remarks if present
                         const invoiceStampRegex = new RegExp(`\\[Billed via Invoice:[^\\]]+\\]`, 'g');
