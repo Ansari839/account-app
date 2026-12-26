@@ -52,20 +52,26 @@ export default function NewPurchaseInvoicePage() {
     const [currency, setCurrency] = useState<{ symbol: string }>({ symbol: '$' });
 
     // Form Data
-    const [formData, setFormData] = useState<any>({
-        sourceType: "PO", // PO | GRN | DIRECT | PRODUCTION
-        sourceId: "",
-        invoiceNo: "",
-        supplierId: "",
-        warehouseId: "",
-        date: new Date().toISOString().split("T")[0],
-        dueDate: "",
-        hasDiscount: false,
-        discountAmount: 0,
-        discountType: "FIXED",
-        items: [],
-        taxes: [],
+    const [formData, setFormData] = useState<any>(() => {
+        const urlSourceType = typeof window !== "undefined"
+            ? new URLSearchParams(window.location.search).get("sourceType")
+            : null;
+        return {
+            sourceType: urlSourceType === "PRODUCTION" ? "PRODUCTION" : "PO", // PO | GRN | DIRECT | PRODUCTION
+            sourceId: "",
+            invoiceNo: "",
+            supplierId: "",
+            warehouseId: "",
+            date: new Date().toISOString().split("T")[0],
+            dueDate: "",
+            hasDiscount: false,
+            discountAmount: 0,
+            discountType: "FIXED",
+            items: [],
+            taxes: [],
+        };
     });
+    const sourcesRequestIdRef = React.useRef(0);
 
     // Quick Add Supplier Modal State
     const [isAddSupplierModalOpen, setIsAddSupplierModalOpen] = useState(false);
@@ -333,11 +339,26 @@ export default function NewPurchaseInvoicePage() {
             if (json.success) {
                 const mandatory = json.data.INVENTORY_GRN_MANDATORY === "true";
                 setIsGrnMandatory(mandatory);
-                if (mandatory) {
+                const urlSourceType = typeof window !== "undefined"
+                    ? new URLSearchParams(window.location.search).get("sourceType")
+                    : null;
+                if (mandatory && urlSourceType !== "PRODUCTION") {
                     setFormData((p: any) => ({ ...p, sourceType: "GRN" }));
                 }
             }
         } catch (e) { console.error(e); }
+    };
+
+    const fetchAvailableLots = async () => {
+        try {
+            const r = await authenticatedFetch(`/api/finance/production/execution/meta?t=${Date.now()}`, { cache: 'no-store' });
+            const j = await r.json();
+            if (j.success && j.data?.availableLots) {
+                setAvailableLots(j.data.availableLots);
+            }
+        } catch (e) {
+            console.error("Failed to fetch available lots:", e);
+        }
     };
 
     const fetchDropdowns = async () => {
@@ -393,30 +414,26 @@ export default function NewPurchaseInvoicePage() {
             }
 
             // Fetch lots for yarn / stock settlement
-            authenticatedFetch("/api/finance/production/execution/meta")
-                .then(r => r.json())
-                .then(j => {
-                    if (j.success && j.data?.availableLots) {
-                        setAvailableLots(j.data.availableLots);
-                    }
-                })
-                .catch(console.error);
+            fetchAvailableLots();
         } catch (error) {
             console.error("Error fetching dropdowns:", error);
         }
     };
 
     const fetchSources = async (type: string) => {
+        const reqId = ++sourcesRequestIdRef.current;
         try {
+            const ts = Date.now();
             const endpoint = type === "PO"
-                ? "/api/finance/purchase/orders?status=OPEN"
+                ? `/api/finance/purchase/orders?status=OPEN&t=${ts}`
                 : type === "GRN"
-                ? "/api/finance/purchase/grn"
-                : "/api/finance/production/accruals?pendingOnly=true";
-            const res = await authenticatedFetch(endpoint);
+                ? `/api/finance/purchase/grn?t=${ts}`
+                : `/api/finance/production/accruals?pendingOnly=true&t=${ts}`;
+            const res = await authenticatedFetch(endpoint, { cache: 'no-store' });
             const json = await res.json();
+            if (reqId !== sourcesRequestIdRef.current) return;
             if (json.success) {
-                let data = json.data;
+                let data = json.data || [];
                 if (type === "GRN") {
                     data = data.filter((g: any) => !g.invoices || g.invoices.length === 0);
                 }
@@ -424,6 +441,21 @@ export default function NewPurchaseInvoicePage() {
             }
         } catch (e) { console.error(e); }
     };
+
+    useEffect(() => {
+        if (!isBulkAccrualModalOpen || sources.length === 0) return;
+        setBulkAllocations(prev => {
+            let changed = false;
+            const next = { ...prev };
+            sources.forEach(s => {
+                if (!next[s.id]) {
+                    next[s.id] = { selected: false, allocatedQty: s.remainingQty, rate: s.rate };
+                    changed = true;
+                }
+            });
+            return changed ? next : prev;
+        });
+    }, [isBulkAccrualModalOpen, sources]);
 
     useEffect(() => {
         if (formData.sourceType !== "DIRECT") {
@@ -1696,6 +1728,8 @@ export default function NewPurchaseInvoicePage() {
                                                 setBulkAllocations(init);
                                                 setBulkModalStage(accrualStageFilter);
                                                 setBulkModalTab("PENDING");
+                                                fetchSources("PRODUCTION");
+                                                fetchAvailableLots();
                                                 fetchSettledHistory();
                                                 setIsBulkAccrualModalOpen(true);
                                             }}
@@ -2731,6 +2765,7 @@ export default function NewPurchaseInvoicePage() {
                                         setLotTableFilter("ALL");
                                         setStockLotAllocations({});
                                         setStockLotExtraSplits({});
+                                        fetchAvailableLots();
                                         setIsStockSettleModalOpen(true);
                                     }}
                                     className="px-6 py-3 rounded-2xl font-black text-white bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 shadow-xl shadow-emerald-600/20 transition-all text-xs uppercase tracking-wider flex items-center gap-2"
